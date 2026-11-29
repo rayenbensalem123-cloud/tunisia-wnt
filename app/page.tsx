@@ -1844,6 +1844,12 @@ export default function EliteSquadApp() {
                 <div className="flex gap-1.5 shrink-0">
                   {p.editPlayer&&catAllowed(selMember?.teamCategory)&&<button onClick={()=>{setEditingId(selMember.id);setForm({...selMember});setSelMember(null);setIsFormOpen(true)}} className="pm-close" title="Edit"><Edit3 size={13}/></button>}
                   {p.deletePlayer&&catAllowed(selMember?.teamCategory)&&<button onClick={async()=>{if(await askConfirm(tr.profile.delete+"?")){{setMembers(members.filter(m=>m.id!==selMember.id));setSelMember(null)}}}} className="pm-close" title="Delete"><Trash2 size={13}/></button>}
+                  {isPlayer&&(canManageUsers||p.editPlayer)&&catAllowed(selMember?.teamCategory)&&selMember.reportToken&&(
+                    <button onClick={async()=>{
+                      const link=`${location.origin}/report?t=${selMember.reportToken}`
+                      try{await navigator.clipboard.writeText(link);alert(tr.profile.reportLink+" ✓")}catch{alert(tr.profile.reportLink+": "+link)}
+                    }} className="px-2.5 py-1.5 rounded-lg text-[9px] font-black uppercase tracking-wider border border-[#f6c744]/40 text-[#f6c744] hover:bg-[#f6c744]/10 transition-all">{tr.profile.reportLink}</button>
+                  )}
                   <button onClick={()=>setSelMember(null)} title="Close" className="pm-close"><X size={14}/></button>
                 </div>
               </div>
