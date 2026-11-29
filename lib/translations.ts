@@ -80,7 +80,6 @@ const t = {
       suspended: "SUSPENDED",
       cannotPlay: "Cannot play next match",
       cafOneMatch: "CAF rule: 2 yellows = 1-match ban",
-      reportLink: "Copy report link",
     },
     form: {
       update: "Update",
@@ -276,17 +275,6 @@ const t = {
       categoriesLabel: "Allowed categories", categoriesHint: "None selected = all categories",
       active: "ACTIVE", pending: "PENDING", you: "(you)",
       linkToPlayer: "Link to squad player", notLinked: "Not linked",
-    },
-    reportForm: {
-      title: "Post-match report", loading: "Loading your report form…",
-      invalidTitle: "Link not valid", invalid: "This report link is no longer valid. Ask staff for a new one.",
-      matchDate: "Match date", opponent: "Opponent", opponentPh: "e.g. Ghana", competition: "Competition", result: "Result",
-      didNotPlay: "Did not play", minutes: "Minutes", goals: "Goals", assists: "Assists", yellows: "Yellow cards", reds: "Red cards",
-      position: "Position played", starting: "Started?", started: "Starter", bench: "Bench", rating: "Rating (1–10)",
-      highlights: "Highlights link", injury: "Pick up an injury?", injuryNotes: "Injury details", notes: "Notes",
-      submit: "Send report", submitting: "Sending…", success: "Report sent ✓", successSub: "The staff can now review it on the platform.",
-      another: "Send another report", needOpponent: "Enter the opponent", error: "Could not send the report. Please try again.",
-      noLabel: "No", yesLabel: "Yes",
     },
     camps: {
       saved: "Camp saved ✓", uploadError: "Upload error", name: "Name", location: "Location",
@@ -517,7 +505,6 @@ const t = {
       suspended: "SUSPENDU(E)",
       cannotPlay: "Ne peut pas jouer le prochain match",
       cafOneMatch: "Règle CAF : 2 jaunes = 1 match de suspension",
-      reportLink: "Copier le lien du rapport",
     },
     form: {
       update: "Modifier",
@@ -713,17 +700,6 @@ const t = {
       categoriesLabel: "Catégories autorisées", categoriesHint: "Aucune sélection = toutes les catégories",
       active: "ACTIF", pending: "EN ATTENTE", you: "(vous)",
       linkToPlayer: "Lier à une joueuse", notLinked: "Non lié",
-    },
-    reportForm: {
-      title: "Rapport après match", loading: "Chargement du formulaire…",
-      invalidTitle: "Lien non valide", invalid: "Ce lien de rapport n'est plus valable. Demandez-en un nouveau au staff.",
-      matchDate: "Date du match", opponent: "Adversaire", opponentPh: "ex. Ghana", competition: "Compétition", result: "Résultat",
-      didNotPlay: "N'a pas joué", minutes: "Minutes", goals: "Buts", assists: "Passes", yellows: "Cartons jaunes", reds: "Cartons rouges",
-      position: "Poste occupé", starting: "Titulaire ?", started: "Titulaire", bench: "Remplaçante", rating: "Note (1–10)",
-      highlights: "Lien des faits marquants", injury: "Blessure ?", injuryNotes: "Détails de la blessure", notes: "Remarques",
-      submit: "Envoyer le rapport", submitting: "Envoi…", success: "Rapport envoyé ✓", successSub: "Le staff peut maintenant le consulter sur la plateforme.",
-      another: "Envoyer un autre rapport", needOpponent: "Indiquez l'adversaire", error: "Envoi impossible. Réessayez.",
-      noLabel: "Non", yesLabel: "Oui",
     },
     camps: {
       saved: "Rassemblement enregistré ✓", uploadError: "Erreur d'upload", name: "Nom", location: "Lieu",
@@ -954,7 +930,6 @@ const t = {
       suspended: "موقوف",
       cannotPlay: "لا يمكنه اللعب في المباراة القادمة",
       cafOneMatch: "قاعدة CAF: بطاقتان صفراوان = إيقاف مباراة واحدة",
-      reportLink: "نسخ رابط التقرير",
     },
     form: {
       update: "تحديث",
@@ -1150,17 +1125,6 @@ const t = {
       categoriesLabel: "الفئات المسموحة", categoriesHint: "بدون اختيار = كل الفئات",
       active: "نشط", pending: "معلق", you: "(أنت)",
       linkToPlayer: "ربط بلاعبة في التشكيلة", notLinked: "غير مرتبط",
-    },
-    reportForm: {
-      title: "تقرير ما بعد المباراة", loading: "جارٍ تحميل النموذج…",
-      invalidTitle: "الرابط غير صالح", invalid: "رابط التقرير هذا لم يعد صالحاً. اطلب رابطاً جديداً من الطاقم.",
-      matchDate: "تاريخ المباراة", opponent: "الخصم", opponentPh: "مثال: غانا", competition: "المسابقة", result: "النتيجة",
-      didNotPlay: "لم تشارك", minutes: "الدقائق", goals: "الأهداف", assists: "التمريرات الحاسمة", yellows: "البطاقات الصفراء", reds: "البطاقات الحمراء",
-      position: "المركز الذي لعبتيه", starting: "أساسية؟", started: "أساسية", bench: "بديلة", rating: "التقييم (1–10)",
-      highlights: "رابط أبرز اللحظات", injury: "إصابة؟", injuryNotes: "تفاصيل الإصابة", notes: "ملاحظات",
-      submit: "إرسال التقرير", submitting: "جارٍ الإرسال…", success: "تم إرسال التقرير ✓", successSub: "يمكن للطاقم الآن مراجعته على المنصة.",
-      another: "إرسال تقرير آخر", needOpponent: "أدخلي اسم الخصم", error: "تعذّر الإرسال. حاولي مجدداً.",
-      noLabel: "لا", yesLabel: "نعم",
     },
     camps: {
       saved: "تم حفظ المعسكر ✓", uploadError: "خطأ في الرفع", name: "الاسم", location: "المكان",

@@ -65,7 +65,6 @@ export const memberFromDb = (r: any) => ({
   image2Path: r.image2_path,
   jerseyNumber: r.jersey_number != null ? r.jersey_number : null,
   fifaConnectId: r.fifa_connect_id || null,
-  reportToken: r.report_token || null,
   leagueTeamId: r.league_team_id ?? null,
   camps: r.camps || [],
   passportImage: r.passport_image || null,
@@ -105,7 +104,6 @@ export const memberToDb = (m: any) => ({
   image_path: m.imagePath || null,
   jersey_number: m.jerseyNumber != null ? Number(m.jerseyNumber) : null,
   fifa_connect_id: m.fifaConnectId ? String(m.fifaConnectId).trim() : null,
-  ...(m.reportToken ? { report_token: m.reportToken } : {}),
   // Only sent for Ligue players, so a database without the 0012 migration keeps
   // saving every other card exactly as before.
   ...(m.leagueTeamId != null ? { league_team_id: Number(m.leagueTeamId) } : {}),
