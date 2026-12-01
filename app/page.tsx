@@ -1,5 +1,6 @@
 "use client"
 import React, { useState, useMemo, useEffect, useRef } from "react"
+import { useRouter } from "next/navigation"
 import {
   Plus, X, User, Search, Edit3, Camera, Check,
   LogOut, Goal, History, Trash2, Trophy,
@@ -494,6 +495,7 @@ const PERM_KEYS: (keyof UserPerms)[] = [
 // MAIN APP
 // ═════════════════════════════════════════════
 export default function EliteSquadApp() {
+  const router = useRouter()
   const { tr, setLang, lang } = useTranslate()
   const [user,setUser]=useState<{id:string;username:string;firstName:string;lastName:string;role:string;perms:UserPerms;memberId:number|null;leagueTeamId:number|null;email:string|null}|null>(null)
   const [authChecked,setAuthChecked]=useState(false)
@@ -3031,7 +3033,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               {/* Featured hero card — the very next match, given real visual weight.
                   Stays a dark navy banner in BOTH themes (it's a hero accent, not a panel). */}
               {next&&(
-                <div className="relative rounded-3xl overflow-hidden" style={{background:"linear-gradient(140deg, #142c52 0%, #0b1322 58%, #E30613 175%)"}}>
+                <div onClick={()=>router.push(`/match/${next.id}`)} className="relative rounded-3xl overflow-hidden cursor-pointer hover:brightness-110 transition-all" style={{background:"linear-gradient(140deg, #142c52 0%, #0b1322 58%, #E30613 175%)"}}>
                   <div className="absolute inset-0" style={{background:"radial-gradient(600px 200px at 20% -10%, rgba(227,6,19,.25), transparent 60%)"}}/>
                   <div className="relative p-6">
                     <div className="flex items-center justify-between mb-5">
@@ -3051,6 +3053,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                       <View size={11} className="text-[#f6c744] ml-2"/><span className="text-[12px] font-bold text-white/85">{next.competition||"Friendly"}</span>
                       {next.homeAway&&<><span className="w-px h-3 bg-white/20 mx-1"/><span className="text-[11px] font-black uppercase tracking-wider text-[#f6c744]">{homeAwayLabel(next.homeAway)}</span></>}
                     </div>
+                    <p className="mt-4 text-[10px] font-black uppercase tracking-[.2em] text-[#f6c744]">MATCH PREVIEW →</p>
                   </div>
                   <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#E30613]"/>
                 </div>
@@ -3717,6 +3720,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                           {match.homeAway&&<><span className="text-[#3a4a63]">·</span><span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${match.homeAway==='home'?'bg-[#f6c744]/25 text-[#a9822e]':'bg-[rgba(var(--line-rgb),.12)] text-[var(--c-textMid)]'}`}>{homeAwayLabel(match.homeAway)}</span></>}
                         </div>
                       </div>
+                      <button onClick={e=>{e.stopPropagation();router.push(`/match/${match.id}`)}} title="Full match preview" className="shrink-0 px-2 py-1 rounded-md border border-[#f6c744]/35 text-[#f6c744] text-[9px] font-black uppercase tracking-wider hover:bg-[#f6c744]/10 transition-all">PREVIEW</button>
                       <ChevronDown size={12} className={`text-[var(--c-textDim)] transition-transform shrink-0 ${selMatch?.id===match.id?'rotate-180':''}`}/>
                     </div>
                     {/* Score */}

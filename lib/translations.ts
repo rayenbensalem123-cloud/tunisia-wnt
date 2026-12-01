@@ -275,6 +275,14 @@ const t = {
       active: "ACTIVE", pending: "PENDING", you: "(you)",
       linkToPlayer: "Link to squad player", notLinked: "Not linked",
     },
+    matchPreview: {
+      friendly: "Friendly", home: "Home", away: "Away", error: "Could not load this match", loading: "Loading match preview…",
+      h2h: "Head to head", firstMeeting: "First meeting against {opp}", played: "Played", goals: "Goals", winRate: "Win rate",
+      cleanSheets: "Clean sheets", won: "won", drawn: "drawn", lost: "lost", lastMeetings: "Last meetings", ourScorers: "Our scorers vs them",
+      oppForm: "Opponent's last 5", needKey: "Add a free API-Football key in Vercel env to see opponent data.",
+      noForm: "No recent results available for this opponent.", keyPlayers: "Players to watch", noPlayers: "No player data available for this opponent.",
+      player: "Player", goalsShort: "goals", videos: "Videos & analysis", noVideos: "No videos tagged with this opponent yet.",
+    },
     camps: {
       saved: "Camp saved ✓", uploadError: "Upload error", name: "Name", location: "Location",
       startDate: "Start date", endDate: "End date", program: "Program", players: "Players",
@@ -699,6 +707,14 @@ const t = {
       active: "ACTIF", pending: "EN ATTENTE", you: "(vous)",
       linkToPlayer: "Lier à une joueuse", notLinked: "Non lié",
     },
+    matchPreview: {
+      friendly: "Amical", home: "Domicile", away: "Extérieur", error: "Impossible de charger ce match", loading: "Chargement de l'aperçu du match…",
+      h2h: "Face à face", firstMeeting: "Première rencontre contre {opp}", played: "Joués", goals: "Buts", winRate: "Victoires",
+      cleanSheets: "Cages inviolées", won: "gagnés", drawn: "nuls", lost: "perdus", lastMeetings: "Dernières rencontres", ourScorers: "Nos buteuses contre elles",
+      oppForm: "5 derniers matchs de l'adversaire", needKey: "Ajoutez une clé API-Football gratuite dans les variables Vercel pour voir les données adverses.",
+      noForm: "Aucun résultat récent disponible pour cet adversaire.", keyPlayers: "Joueuses à surveiller", noPlayers: "Aucune donnée joueuse disponible pour cet adversaire.",
+      player: "Joueuse", goalsShort: "buts", videos: "Vidéos et analyse", noVideos: "Aucune vidéo liée à cet adversaire pour le moment.",
+    },
     camps: {
       saved: "Rassemblement enregistré ✓", uploadError: "Erreur d'upload", name: "Nom", location: "Lieu",
       startDate: "Date de début", endDate: "Date de fin", program: "Programme", players: "Joueuses",
@@ -1122,6 +1138,14 @@ const t = {
       assignPermissions: "تحديد الصلاحيات", saveAndApprove: "حفظ والموافقة",
       active: "نشط", pending: "معلق", you: "(أنت)",
       linkToPlayer: "ربط بلاعبة في التشكيلة", notLinked: "غير مرتبط",
+    },
+    matchPreview: {
+      friendly: "مباراة ودية", home: "على الديار", away: "خارج الديار", error: "تعذّر تحميل المباراة", loading: "جارٍ تحميل ملخص المباراة…",
+      h2h: "المواجهات المباشرة", firstMeeting: "أول مواجهة ضد {opp}", played: "المباريات", goals: "الأهداف", winRate: "نسبة الفوز",
+      cleanSheets: "الشباك النظيف", won: "انتصارات", drawn: "تعادلات", lost: "خسائر", lastMeetings: "آخر المواجهات", ourScorers: "هدّافاتنا ضدها",
+      oppForm: "آخر 5 مباريات للخصم", needKey: "أضف مفتاح API-FOOTBALL مجاني في متغيرات Vercel لعرض بيانات الخصم.",
+      noForm: "لا توجد نتائج حديثة لهذا الخصم.", keyPlayers: "لاعبات يجب مراقبتهن", noPlayers: "لا توجد بيانات لاعبات لهذا الخصم.",
+      player: "لاعبة", goalsShort: "أهداف", videos: "الفيديوهات والتحليل", noVideos: "لا توجد فيديوهات مرتبطة بهذا الخصم بعد.",
     },
     camps: {
       saved: "تم حفظ المعسكر ✓", uploadError: "خطأ في الرفع", name: "الاسم", location: "المكان",
