@@ -73,9 +73,10 @@ export function MatchPreview({ id }: { id: string }) {
   const fmt = useMemo(() => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-TN' : lang === 'fr' ? 'fr-TN' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), [lang])
   const day = (d?: string) => {
     if (!d) return '—'
-    const iso = String(d).slice(0, 10)
-    const date = new Date(iso + 'T00:00:00')
-    if (isNaN(date.getTime())) return String(d)
+    const s = String(d)
+    if (!/^\d{4}-\d{2}-\d{2}/.test(s)) return s
+    const date = new Date(s.slice(0, 10) + 'T00:00:00')
+    if (isNaN(date.getTime())) return s
     return fmt.format(date)
   }
 
