@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { requireActiveUser, userClient, safeError } from '@/lib/api-auth'
-import { headToHead, type H2HMatch } from '@/lib/head-to-head'
+import { requireActiveUser, userClient, can, safeError } from '@/lib/api-auth'
+import { headToHead, normOpponent, type H2HMatch } from '@/lib/head-to-head'
 import { apiFootballConfigured, findOpponent, opponentLastMatches, opponentTopPlayers } from '@/lib/api-football'
 
 export const runtime = 'nodejs'
@@ -14,33 +14,120 @@ export async function GET(req: Request) {
     if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: 'Invalid match' }, { status: 400 })
 
     const db = userClient(auth.token)
-    const [{ data: match }, { data: rows }, { data: members }] = await Promise.all([
+    const [{ data: match }, { data: rows }, { data: members }, { data: injuries }] = await Promise.all([
       db.from('matches').select('*').eq('id', id).maybeSingle(),
       db.from('matches').select('*').order('date', { ascending: false }),
-      db.from('members').select('id,name').order('name'),
+      db.from('members').select('id,name,role,team_category,suspended'),
+      db.from('injuries').select('member_id,status,notes').order('occurred_on', { ascending: false }),
     ])
     if (!match) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
     const names: Record<number, string> = {}
     for (const m of members || []) names[Number(m.id)] = String(m.name || '')
     const all: H2HMatch[] = (rows || []).map((m: any) => ({
-      id: m.id, opponent: m.opponent, date: m.date, result: m.result,
-      competition: m.competition, venue: m.venue, teamCategory: m.team_category,
-      scorers: m.scorers || [],
+      id: m.id, opponent: m.opponent, date: m.match_date, result: m.result,
+      competition: m.competition, venue: m.details?.venue, teamCategory: m.category,
+      scorers: m.details?.scorers || [],
     }))
-    const h2h = headToHead(all, String(match.opponent || ''), {
-      category: match.team_category || undefined,
-      excludeId: match.id,
-      names,
+    const opponentName = String(match.opponent || '')
+    const h2h = headToHead(all, opponentName, {
+      category: match.category || undefined, excludeId: match.id, names,
     })
 
-    const opponent = await findOpponent(String(match.opponent || ''))
+    // Availability of our own squad (alongside the opponent's key players).
+    const recentInjury = new Map<number, string>()
+    for (const i of injuries || []) {
+      const mid = Number(i.member_id)
+      if (!recentInjury.has(mid) && String(i.status || '').toLowerCase() !== 'resolved') recentInjury.set(mid, String(i.notes || 'Injury'))
+    }
+    const squad = (members || [])
+      .filter((m) => m.role === 'PLAYERS' && (!match.category || m.team_category === match.category))
+      .map((m) => ({
+        id: Number(m.id), name: String(m.name || ''),
+        status: m.suspended ? 'suspended' : recentInjury.has(Number(m.id)) ? 'injury' : 'fit',
+        note: recentInjury.get(Number(m.id)) || '',
+      }))
+    const availability = {
+      fit: squad.filter((s) => s.status === 'fit').length,
+      injury: squad.filter((s) => s.status === 'injury').length,
+      suspended: squad.filter((s) => s.status === 'suspended').length,
+      out: squad.filter((s) => s.status !== 'fit'),
+    }
+
+    // Set pieces / discipline from our matches against this opponent.
+    const meetings = (rows || []).filter((m: any) => normOpponent(m.opponent) === normOpponent(opponentName) && String(m.id) !== String(match.id))
+    const num = (v: any) => (Array.isArray(v) ? v.length : Number(v) || 0)
+    const sum = (key: string) => meetings.reduce((n: number, m: any) => n + num(m.details?.[key]), 0)
+    const played = Math.max(1, meetings.length)
+    const discipline = {
+      played: meetings.length,
+      corners: Math.round(sum('tunisiaCorners') / played * 10) / 10,
+      opponentCorners: Math.round(sum('opponentCorners') / played * 10) / 10,
+      yellows: Math.round(sum('yellowCards') / played * 10) / 10,
+      reds: Math.round(sum('redCards') / played * 10) / 10,
+      opponentYellows: Math.round(sum('opponentYellowCards') / played * 10) / 10,
+      fouls: Math.round(sum('tunisiaFouls') / played * 10) / 10,
+      possession: Math.round(sum('tunisiaPossession') / played),
+    }
+
+    const details = (match.details || {}) as Record<string, any>
+    const override = {
+      form: Array.isArray(details.opponentForm) ? details.opponentForm : [],
+      players: Array.isArray(details.opponentPlayers) ? details.opponentPlayers : [],
+    }
+
+    const needApi = override.form.length === 0 || override.players.length === 0
+    const opponent = needApi ? await findOpponent(opponentName) : null
     const season = new Date().getFullYear()
     const [last, players] = opponent
       ? await Promise.all([opponentLastMatches(opponent.id), opponentTopPlayers(opponent.id, season)])
       : [[], []]
 
-    return NextResponse.json({ match, h2h, opponent, last, players, configured: apiFootballConfigured() })
+    return NextResponse.json({
+      match, h2h, availability, discipline, override,
+      opponent,
+      last: override.form.length ? override.form : last,
+      players: override.players.length ? override.players : players,
+      manual: { form: override.form.length > 0, players: override.players.length > 0 },
+      configured: apiFootballConfigured(),
+      canEdit: can(auth.caller, 'editPlayer') || can(auth.caller, 'addMatch'),
+    })
+  } catch (e) {
+    return NextResponse.json({ error: safeError(e) }, { status: 500 })
+  }
+}
+
+// Staff write-back: team notes, opponent override, referee / travel / timezone.
+export async function POST(req: Request) {
+  try {
+    const auth = await requireActiveUser(req)
+    if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
+    if (!can(auth.caller, 'editPlayer') && !can(auth.caller, 'addMatch')) {
+      return NextResponse.json({ error: 'Permission denied' }, { status: 403 })
+    }
+    const body = await req.json() as { id?: number; patch?: Record<string, any> }
+    const id = Number(body.id)
+    if (!Number.isInteger(id) || id <= 0 || !body.patch) return NextResponse.json({ error: 'Invalid request' }, { status: 400 })
+
+    const db = userClient(auth.token)
+    const { data: match } = await db.from('matches').select('details').eq('id', id).maybeSingle()
+    if (!match) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+
+    const nextDetails: Record<string, any> = { ...(match.details || {}) }
+    if (typeof body.patch.note === 'string' && body.patch.note.trim()) {
+      const notes = Array.isArray(nextDetails.teamNotes) ? nextDetails.teamNotes : []
+      nextDetails.teamNotes = [...notes, {
+        text: body.patch.note.trim().slice(0, 1000),
+        author: auth.caller.username,
+        at: new Date().toISOString(),
+      }].slice(-50)
+    }
+    for (const [k, v] of Object.entries(body.patch)) {
+      if (['teamNotes', 'opponentForm', 'opponentPlayers', 'referee', 'travelNotes', 'timezone'].includes(k)) nextDetails[k] = v
+    }
+    const { error } = await db.from('matches').update({ details: nextDetails }).eq('id', id)
+    if (error) return NextResponse.json({ error: 'Could not save' }, { status: 500 })
+    return NextResponse.json({ ok: true, details: nextDetails })
   } catch (e) {
     return NextResponse.json({ error: safeError(e) }, { status: 500 })
   }
