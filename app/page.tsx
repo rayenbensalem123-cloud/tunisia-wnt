@@ -17,6 +17,7 @@ import { ExportTools } from "@/components/export-tools"
 import { PlayerCard } from "@/components/player-card"
 import { CountryFlag } from "@/components/country-flag"
 import { HeadToHead } from "@/components/head-to-head"
+import { headToHead } from "@/lib/head-to-head"
 import { FormationPitch, FORMATIONS } from "@/components/formation-pitch"
 import ThemeToggle from "@/components/theme-toggle"
 import LanguageToggle from "@/components/language-toggle"
@@ -1001,6 +1002,15 @@ export default function EliteSquadApp() {
   }
   const catMatches=useMemo(()=>matches.filter(m=>m.teamCategory===teamCat&&m.status==="approved"),[matches,teamCat])
   const pendingMatches=useMemo(()=>matches.filter(m=>m.teamCategory===teamCat&&m.status==="pending"),[matches,teamCat])
+  // "Today" in the user's local calendar. toISOString() is UTC, which is a day behind
+  // local time for the first hour after midnight in Tunisia (UTC+1).
+  const localToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+  // One definition of "upcoming" shared by the Next-match banner and the Upcoming modal,
+  // so both always agree on which fixture is next.
+  const upcomingFixtures=():any[]=>{
+    const today=localToday()
+    return matches.filter((m:any)=>m.date&&m.date>=today&&!m.result&&(!m.teamCategory||m.teamCategory===teamCat)).sort((a:any,b:any)=>a.date.localeCompare(b.date))
+  }
   const saveForm=(e:React.FormEvent)=>{
     e.preventDefault()
     const payload={...form,id:editingId||Date.now(),role:activeTab,teamCategory:form.teamCategory||teamCat,otherCategories:Array.isArray(form.otherCategories)?form.otherCategories:[],yellowCards:Number(form.yellowCards)||0,redCards:Number(form.redCards)||0,updatedAt:Date.now()}
@@ -1656,8 +1666,7 @@ export default function EliteSquadApp() {
 
       {/* ─── NEXT MATCH + FILTERS ─── */}
       {(()=>{
-        const today=new Date().toISOString().slice(0,10)
-        const nx:any=matches.filter((m:any)=>m.date&&m.date>=today&&!m.result&&(!m.teamCategory||m.teamCategory===teamCat)).sort((x:any,y:any)=>x.date.localeCompare(y.date))[0]
+        const nx:any=upcomingFixtures()[0]
         const d=nx?Math.ceil((new Date(nx.date+"T00:00:00").getTime()-new Date(new Date().toDateString()).getTime())/86400000):0
         return(
       <div className="max-w-[1800px] mx-auto px-6 pt-4 pb-1 flex flex-col gap-3">
@@ -2992,8 +3001,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
       })()}
 
       {upcomingOpen&&(()=>{
-        const today=new Date().toISOString().slice(0,10)
-        const upcoming=matches.filter((m:any)=>m.date&&m.date>=today&&!m.result).sort((a:any,b:any)=>a.date.localeCompare(b.date))
+        const upcoming=upcomingFixtures()
         const next=upcoming[0]
         const rest=upcoming.slice(1)
         const daysUntil=(dateStr:string)=>{
@@ -3673,7 +3681,9 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
       {isHistoryOpen&&(()=>{
         const uniqueOpponents=[...new Set(catMatches.map((m:any)=>m.opponent).filter(Boolean))].sort()
         const filteredMatches=opponentFilter?catMatches.filter((m:any)=>m.opponent===opponentFilter):catMatches
-        const h2h=opponentFilter?(()=>{const w=filteredMatches.filter((m:any)=>{const p=m.result?.split('-');return p&&p[0]>p[1]}).length;const d=filteredMatches.filter((m:any)=>{const p=m.result?.split('-');return p&&p[0]===p[1]}).length;const l=filteredMatches.filter((m:any)=>{const p=m.result?.split('-');return p&&p[0]<p[1]}).length;return{w,d,l}})():null
+        // Numeric parse via lib/head-to-head (the old inline version compared the score
+        // parts as strings, so "10" > "2" was false and double-digit wins went uncounted).
+        const h2h=opponentFilter?(()=>{const r=headToHead(filteredMatches,opponentFilter);return{w:r.w,d:r.d,l:r.l}})():null
         return(
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4 bg-black/80 overflow-y-auto">
           <div className="w-full max-w-4xl rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl flex flex-col max-h-[90vh]">
