@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireActiveUser, userClient, can, safeError } from '@/lib/api-auth'
 import { headToHead, normOpponent, type H2HMatch } from '@/lib/head-to-head'
-import { apiFootballConfigured, findOpponent, opponentLastMatches, opponentTopPlayers } from '@/lib/api-football'
+import { wikipediaDossier } from '@/lib/wikipedia'
 
 export const runtime = 'nodejs'
 
@@ -70,26 +70,14 @@ export async function GET(req: Request) {
       possession: Math.round(sum('tunisiaPossession') / played),
     }
 
-    const details = (match.details || {}) as Record<string, any>
-    const override = {
-      form: Array.isArray(details.opponentForm) ? details.opponentForm : [],
-      players: Array.isArray(details.opponentPlayers) ? details.opponentPlayers : [],
-    }
-
-    const needApi = override.form.length === 0 || override.players.length === 0
-    const opponent = needApi ? await findOpponent(opponentName) : null
-    const season = new Date().getFullYear()
-    const [last, players] = opponent
-      ? await Promise.all([opponentLastMatches(opponent.id), opponentTopPlayers(opponent.id, season)])
-      : [[], []]
+    const wiki = await wikipediaDossier(opponentName)
 
     return NextResponse.json({
-      match, h2h, availability, discipline, override,
-      opponent,
-      last: override.form.length ? override.form : last,
-      players: override.players.length ? override.players : players,
-      manual: { form: override.form.length > 0, players: override.players.length > 0 },
-      configured: apiFootballConfigured(),
+      match, h2h, availability, discipline,
+      last: wiki.last,
+      players: wiki.players,
+      topScorer: wiki.topScorer,
+      sourceUrl: wiki.url,
       canEdit: can(auth.caller, 'editPlayer') || can(auth.caller, 'addMatch'),
     })
   } catch (e) {
@@ -97,7 +85,7 @@ export async function GET(req: Request) {
   }
 }
 
-// Staff write-back: team notes, opponent override, referee / travel / timezone.
+// Staff write-back: team notes, referee / travel / timezone.
 export async function POST(req: Request) {
   try {
     const auth = await requireActiveUser(req)
@@ -123,7 +111,7 @@ export async function POST(req: Request) {
       }].slice(-50)
     }
     for (const [k, v] of Object.entries(body.patch)) {
-      if (['teamNotes', 'opponentForm', 'opponentPlayers', 'referee', 'travelNotes', 'timezone'].includes(k)) nextDetails[k] = v
+      if (['teamNotes', 'referee', 'travelNotes', 'timezone'].includes(k)) nextDetails[k] = v
     }
     const { error } = await db.from('matches').update({ details: nextDetails }).eq('id', id)
     if (error) return NextResponse.json({ error: 'Could not save' }, { status: 500 })

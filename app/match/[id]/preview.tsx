@@ -20,9 +20,7 @@ type Data = {
   last: any[]; players: any[]
   availability: { fit: number; injury: number; suspended: number; out: { name: string; status: string; note: string }[] }
   discipline: { played: number; corners: number; opponentCorners: number; yellows: number; reds: number; opponentYellows: number; fouls: number; possession: number }
-  override: { form: any[]; players: any[] }
-  manual: { form: boolean; players: boolean }
-  configured: boolean; canEdit: boolean
+  topScorer: string; sourceUrl: string; canEdit: boolean
 }
 
 const tone: Record<string, string> = { W: "bg-[#f6c744] text-[#0c1f3d]", D: "bg-white/15 text-white", L: "bg-[#e3062c] text-white" }
@@ -37,8 +35,6 @@ export function MatchPreview({ id }: { id: string }) {
   const [videos, setVideos] = useState<any[]>([])
   const [playing, setPlaying] = useState<string | null>(null)
   const [editOpen, setEditOpen] = useState(false)
-  const [formText, setFormText] = useState("")
-  const [playersText, setPlayersText] = useState("")
   const [note, setNote] = useState("")
   const [referee, setReferee] = useState("")
   const [travel, setTravel] = useState("")
@@ -59,8 +55,6 @@ export function MatchPreview({ id }: { id: string }) {
       if (!r.ok) setError(d.error || L.error)
       else {
         setData(d)
-        setFormText((d.override?.form || []).map((x: any) => `${x.date || ''} | ${x.home || ''} vs ${x.away || ''} | ${x.gf ?? ''}-${x.ga ?? ''} | ${x.competition || ''}`).join('\n'))
-        setPlayersText((d.override?.players || []).map((x: any) => `${x.name || ''} | ${x.goals ?? ''} | ${x.position || ''}`).join('\n'))
         setReferee(String(d.match?.details?.referee || ''))
         setTravel(String(d.match?.details?.travelNotes || ''))
         setTimezone(String(d.match?.details?.timezone || ''))
@@ -91,7 +85,7 @@ export function MatchPreview({ id }: { id: string }) {
   if (error) return <main className="mp-page"><button className="mp-back" onClick={() => router.back()}><ChevronLeft size={16}/> {tr.common.back}</button><p className="mp-error">{error}</p></main>
   if (!data) return <main className="mp-page"><p className="mp-muted">{L.loading}</p></main>
 
-  const { match, h2h, availability, discipline, manual } = data
+  const { match, h2h, availability, discipline } = data
   const oppName = String(match.opponent || 'TBD')
   const details = match.details || {}
   const notes: any[] = Array.isArray(details.teamNotes) ? details.teamNotes : []
@@ -125,27 +119,13 @@ export function MatchPreview({ id }: { id: string }) {
 
       {editOpen && data.canEdit && (
         <section className="mp-section mp-edit">
-          <h2><Pencil size={15}/>{L.editData}</h2>
-          <label className="mp-label">{L.oppFormEdit}<textarea rows={5} value={formText} onChange={e => setFormText(e.target.value)} placeholder={L.formPh}/></label>
-          <label className="mp-label">{L.playersEdit}<textarea rows={4} value={playersText} onChange={e => setPlayersText(e.target.value)} placeholder={L.playersPh}/></label>
+          <h2><Pencil size={15}/>{L.logistics}</h2>
           <div className="mp-three">
             <label className="mp-label">{L.referee}<input value={referee} onChange={e => setReferee(e.target.value)}/></label>
             <label className="mp-label">{L.timezone}<input value={timezone} onChange={e => setTimezone(e.target.value)} placeholder="UTC+1"/></label>
             <label className="mp-label">{L.travel}<input value={travel} onChange={e => setTravel(e.target.value)}/></label>
           </div>
-          <button disabled={saving} className="mp-save" onClick={() => save({
-            opponentForm: formText.split('\n').filter(x => x.trim()).map(line => {
-              const [date, teams, score, competition] = line.split('|').map(x => x?.trim() || '')
-              const [home, away] = teams.replace(/\s+vs\s+/i, '|').split('|')
-              const [gf, ga] = score.split('-').map(x => x === '' ? null : Number(x))
-              return { date, home, away, gf, ga, competition }
-            }),
-            opponentPlayers: playersText.split('\n').filter(x => x.trim()).map(line => {
-              const [name, goals, position] = line.split('|').map(x => x?.trim() || '')
-              return { name, goals: Number(goals) || 0, position }
-            }),
-            referee, timezone, travelNotes: travel,
-          }, L.saved)}><Save size={13}/>{saving ? L.saving : tr.common.save}</button>
+          <button disabled={saving} className="mp-save" onClick={() => save({ referee, timezone, travelNotes: travel }, L.saved)}><Save size={13}/>{saving ? L.saving : tr.common.save}</button>
         </section>
       )}
 
@@ -178,8 +158,8 @@ export function MatchPreview({ id }: { id: string }) {
       </section>
 
       <section className="mp-section">
-        <h2><CalendarDays size={15}/>{L.oppForm}{manual.form && <span className="mp-tag">{L.manual}</span>}</h2>
-        {!data.configured && !manual.form ? <p className="mp-muted">{L.needKey}</p> : data.last.length === 0 ? <p className="mp-muted">{L.noForm}</p> : (
+        <h2><CalendarDays size={15}/>{L.oppForm}{data.sourceUrl && <a className="mp-tag" href={data.sourceUrl} target="_blank" rel="noreferrer">{L.openWiki}</a>}</h2>
+        {data.last.length === 0 ? <p className="mp-muted">{L.noForm}</p> : (
           <ul className="mp-list">
             {data.last.map((m: any, i: number) => {
               const oppIsHome = String(m.home || '').toLowerCase().includes(oppName.toLowerCase().split(' ')[0])
@@ -192,8 +172,9 @@ export function MatchPreview({ id }: { id: string }) {
       </section>
 
       <section className="mp-section">
-        <h2><Users size={15}/>{L.keyPlayers}{manual.players && <span className="mp-tag">{L.manual}</span>}</h2>
-        {!data.configured && !manual.players ? <p className="mp-muted">{L.needKey}</p> : data.players.length === 0 ? <p className="mp-muted">{L.noPlayers}</p> : (
+        <h2><Users size={15}/>{L.keyPlayers}</h2>
+        {data.topScorer && <p className="mp-sub"><b>{L.topScorer}:</b> <span dir="ltr">{data.topScorer}</span></p>}
+        {data.players.length === 0 ? <p className="mp-muted">{L.noPlayers}</p> : (
           <div className="mp-players">
             {data.players.map((p: any, i: number) => <div key={i} className="mp-player">
               {p.photo ? <img src={p.photo} alt="" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}/> : <span>{String(p.name || '').slice(0, 2).toUpperCase()}</span>}
