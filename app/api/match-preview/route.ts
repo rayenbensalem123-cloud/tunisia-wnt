@@ -16,7 +16,7 @@ export async function GET(req: Request) {
     const db = userClient(auth.token)
     const [{ data: match }, { data: rows }, { data: members }, { data: injuries }] = await Promise.all([
       db.from('matches').select('*').eq('id', id).maybeSingle(),
-      db.from('matches').select('*').order('date', { ascending: false }),
+      db.from('matches').select('*').order('match_date', { ascending: false }),
       db.from('members').select('id,name,role,team_category,suspended'),
       db.from('injuries').select('member_id,status,notes').order('occurred_on', { ascending: false }),
     ])
