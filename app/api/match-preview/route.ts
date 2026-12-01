@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
-import { requireActiveUser, can, safeError } from '@/lib/api-auth'
+import { can, safeError } from '@/lib/api-auth'
 import { headToHead, normOpponent, type H2HMatch } from '@/lib/head-to-head'
 import { wikipediaDossier } from '@/lib/wikipedia'
+import { supabase } from '@/lib/supabase'
 
 export const runtime = 'nodejs'
 
