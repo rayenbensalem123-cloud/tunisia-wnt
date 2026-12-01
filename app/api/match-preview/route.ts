@@ -72,11 +72,21 @@ export async function GET(req: Request) {
 
     const wiki = await wikipediaDossier(opponentName)
 
+    // Use match details data as primary source, fall back to Wikipedia
+    const details = (match.details || {}) as Record<string, any>
+    const last = Array.isArray(details.opponentForm) && details.opponentForm.length > 0
+      ? details.opponentForm
+      : wiki.last
+    const players = Array.isArray(details.opponentPlayers) && details.opponentPlayers.length > 0
+      ? details.opponentPlayers
+      : wiki.players
+    const topScorer = wiki.topScorer || (details.topScorer || '')
+
     return NextResponse.json({
       match, h2h, availability, discipline,
-      last: wiki.last,
-      players: wiki.players,
-      topScorer: wiki.topScorer,
+      last,
+      players,
+      topScorer,
       sourceUrl: wiki.url,
       canEdit: can(auth.caller, 'editPlayer') || can(auth.caller, 'addMatch'),
     })
