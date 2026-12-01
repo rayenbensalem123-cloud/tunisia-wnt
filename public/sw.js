@@ -1,6 +1,5 @@
-const VERSION = 5
+const VERSION = 6
 const CACHE = `tunisia-wnt-v${VERSION}`
-const STATIC = ["/manifest.json", "/icon.svg", "/ftf-logo.png", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png"]
 
 self.addEventListener("install", () => {
   self.skipWaiting()
@@ -15,20 +14,27 @@ self.addEventListener("activate", (e) => {
   )
 })
 
-// NETWORK-FIRST for every page navigation → fresh build always wins.
-// Cache-first only for immutable hashed assets (webpack chunks) + app shell.
+// - Navigations: network-first (fresh build always wins), cache only as offline fallback.
+// - Hashed /_next/ assets: cache-first (immutable).
+// - /api/*: NEVER cached. These responses change constantly (auth, injuries, squads,
+//   match previews) and a cache-first entry under a stable URL keeps serving stale,
+//   often empty, JSON forever — even after the server is fixed.
+// - Everything else: network-first with cache fallback.
 self.addEventListener("fetch", (e) => {
   const req = e.request
   const url = new URL(req.url)
 
   if (req.method !== "GET" || url.origin !== location.origin) return
+  if (url.pathname.startsWith("/api/")) return
 
   if (req.mode === "navigate") {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone()
-          caches.open(CACHE).then((c) => c.put("/", copy))
+          if (res.ok) {
+            const copy = res.clone()
+            caches.open(CACHE).then((c) => c.put("/", copy))
+          }
           return res
         })
         .catch(() => caches.match("/"))
@@ -36,11 +42,31 @@ self.addEventListener("fetch", (e) => {
     return
   }
 
+  if (url.pathname.startsWith("/_next/")) {
+    e.respondWith(
+      caches.match(req).then((hit) =>
+        hit ||
+        fetch(req).then((res) => {
+          if (res.ok) {
+            const copy = res.clone()
+            caches.open(CACHE).then((c) => c.put(req, copy))
+          }
+          return res
+        })
+      )
+    )
+    return
+  }
+
   e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      const copy = res.clone()
-      caches.open(CACHE).then((c) => c.put(req, copy))
-      return res
-    }))
+    fetch(req)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone()
+          caches.open(CACHE).then((c) => c.put(req, copy))
+        }
+        return res
+      })
+      .catch(() => caches.match(req))
   )
 })

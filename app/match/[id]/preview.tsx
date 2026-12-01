@@ -46,14 +46,14 @@ export function MatchPreview({ id }: { id: string }) {
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState("")
 
-  const reload = () => authHeaders().then(h => fetch(`/api/match-preview?id=${encodeURIComponent(id)}`, { headers: h }).then(async r => {
+  const reload = () => authHeaders().then(h => fetch(`/api/match-preview?id=${encodeURIComponent(id)}`, { headers: h, cache: 'no-store' }).then(async r => {
     const d = await r.json()
     if (r.ok) setData(d)
   }))
 
   useEffect(() => {
     let alive = true
-    authHeaders().then(h => fetch(`/api/match-preview?id=${encodeURIComponent(id)}`, { headers: h }).then(async r => {
+    authHeaders().then(h => fetch(`/api/match-preview?id=${encodeURIComponent(id)}`, { headers: h, cache: 'no-store' }).then(async r => {
       const d = await r.json()
       if (!alive) return
       if (!r.ok) setError(d.error || L.error)
@@ -113,7 +113,13 @@ export function MatchPreview({ id }: { id: string }) {
 
   const { match, h2h, availability, discipline } = data
   const oppName = String(match.opponent || 'TBD')
-  const played = !!match.result && String(match.result).trim().length > 0
+  // The API returns the raw `matches` row: the date lives in `match_date`, while
+  // venue/result live in `details`. `matchFromDb` normally flattens these, so the
+  // preview must accept both shapes.
+  const matchDate = match.match_date || match.date || ''
+  const venue = match.venue || match.details?.venue || ''
+  const result = String(match.result || match.details?.result || '').trim()
+  const played = result.length > 0
   const details = match.details || {}
   const notes: any[] = Array.isArray(details.teamNotes) ? details.teamNotes : []
   const tile = (label: string, value: string) => (
@@ -195,7 +201,7 @@ export function MatchPreview({ id }: { id: string }) {
               <div className="flex items-center gap-2.5"><CountryFlag name={oppName} className="w-9 h-6 rounded-lg ring-white/25 ring-offset-2 ring-offset-[#142c52] shadow-[0_0_20px_rgba(227,6,19,.4)]"/><span className="truncate">{oppName}</span></div>
             </p>
             <p className="mt-5 text-[12px] font-bold text-[#f6c744] uppercase tracking-wider">
-              {day(match.date)} · {match.venue || L.tbd}
+              {day(matchDate)} · {venue || L.tbd}
             </p>
             {played && <span className="absolute bottom-0 left-0 right-0 h-[5px] bg-gradient-to-r from-[#E30613] via-[#f6c744] to-[#E30613]"/>}
           </div>
@@ -206,11 +212,11 @@ export function MatchPreview({ id }: { id: string }) {
           <div className="flex justify-center mb-10">
             <div className="flex gap-3">
               <div className="relative w-20 h-20 rounded-full border-2 border-[#f6c744]/30 flex flex-col items-center justify-center px-3 bg-[#070f1c]/50 shadow-[0_0_40px_rgba(246,199,68,.25])">
-                <span className="text-5xl font-black text-white tracking-none">{match.result?.split('-')[0]}</span>
+                <span className="text-5xl font-black text-white tracking-none">{result.split('-')[0]}</span>
                 <span className="text-[10px] font-black uppercase text-[#f6c744]/60 mt-0.5">TUN</span>
               </div>
               <div className="w-20 h-20 rounded-full border-2 border-[#e3062c]/30 flex flex-col items-center justify-center px-3 bg-[#070f1c]/50 shadow-[0_0_40px_rgba(227,6,44,.25])">
-                <span className="text-5xl font-black text-white tracking-none">{match.result?.split('-')[1]}</span>
+                <span className="text-5xl font-black text-white tracking-none">{result.split('-')[1]}</span>
                 <span className="text-[10px] font-black uppercase text-[#e3062c]/60 mt-0.5">{oppName}</span>
               </div>
             </div>

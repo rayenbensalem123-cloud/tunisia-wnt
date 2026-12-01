@@ -1,10 +1,12 @@
 import { NextResponse } from 'next/server'
-import { can, safeError } from '@/lib/api-auth'
+import { requireActiveUser, userClient, can, safeError } from '@/lib/api-auth'
 import { headToHead, normOpponent, type H2HMatch } from '@/lib/head-to-head'
 import { wikipediaDossier } from '@/lib/wikipedia'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 
 export const runtime = 'nodejs'
+// Match previews depend on live DB rows, so never let Next/Vercel cache them.
+export const dynamic = 'force-dynamic'
 
 export async function GET(req: Request) {
   try {
@@ -54,11 +56,18 @@ export async function GET(req: Request) {
 
     // Set pieces / discipline from our matches against this opponent.
     const meetings = (rows || []).filter((m: any) => normOpponent(m.opponent) === normOpponent(opponentName) && String(m.id) !== String(match.id))
+    // Only average meetings that actually carry set-piece/discipline stats. An
+    // unplayed fixture (empty details) would otherwise drag every average to 0.
+    const STAT_KEYS = ['tunisiaCorners', 'opponentCorners', 'yellowCards', 'redCards', 'opponentYellowCards', 'tunisiaFouls', 'tunisiaPossession']
+    const statMeetings = meetings.filter((m: any) => STAT_KEYS.some((k) => {
+      const v = m.details?.[k]
+      return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ''
+    }))
     const num = (v: any) => (Array.isArray(v) ? v.length : Number(v) || 0)
-    const sum = (key: string) => meetings.reduce((n: number, m: any) => n + num(m.details?.[key]), 0)
-    const played = Math.max(1, meetings.length)
+    const sum = (key: string) => statMeetings.reduce((n: number, m: any) => n + num(m.details?.[key]), 0)
+    const played = Math.max(1, statMeetings.length)
     const discipline = {
-      played: meetings.length,
+      played: statMeetings.length,
       corners: Math.round(sum('tunisiaCorners') / played * 10) / 10,
       opponentCorners: Math.round(sum('opponentCorners') / played * 10) / 10,
       yellows: Math.round(sum('yellowCards') / played * 10) / 10,
@@ -87,7 +96,7 @@ export async function GET(req: Request) {
       topScorer,
       sourceUrl: wiki.url,
       canEdit: false,
-    })
+    }, { headers: { 'Cache-Control': 'no-store, max-age=0, must-revalidate' } })
   } catch (e) {
     return NextResponse.json({ error: safeError(e) }, { status: 500 })
   }
