@@ -25,7 +25,7 @@ export async function GET(req: Request) {
     const names: Record<number, string> = {}
     for (const m of members || []) names[Number(m.id)] = String(m.name || '')
     const all: H2HMatch[] = (rows || []).map((m: any) => ({
-      id: m.id, opponent: m.opponent, date: m.match_date, result: m.result,
+      id: m.id, opponent: m.opponent, date: m.match_date, result: m.details?.result || m.result,
       competition: m.competition, venue: m.details?.venue, teamCategory: m.category,
       scorers: m.details?.scorers || [],
     }))
