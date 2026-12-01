@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { can, safeError } from '@/lib/api-auth'
 import { headToHead, normOpponent, type H2HMatch } from '@/lib/head-to-head'
 import { wikipediaDossier } from '@/lib/wikipedia'
-import { supabase } from '@/lib/supabase'
+import { supabaseAdmin } from '@/lib/supabase-admin'
 
 export const runtime = 'nodejs'
 
@@ -11,7 +11,7 @@ export async function GET(req: Request) {
     const id = Number(new URL(req.url).searchParams.get('id'))
     if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: 'Invalid match' }, { status: 400 })
 
-    const db = supabase
+    const db = supabaseAdmin
     const [{ data: match }, { data: rows }, { data: members }, { data: injuries }] = await Promise.all([
       db.from('matches').select('*').eq('id', id).maybeSingle(),
       db.from('matches').select('*').order('match_date', { ascending: false }),
