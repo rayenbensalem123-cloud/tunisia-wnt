@@ -3067,7 +3067,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[var(--c-textFaint)] mb-2.5">Also Coming Up</p>
                   <div className="space-y-2">
                     {rest.map((m:any)=>(
-                      <div key={m.id} className="flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] hover:border-[#E30613]/40 transition-all">
+                      <div key={m.id} onClick={()=>router.push(`/match/${m.id}`)} className="cursor-pointer flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] hover:border-[#E30613]/40 hover:shadow-[0_10px_40px_rgba(0,0,0,.5)] transition-all">
                         <div className="w-11 shrink-0 text-center rounded-xl bg-[var(--c-panel2)] border border-[rgba(var(--line-rgb),.16)] py-2">
                           <p className="text-[9px] font-black uppercase text-[#f6c744]">{(m.date||"").split("-")[1]}</p>
                           <p className="text-lg font-black leading-none text-[var(--c-text)]">{(m.date||"").split("-")[2]}</p>

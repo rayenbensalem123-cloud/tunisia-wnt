@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ChevronLeft, Play, Trophy, Users, Video, CalendarDays, MapPin, Save, ShieldAlert, ClipboardList, Pencil, X } from "lucide-react"
+import { ChevronLeft, Play, Trophy, Users, Video, CalendarDays, MapPin, Save, ShieldAlert, ClipboardList, Pencil, X, Info, Sparkles } from "lucide-react"
 import { authHeaders } from "@/lib/auth-headers"
 import { useTranslate } from "@/lib/language-context"
 import { CountryFlag } from "@/components/country-flag"
@@ -20,11 +20,13 @@ type Data = {
   last: any[]; players: any[]
   availability: { fit: number; injury: number; suspended: number; out: { name: string; status: string; note: string }[] }
   discipline: { played: number; corners: number; opponentCorners: number; yellows: number; reds: number; opponentYellows: number; fouls: number; possession: number }
+  override: { form: any[]; players: any[] }
+  manual: { form: boolean; players: boolean }
   topScorer: string; sourceUrl: string; canEdit: boolean
 }
 
-const tone: Record<string, string> = { W: "bg-[#f6c744] text-[#0c1f3d]", D: "bg-white/15 text-white", L: "bg-[#e3062c] text-white" }
-const statusTone: Record<string, string> = { fit: "bg-emerald-500/15 text-emerald-400", injury: "bg-amber-500/15 text-amber-400", suspended: "bg-[#e3062c]/15 text-[#ff7d8e]" }
+const tone: Record<string, string> = { W: "bg-[#f6c744] text-[#0b1322]", D: "bg-[#e3062c]/10 text-[#ff5f72] ring-1 ring-[#e3062c]/40 text-white", L: "bg-[#e3062c] text-white" }
+const statusTone: Record<string, string> = { fit: "bg-emerald-500/15 text-emerald-400 border-emerald-500/40", injury: "bg-amber-500/15 text-amber-400 border-amber-500/40", suspended: "bg-[#e3062c]/15 text-[#ff5f72] border-[#e3062c]/40" }
 
 export function MatchPreview({ id }: { id: string }) {
   const router = useRouter()
@@ -35,6 +37,8 @@ export function MatchPreview({ id }: { id: string }) {
   const [videos, setVideos] = useState<any[]>([])
   const [playing, setPlaying] = useState<string | null>(null)
   const [editOpen, setEditOpen] = useState(false)
+  const [formText, setFormText] = useState("")
+  const [playersText, setPlayersText] = useState("")
   const [note, setNote] = useState("")
   const [referee, setReferee] = useState("")
   const [travel, setTravel] = useState("")
@@ -55,6 +59,8 @@ export function MatchPreview({ id }: { id: string }) {
       if (!r.ok) setError(d.error || L.error)
       else {
         setData(d)
+        setFormText((d.override?.form || []).map((x: any) => `${x.date || ''} | ${x.home || ''} vs ${x.away || ''} | ${x.gf ?? ''}-${x.ga ?? ''} | ${x.competition || ''}`).join('\n'))
+        setPlayersText((d.override?.players || []).map((x: any) => `${x.name || ''} | ${x.goals ?? ''} | ${x.position || ''}`).join('\n'))
         setReferee(String(d.match?.details?.referee || ''))
         setTravel(String(d.match?.details?.travelNotes || ''))
         setTimezone(String(d.match?.details?.timezone || ''))
@@ -82,216 +88,348 @@ export function MatchPreview({ id }: { id: string }) {
     if (r.ok) { await reload(); if (patch.note) setNote("") }
   }
 
-  if (error) return <main className="mp-page"><button className="mp-back" onClick={() => router.back()}><ChevronLeft size={16}/> {tr.common.back}</button><p className="mp-error">{error}</p></main>
-  if (!data) return <main className="mp-page"><p className="mp-muted">{L.loading}</p></main>
+  if (error) return (
+    <main className="relative min-h-screen bg-[#070f1c] flex items-center justify-center">
+      <div className="max-w-md w-full p-6 text-center">
+        <div className="rounded-2xl p-8 bg-[#101b33] border border-[rgba(var(--line-rgb),.2)] shadow-2xl">
+          <ShieldAlert size={32} className="mx-auto mb-3 text-[#ff5f72]"/>
+          <h2 className="text-xl font-black uppercase text-[var(--c-text)] mb-2">Error</h2>
+          <p className="text-sm text-[var(--c-textMid)]">{error || "Failed"}</p>
+          <button onClick={() => router.back()} className="mt-5 px-6 py-2.5 bg-[#E30613] text-white rounded-xl text-[11px] font-black uppercase tracking-wider transition-all hover:brightness-110">{tr.common.back}</button>
+        </div>
+      </div>
+    </main>
+  )
+  if (!data) return (
+    <main className="relative min-h-screen bg-[#070f1c] flex items-center justify-center">
+      <div className="flex flex-col items-center gap-3">
+        <div className="w-10 h-10 rounded-full bg-[#101b33] border border-[#f6c744]/30 flex items-center justify-center animate-[spin_1s_linear_infinite]">
+          <Sparkles size={14} className="text-[#f6c744]"/>
+        </div>
+        <p className="text-xs font-black uppercase tracking-wider text-[var(--c-textMid)]">{L.loading}</p>
+      </div>
+    </main>
+  )
 
-  const { match, h2h, availability, discipline } = data
+  const { match, h2h, availability, discipline, override } = data
   const oppName = String(match.opponent || 'TBD')
+  const played = !!match.result && String(match.result).trim().length > 0
   const details = match.details || {}
   const notes: any[] = Array.isArray(details.teamNotes) ? details.teamNotes : []
-  const played = !!match.result && String(match.result).trim().length > 0
-  const tile = (label: string, value: string) => <div className="mp-tile"><b dir="ltr">{value}</b><span>{label}</span></div>
+  const tile = (label: string, value: string) => (
+    <div className="flex flex-col items-center gap-1 px-3 py-2.5 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.2)]">
+      <b dir="ltr" className="text-[13px] font-black text-[var(--c-text)]">{value}</b>
+      <span className="text-[9px] font-black uppercase tracking-[.15em] text-[var(--c-textFaint)]">{label}</span>
+    </div>
+  )
+
+  const handleBack = () => router.back()
 
   return (
-    <main className="mp-page">
-      <button className="mp-back" onClick={() => router.back()}><ChevronLeft size={16}/> {tr.common.back}</button>
+    <main className="mp-page relative min-h-screen bg-[#070f1c]">
+      {/* Animated background blobs */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-[#E30613]/10 blur-[120px] rounded-full animate-[pulse_6s_ease-in-out_infinite]"/>
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-[#f6c744]/10 blur-[120px] rounded-full animate-[pulse_8s_ease-in-out_infinite]"/>
+        <div className="absolute top-[30%] left-[20%] w-[30%] h-[30%] bg-[#1a294d]/40 blur-[100px] rounded-full"/>
+      </div>
 
-      <section className="mp-hero">
-        <div className="mp-eyebrow">{match.competition || L.friendly}{match.date ? ` · ${day(match.date)}` : ''}</div>
-        <div className="mp-teams">
-          <div><CountryFlag name="Tunisia" className="mp-flag"/><b>Tunisia</b></div>
-          <span className="mp-vs">VS</span>
-          <div><CountryFlag name={oppName} className="mp-flag"/><b>{oppName}</b></div>
-        </div>
-        <div className="mp-meta">
-          {match.venue && <span><MapPin size={12}/>{match.venue}</span>}
-          {match.home_away && <span>{match.home_away === 'home' ? L.home : L.away}</span>}
-          {played && <span className="mp-score" dir="ltr">{String(match.result)}</span>}
-        </div>
-      </section>
+      <nav className="relative z-10 max-w-[1300px] mx-auto px-6 py-4">
+        <button onClick={handleBack} className="flex items-center gap-3 px-5 py-3 rounded-xl bg-white/10 border border-white/20 backdrop-blur-sm text-[11px] font-black uppercase tracking-widest hover:bg-white/20 transition-all text-[var(--c-text)]">
+          <ChevronLeft size={15}/> {tr.common.back}
+        </button>
+      </nav>
 
-      {data.canEdit && (
-        <div className="mp-actions">
-          <button onClick={() => setEditOpen(!editOpen)}><Pencil size={13}/>{editOpen ? tr.common.close : L.editData}</button>
-        </div>
-      )}
-      {msg && <p className="mp-msg">{msg}</p>}
+      {msg && <div className="relative z-10 max-w-[1300px] mx-auto px-6 mb-4">
+        <div className={`px-4 py-3 rounded-xl text-xs font-black uppercase tracking-wider border text-[var(--c-text)] ${saving?'bg-emerald-500/10 border-emerald-500/30 text-emerald-400':'bg-[#e3062c]/10 border-[#e3062c]/30 text-[#ff5f72]'}`}>{msg}</div>
+      </div>}
 
       {editOpen && data.canEdit && (
-        <section className="mp-section mp-edit">
-          <h2><Pencil size={15}/>{L.logistics}</h2>
-          <div className="mp-three">
-            <label className="mp-label">{L.referee}<input value={referee} onChange={e => setReferee(e.target.value)}/></label>
-            <label className="mp-label">{L.timezone}<input value={timezone} onChange={e => setTimezone(e.target.value)} placeholder="UTC+1"/></label>
-            <label className="mp-label">{L.travel}<input value={travel} onChange={e => setTravel(e.target.value)}/></label>
+        <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-6">
+          <div className="rounded-2xl p-6 bg-[#101b33] border border-[rgba(var(--line-rgb),.2)] shadow-xl mb-6">
+            <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><Pencil size={14}/> {L.editData}</h2>
+            <label className="block text-[10px] font-black uppercase tracking-[.15em] text-[var(--c-textFaint)] mb-2">{L.oppFormEdit}<textarea rows={5} value={formText} onChange={e => setFormText(e.target.value)} placeholder={L.formPh} className="mt-2 w-full p-3 rounded-xl bg-[#0a1322] border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] font-bold outline-none focus:border-[#E30613]/50 transition-all"/></label>
+            <label className="block text-[10px] font-black uppercase tracking-[.15em] text-[var(--c-textFaint)] mb-2">{L.playersEdit}<textarea rows={4} value={playersText} onChange={e => setPlayersText(e.target.value)} placeholder={L.playersPh} className="mt-2 w-full p-3 rounded-xl bg-[#0a1322] border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] font-bold outline-none focus:border-[#E30613]/50 transition-all"/></label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <label className="block text-[10px] font-black uppercase tracking-[.15em] text-[var(--c-textFaint)] mb-2">{L.referee}<input value={referee} onChange={e => setReferee(e.target.value)} className="mt-2 w-full p-3 rounded-xl bg-[#0a1322] border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] font-bold outline-none focus:border-[#E30613]/50 transition-all"/></label>
+              <label className="block text-[10px] font-black uppercase tracking-[.15em] text-[var(--c-textFaint)] mb-2">{L.timezone}<input value={timezone} onChange={e => setTimezone(e.target.value)} placeholder="UTC+1" className="mt-2 w-full p-3 rounded-xl bg-[#0a1322] border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] font-bold outline-none focus:border-[#E30613]/50 transition-all"/></label>
+              <label className="block text-[10px] font-black uppercase tracking-[.15em] text-[var(--c-textFaint)] mb-2">{L.travel}<input value={travel} onChange={e => setTravel(e.target.value)} className="mt-2 w-full p-3 rounded-xl bg-[#0a1322] border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] font-bold outline-none focus:border-[#E30613]/50 transition-all"/></label>
+            </div>
+            <button disabled={saving} className="mt-4 flex items-center justify-center gap-2 px-6 py-3 bg-[#E30613] text-white rounded-xl text-[11px] font-black uppercase tracking-wider shadow-lg shadow-[#E30613]/40 transition-all hover:scale-[1.02] active:scale-[.98]" onClick={() => save({
+              opponentForm: formText.split('\n').filter(x => x.trim()).map(line => {
+                const [date, teams, score, competition] = line.split('|').map(x => x?.trim() || '')
+                const [home, away] = teams.replace(/\s+vs\s+/i, '|').split('|')
+                const [gf, ga] = score.split('-').map(x => x === '' ? null : Number(x))
+                return { date, home, away, gf, ga, competition }
+              }),
+              opponentPlayers: playersText.split('\n').filter(x => x.trim()).map(line => {
+                const [name, goals, position] = line.split('|').map(x => x?.trim() || '')
+                return { name, goals: Number(goals) || 0, position }
+              }),
+              referee, timezone, travelNotes: travel,
+            }, L.saved)}><Save size={13}/>{saving ? L.saving : tr.common.save}</button>
           </div>
-          <button disabled={saving} className="mp-save" onClick={() => save({ referee, timezone, travelNotes: travel }, L.saved)}><Save size={13}/>{saving ? L.saving : tr.common.save}</button>
         </section>
       )}
 
-      <section className="mp-section">
-        <h2><Trophy size={15}/>{L.h2h}</h2>
-        {h2h.played === 0 ? <p className="mp-muted">{L.firstMeeting.replace('{opp}', oppName)}</p> : (
-          <>
-            <div className="mp-grid4">
-              {tile(L.played, String(h2h.played))}{tile(L.goals, `${h2h.gf}–${h2h.ga}`)}
-              {tile(L.winRate, `${h2h.winRate}%`)}{tile(L.cleanSheets, String(h2h.cleanSheets))}
+      <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-8">
+        {/* Hero */}
+        <div className="relative rounded-3xl overflow-hidden border border-[rgba(var(--line-rgb),.3)] bg-gradient-to-br from-[#142c52] via-[#0b1322] to-[#0d1733] shadow-2xl mb-8">
+          <div className="absolute inset-0" style={{background:"radial-gradient(700px 250px at 20% -10%, rgba(227,6,19,.35), transparent 60%)"}}/>
+          <div className="relative p-8 sm:p-10">
+            <div className="flex items-center justify-between mb-6">
+              <span className="flex items-center gap-2 px-3 py-1 rounded-full bg-[#E30613] text-white text-[10px] font-black uppercase tracking-[.15em] shadow-lg shadow-[#E30613]/40">
+                <Sparkles size={11} className="animate-[spin_1s_linear_infinite]"/> Next Match
+              </span>
+              <span className="px-3 py-1 rounded-full border border-[#f6c744]/30 text-[#f6c744] text-[10px] font-black uppercase tracking-wider">{match.competition || L.friendly}</span>
             </div>
-            <div className="mp-record"><span className="bg-[#f6c744]" style={{width:`${h2h.w/h2h.played*100}%`}}/><span className="bg-white/30" style={{width:`${h2h.d/h2h.played*100}%`}}/><span className="bg-[#e3062c]" style={{width:`${h2h.l/h2h.played*100}%`}}/></div>
-            <p className="mp-sub">{h2h.w} {L.won} · {h2h.d} {L.drawn} · {h2h.l} {L.lost}{h2h.streak ? ` · ${h2h.streak.type}${h2h.streak.n}` : ''}</p>
-            <h3>{L.lastMeetings}</h3>
-            <ul className="mp-list">
-              {h2h.last.map(m => <li key={m.id}><span>{day(m.date)}</span><span className="mp-grow">{m.competition}</span><b className={tone[m.outcome]} dir="ltr">{m.gf}–{m.ga}</b></li>)}
-            </ul>
-            {h2h.scorers.length > 0 && <p className="mp-sub"><b>{L.ourScorers}:</b> {h2h.scorers.map(s => `${s.name} (${s.goals})`).join(', ')}</p>}
-          </>
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[32px] font-black uppercase tracking-tight text-white leading-none">
+              <div className="flex items-center gap-2.5"><CountryFlag name="Tunisia" className="w-9 h-6 rounded-lg ring-white/25 ring-offset-2 ring-offset-[#142c52] shadow-[0_0_20px_rgba(227,6,19,.4)]"/><span>Tunisia</span></div>
+              <span className="text-[#ff4f66] font-serif not-italic text-[36px]">vs</span>
+              <div className="flex items-center gap-2.5"><CountryFlag name={oppName} className="w-9 h-6 rounded-lg ring-white/25 ring-offset-2 ring-offset-[#142c52] shadow-[0_0_20px_rgba(227,6,19,.4)]"/><span className="truncate">{oppName}</span></div>
+            </p>
+            <p className="mt-4 text-[12px] font-bold text-[#f6c744] uppercase tracking-wider">
+              {day(match.date)} · {match.venue || L.tbd}
+            </p>
+            {played && <span className="absolute bottom-0 left-0 right-0 h-[4px] bg-gradient-to-r from-[#E30613] via-[#f6c744] to-[#E30613]"/>}
+          </div>
+        </div>
+
+        {/* Scoreboard */}
+        {played && (
+          <div className="flex justify-center mb-8">
+            <div className="flex gap-2">
+              <div className="w-14 h-14 rounded-full border border-[#f6c744]/30 flex flex-col items-center justify-center px-3 bg-[#0a1322] shadow-[0_0_30px_rgba(246,199,68,.25])">
+                <span className="text-4xl font-black text-white tracking-none">{match.result?.split('-')[0]}</span>
+                <span className="text-[10px] font-black uppercase text-[#f6c744]/70">TUN</span>
+              </div>
+              <div className="w-14 h-14 rounded-full border border-[#e3062c]/30 flex flex-col items-center justify-center px-3 bg-[#0a1322] shadow-[0_0_30px_rgba(227,6,44,.25])">
+                <span className="text-4xl font-black text-white tracking-none">{match.result?.split('-')[1]}</span>
+                <span className="text-[10px] font-black uppercase text-[#e3062c]/70">{oppName}</span>
+              </div>
+            </div>
+          </div>
         )}
+
+        {/* H2H */}
+        <section className="mt-8">
+          <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><Trophy size={14}/> {L.h2h}</h2>
+          {h2h.played === 0 ? (
+            <p className="rounded-xl p-8 bg-[#101b33]/50 border border-[rgba(var(--line-rgb),.2)] text-center text-sm font-black text-[var(--c-textMid)]">{L.firstMeeting.replace('{opp}', oppName)}</p>
+          ) : (
+            <>
+              <div className="grid grid-cols-4 gap-3 mb-6">
+                {tile(L.played, String(h2h.played))}
+                {tile(L.goals, `${h2h.gf}–${h2h.ga}`)}
+                {tile(L.winRate, `${h2h.winRate}%`)}
+                {tile(L.cleanSheets, String(h2h.cleanSheets))}
+              </div>
+              <div className="flex h-3 overflow-hidden rounded-full bg-[#0a1322] border border-[rgba(var(--line-rgb),.2)] mb-3">
+                <span className="bg-[#f6c744]" style={{width:`${h2h.w/h2h.played*100}%`}}/>
+                <span className="bg-[#e3062c]/10" style={{width:`${h2h.d/h2h.played*100}%`}}/>
+                <span className="bg-[#e3062c]" style={{width:`${h2h.l/h2h.played*100}%`}}/>
+              </div>
+              <p className="mb-4 text-sm font-black text-[var(--c-textMid)]">
+                {h2h.w} {L.won} · {h2h.d} {L.drawn} · {h2h.l} {L.lost}
+                {h2h.streak ? ` · ${h2h.streak.type}${h2h.streak.n}` : ''}
+              </p>
+              <h3 className="mb-3 text-[10px] font-black uppercase tracking-[.2em] text-[var(--c-textFaint)]">{L.lastMeetings}</h3>
+              <ul className="space-y-2">
+                {h2h.last.map(m => (
+                  <li key={m.id} className="flex items-center gap-3 p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.15)]">
+                    <span className="w-20 shrink-0 text-[11px] font-bold text-[var(--c-textMid)]">{day(m.date)}</span>
+                    <span className="flex-1 min-w-0 truncate text-[12px] font-bold text-[var(--c-textMid)]">{m.competition}</span>
+                    <b className={`${tone[m.outcome]} text-[13px] font-black tabular-nums dir="ltr"`}>{m.gf}–{m.ga}</b>
+                  </li>
+                ))}
+              </ul>
+              {h2h.scorers.length > 0 && (
+                <p className="mt-5 text-xs font-black tracking-wider text-[var(--c-textMid)]"><b>{L.ourScorers}:</b> {h2h.scorers.map(s => `${s.name} (${s.goals})`).join(', ')}</p>
+              )}
+            </>
+          )}
+        </section>
       </section>
 
-      <section className="mp-section">
-        <h2><Users size={15}/>{L.availability}</h2>
-        <div className="mp-grid4">
-          {tile(L.fit, String(availability.fit))}{tile(L.injury, String(availability.injury))}{tile(L.suspended, String(availability.suspended))}
+      {/* Squad availability */}
+      <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-8">
+        <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><Users size={14}/> {L.availability}</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {tile(L.fit, String(availability.fit))}
+          {tile(L.injury, String(availability.injury))}
+          {tile(L.suspended, String(availability.suspended))}
           {tile(L.keyPlayers, String(data.players.length))}
         </div>
-        {availability.out.length > 0 && <ul className="mp-list mp-out">{availability.out.map((p, i) => <li key={i}><span className={`mp-status ${statusTone[p.status]}`}>{p.status}</span><span className="mp-grow">{p.name}</span><small>{p.note}</small></li>)}</ul>}
-      </section>
-
-      <section className="mp-section">
-        <h2><CalendarDays size={15}/>{L.oppForm}{data.sourceUrl && <a className="mp-tag" href={data.sourceUrl} target="_blank" rel="noreferrer">{L.openWiki}</a>}</h2>
-        {data.last.length === 0 ? <p className="mp-muted">{L.noForm}</p> : (
-          <ul className="mp-list">
-            {data.last.map((m: any, i: number) => {
-              const oppIsHome = String(m.home || '').toLowerCase().includes(oppName.toLowerCase().split(' ')[0])
-              const gf = oppIsHome ? m.gf : m.ga, ga = oppIsHome ? m.ga : m.gf
-              const out = gf != null && ga != null ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : 'D'
-              return <li key={i}><span>{day(m.date)}</span><span className="mp-grow">{oppIsHome ? m.away : m.home}</span><b className={tone[out]} dir="ltr">{gf ?? '–'}–{ga ?? '–'}</b></li>
-            })}
-          </ul>
-        )}
-      </section>
-
-      <section className="mp-section">
-        <h2><Users size={15}/>{L.keyPlayers}</h2>
-        {data.topScorer && <p className="mp-sub"><b>{L.topScorer}:</b> <span dir="ltr">{data.topScorer}</span></p>}
-        {data.players.length === 0 ? <p className="mp-muted">{L.noPlayers}</p> : (
-          <div className="mp-players">
-            {data.players.map((p: any, i: number) => <div key={i} className="mp-player">
-              {p.photo ? <img src={p.photo} alt="" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}/> : <span>{String(p.name || '').slice(0, 2).toUpperCase()}</span>}
-              <div><b>{p.name}</b><small>{p.position || L.player}</small></div>
-              <strong dir="ltr">{p.goals || 0} {L.goalsShort}</strong>
-            </div>)}
+        {availability.out.length > 0 && (
+          <div className="mt-5 grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {availability.out.map((p, i) => (
+              <div key={i} className="p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.15)]">
+                <span className={`px-2 py-1 rounded-md text-[9px] font-black uppercase tracking-wider ${statusTone[p.status]}`}>{p.status}</span>
+                <span className="mt-2 block text-xs font-bold text-[var(--c-text)] truncate">{p.name}</span>
+                <small className="block mt-1 text-[10px] text-[var(--c-textFaint)]">{p.note}</small>
+              </div>
+            ))}
           </div>
         )}
       </section>
 
-      <section className="mp-section">
-        <h2><ShieldAlert size={15}/>{L.setPieces}</h2>
-        {discipline.played === 0 ? <p className="mp-muted">{L.noStats}</p> : (
+      {/* Opponent form */}
+      <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-8">
+        <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><CalendarDays size={14}/> {L.oppForm}{data.sourceUrl && <a href={data.sourceUrl} target="_blank" rel="noreferrer" className="ml-auto px-2 py-1 rounded-full border border-[#f6c744]/20 text-[#f6c744] text-[9px] font-black uppercase tracking-wider">{L.openWiki}</a>}</h2>
+        {data.last.length === 0 ? (
+          <p className="rounded-xl p-8 bg-[#101b33]/50 border border-[rgba(var(--line-rgb),.2)] text-center text-sm font-black text-[var(--c-textMid)]">{L.noForm}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="border-b border-[rgba(var(--line-rgb),.2)]">
+                <tr>
+                  <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">Date</th>
+                  <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">Opponent</th>
+                  <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">Result</th>
+                  <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">Competition</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.last.map((m, i) => {
+                  const oppIsHome = String(m.home || '').toLowerCase().includes(oppName.toLowerCase().split(' ')[0])
+                  const gf = oppIsHome ? m.gf : m.ga
+                  const ga = oppIsHome ? m.ga : m.gf
+                  const out = gf != null && ga != null ? (gf > ga ? 'W' : gf < ga ? 'L' : 'D') : 'D'
+                  return (
+                    <tr key={i} className="border-b border-[rgba(var(--line-rgb),.1)] last:border-0">
+                      <td className="py-3 text-[11px] font-bold text-[var(--c-text)]">{day(m.date)}</td>
+                      <td className="py-3 flex-1 min-w-0 truncate text-[11px] font-bold text-[var(--c-textMid)]">{oppIsHome ? m.away : m.home}</td>
+                      <td className={`py-3 text-[12px] font-black tabular-nums ${tone[out]}`} dir="ltr">{gf ?? '–'}–{ga ?? '–'}</td>
+                      <td className="py-3 text-[11px] text-[var(--c-textMid)]">{m.competition}</td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {/* Key players */}
+      <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-8">
+        <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><Users size={14}/> {L.keyPlayers}</h2>
+        {data.topScorer && (
+          <p className="mb-4 text-sm font-black text-[var(--c-textMid)]"><b>{L.topScorer}:</b> <span dir="ltr">{data.topScorer}</span></p>
+        )}
+        {data.players.length === 0 ? (
+          <p className="rounded-xl p-8 bg-[#101b33]/50 border border-[rgba(var(--line-rgb),.2)] text-center text-sm font-black text-[var(--c-textMid)]">{L.noPlayers}</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 gap-3">
+            {data.players.map((p, i) => (
+              <div key={i} className="p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.15)]">
+                {p.photo ? (
+                  <img src={p.photo} alt="" className="w-10 h-10 rounded-full mx-auto mb-2 object-cover border border-[rgba(var(--line-rgb),.2)]" onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}/>
+                ) : (
+                  <div className="w-10 h-10 rounded-full mx-auto mb-2 bg-[#1a294d] border border-[rgba(var(--line-rgb),.2)] flex items-center justify-center font-bold text-[10px] text-[var(--c-textFaint)]">{String(p.name || '').slice(0, 2).toUpperCase()}</div>
+                )}
+                <div><b className="block text-[11px] font-black text-[var(--c-text)] truncate">{p.name}</b><small className="text-[9px] text-[var(--c-textFaint)] uppercase tracking-wider">{p.position || L.player}</small></div>
+                <strong className="block mt-1 text-[11px] font-black text-[#f6c744]" dir="ltr">{p.goals || 0} {L.goalsShort}</strong>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Set pieces */}
+      <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-8">
+        <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><ShieldAlert size={14}/> {L.setPieces}</h2>
+        {discipline.played === 0 ? (
+          <p className="rounded-xl p-8 bg-[#101b33]/50 border border-[rgba(var(--line-rgb),.2)] text-center text-sm font-black text-[var(--c-textMid)]">{L.noStats}</p>
+        ) : (
           <>
-            <div className="mp-grid4">
+            <div className="grid grid-cols-4 gap-3 mb-4">
               {tile(L.corners, `${discipline.corners}–${discipline.opponentCorners}`)}
               {tile(L.yellows, `${discipline.yellows}–${discipline.opponentYellows}`)}
               {tile(L.reds, String(discipline.reds))}
               {tile(L.possession, `${discipline.possession}%`)}
             </div>
-            <p className="mp-sub">{L.perGame} · {discipline.played} {L.played}</p>
+            <p className="text-xs font-black tracking-wider text-[var(--c-textMid)]">{L.perGame} · {discipline.played} {L.played}</p>
           </>
         )}
       </section>
 
-      <section className="mp-section">
-        <h2><MapPin size={15}/>{L.logistics}</h2>
-        <div className="mp-facts">
-          <p><span>{L.referee}</span><b>{details.referee || '—'}</b></p>
-          <p><span>{L.timezone}</span><b>{details.timezone || '—'}</b></p>
-          <p><span>{L.travel}</span><b>{details.travelNotes || '—'}</b></p>
+      {/* Logistics */}
+      <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-8">
+        <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><MapPin size={14}/> {L.logistics}</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <div className="p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.15)]">
+            <p className="text-[10px] font-black uppercase text-[var(--c-textFaint)] mb-1">{L.referee}</p>
+            <p className="text-xs font-bold text-[var(--c-text)]">{details.referee || '—'}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.15)]">
+            <p className="text-[10px] font-black uppercase text-[var(--c-textFaint)] mb-1">{L.timezone}</p>
+            <p className="text-xs font-bold text-[var(--c-text)]">{details.timezone || '—'}</p>
+          </div>
+          <div className="p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.15)]">
+            <p className="text-[10px] font-black uppercase text-[var(--c-textFaint)] mb-1">{L.travel}</p>
+            <p className="text-xs font-bold text-[var(--c-text)]">{details.travelNotes || '—'}</p>
+          </div>
         </div>
       </section>
 
-      <section className="mp-section">
-        <h2><ClipboardList size={15}/>{L.teamNotes}</h2>
-        {notes.length === 0 ? <p className="mp-muted">{L.noNotes}</p> : (
-          <div className="mp-notes">{notes.slice().reverse().map((n: any, i: number) => <div key={i}><b>{n.author || 'staff'}</b><small>{n.at ? day(String(n.at).slice(0, 10)) : ''}</small><p>{n.text}</p></div>)}</div>
+      {/* Team notes */}
+      <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-8">
+        <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><ClipboardList size={14}/> {L.teamNotes}</h2>
+        {notes.length === 0 ? (
+          <p className="rounded-xl p-8 bg-[#101b33]/50 border border-[rgba(var(--line-rgb),.2)] text-center text-sm font-black text-[var(--c-textMid)]">{L.noNotes}</p>
+        ) : (
+          <div className="space-y-3">
+            {notes.slice().reverse().map((n: any, i: number) => (
+              <div key={i} className="p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.15)]">
+                <div className="flex items-center gap-2 mb-1">
+                  <b className="text-xs font-black text-[#f6c744] uppercase tracking-wider">{n.author || 'staff'}</b>
+                  <small className="text-[9px] text-[var(--c-textFaint)]">{n.at ? day(String(n.at).slice(0, 10)) : ''}</small>
+                </div>
+                <p className="text-xs font-bold text-[var(--c-textMid)] whitespace-pre-wrap">{n.text}</p>
+              </div>
+            ))}
+          </div>
         )}
-        {data.canEdit && <div className="mp-note-add">
-          <textarea rows={2} value={note} onChange={e => setNote(e.target.value)} placeholder={L.notePh}/>
-          <button disabled={saving || !note.trim()} onClick={() => save({ note }, L.saved)}><Save size={13}/>{L.addNote}</button>
-        </div>}
-      </section>
-
-      <section className="mp-section">
-        <h2><Video size={15}/>{L.videos}</h2>
-        {relatedVideos.length === 0 ? <p className="mp-muted">{L.noVideos}</p> : (
-          <div className="mp-videos">
-            {relatedVideos.map(v => {
-              const pb = v.source === 'link' ? videoPlayback(v.url || '') : null
-              return <button key={v.id} onClick={() => pb?.type === 'iframe' && setPlaying(pb.src)} className="mp-video"><Play size={16}/><span className="mp-grow">{v.title}</span>{v.kind === 'live' && <span className="mp-live">LIVE</span>}</button>
-            })}
+        {data.canEdit && (
+          <div className="mt-5 flex flex-col sm:flex-row gap-3">
+            <textarea rows={2} value={note} onChange={e => setNote(e.target.value)} className="flex-1 p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] font-bold outline-none focus:border-[#E30613]/50 transition-all" placeholder={L.notePh}/>
+            <button disabled={saving || !note.trim()} className="flex items-center justify-center gap-2 px-6 py-3 bg-[#E30613] text-white rounded-xl text-[11px] font-black uppercase tracking-wider shadow-lg shadow-[#E30613]/40 transition-all hover:scale-[1.02] active:scale-[.98]" onClick={() => save({ note }, L.saved)}>
+              <Save size={13}/> {L.addNote}
+            </button>
           </div>
         )}
       </section>
 
-      {playing && <div className="mp-modal" onClick={() => setPlaying(null)}><div onClick={e => e.stopPropagation()}><iframe src={playing} title="video" allow="autoplay; fullscreen" allowFullScreen/></div></div>}
+      {/* Videos */}
+      <section className="relative z-10 max-w-[1300px] mx-auto px-6 mb-10">
+        <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[var(--c-text)]"><Video size={14}/> {L.videos}</h2>
+        {relatedVideos.length === 0 ? (
+          <p className="rounded-xl p-8 bg-[#101b33]/50 border border-[rgba(var(--line-rgb),.2)] text-center text-sm font-black text-[var(--c-textMid)]">{L.noVideos}</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {relatedVideos.map(v => {
+              const pb = v.source === 'link' ? videoPlayback(v.url || '') : null
+              return (
+                <button key={v.id} onClick={() => pb?.type === 'iframe' && setPlaying(pb.src)} className="group relative flex flex-col gap-2 p-3 rounded-xl bg-[#101b33] border border-[rgba(var(--line-rgb),.2)] text-[var(--c-text)] hover:border-[#E30613]/50 hover:bg-[#0a1322] transition-all cursor-pointer">
+                  <Play size={14} className="text-[#f6c744] group-hover:text-white"/>
+                  <span className="text-[11px] font-bold truncate">{v.title}</span>
+                  {v.kind === 'live' && <span className="absolute top-2 left-2 px-2 py-1 rounded-full bg-[#e3062c] text-white text-[9px] font-black uppercase tracking-wider">LIVE</span>}
+                </button>
+              )}
+            )}
+          </div>
+        )}
+      </section>
 
-      <style>{`
-        .mp-page{max-width:760px;margin:0 auto;padding:20px 16px 70px;color:var(--c-text);font-family:inherit}
-        .mp-back{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:1px solid rgba(var(--line-rgb),.25);background:var(--c-panel2);color:var(--c-textMid);font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.14em;cursor:pointer}
-        .mp-hero{margin-top:16px;padding:26px 20px;border-radius:24px;background:linear-gradient(140deg,#142c52,#0b1322 60%,#E30613 180%);color:#fff;position:relative;overflow:hidden}
-        .mp-eyebrow{font-size:10px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#f6c744}
-        .mp-teams{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px}
-        .mp-teams>div{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;flex:1}
-        .mp-teams b{font-size:16px;font-weight:900;text-transform:uppercase;text-align:center}
-        .mp-flag{width:52px;height:34px;object-fit:cover;border-radius:6px;box-shadow:0 2px 10px rgba(0,0,0,.4)}
-        .mp-vs{color:#ff7d8e;font-size:18px;font-weight:900}
-        .mp-meta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px;font-size:12px;font-weight:700;color:rgba(255,255,255,.8)}
-        .mp-meta span{display:flex;align-items:center;gap:5px}
-        .mp-score{padding:4px 10px;border-radius:8px;background:#f6c744;color:#0c1f3d;font-weight:900}
-        .mp-actions{margin-top:12px;display:flex;justify-content:flex-end}
-        .mp-actions button{display:flex;align-items:center;gap:6px;padding:9px 14px;border-radius:12px;border:1px solid rgba(246,199,68,.4);background:transparent;color:#f6c744;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.14em;cursor:pointer}
-        .mp-msg{margin:8px 0 0;font-size:12px;font-weight:800;color:#7fd6a8}
-        .mp-section{margin-top:16px;padding:18px;border-radius:20px;border:1px solid rgba(var(--line-rgb),.18);background:var(--c-panel2)}
-        .mp-section h2{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#f6c744}
-        .mp-section h3{margin:16px 0 8px;font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:var(--c-textFaint)}
-        .mp-grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-        .mp-tile{padding:10px;border-radius:12px;background:var(--c-raised);text-align:center}
-        .mp-tile b{display:block;font-size:18px;font-weight:900}
-        .mp-tile span{font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:var(--c-textFaint)}
-        .mp-record{display:flex;height:8px;border-radius:99px;overflow:hidden;margin-top:14px}
-        .mp-sub{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--c-textMid)}
-        .mp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-        .mp-list li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--c-raised);font-size:12px;font-weight:700;color:var(--c-textMid)}
-        .mp-list small{font-size:10px;opacity:.7}
-        .mp-grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        .mp-list b{padding:3px 8px;border-radius:6px;font-size:12px;font-weight:900}
-        .mp-status{padding:3px 7px;border-radius:6px;font-size:9px;font-weight:900;text-transform:uppercase}
-        .mp-players{display:flex;flex-direction:column;gap:8px}
-        .mp-player{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--c-raised)}
-        .mp-player img,.mp-player>span{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--c-panel3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
-        .mp-player div{flex:1;min-width:0}.mp-player b{display:block;font-size:13px}.mp-player small{font-size:10px;color:var(--c-textFaint);text-transform:uppercase;font-weight:800}
-        .mp-player strong{color:#f6c744;font-size:13px}
-        .mp-videos{display:flex;flex-direction:column;gap:8px}
-        .mp-video{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;border:1px solid rgba(var(--line-rgb),.2);background:var(--c-raised);color:var(--c-text);font-size:12px;font-weight:800;cursor:pointer}
-        .mp-live{padding:3px 7px;border-radius:6px;background:#e3062c;color:#fff;font-size:9px;font-weight:900}
-        .mp-muted{font-size:12px;font-weight:700;color:var(--c-textMid)}
-        .mp-error{padding:20px;color:#ff7d8e;font-weight:800}
-        .mp-tag{margin-left:auto;padding:3px 7px;border-radius:6px;background:rgba(246,199,68,.15);color:#f6c744;font-size:9px;letter-spacing:.1em}
-        .mp-facts p{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(var(--line-rgb),.12);font-size:12px}
-        .mp-facts span{color:var(--c-textFaint);font-weight:900;text-transform:uppercase;letter-spacing:.12em}.mp-facts b{text-align:right}
-        .mp-notes{display:flex;flex-direction:column;gap:8px}
-        .mp-notes>div{padding:10px;border-radius:12px;background:var(--c-raised)}
-        .mp-notes b{font-size:11px;color:#f6c744;text-transform:uppercase}.mp-notes small{margin-left:8px;font-size:10px;color:var(--c-textFaint)}
-        .mp-notes p{margin:5px 0 0;font-size:13px;font-weight:600;white-space:pre-wrap}
-        .mp-note-add{display:flex;flex-direction:column;gap:8px;margin-top:12px}
-        .mp-note-add textarea,.mp-label textarea,.mp-label input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--line-rgb),.25);background:var(--c-raised);color:var(--c-text);font:inherit;font-size:13px;outline:none}
-        .mp-note-add button,.mp-save{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-radius:12px;border:0;background:#E30613;color:#fff;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.14em;cursor:pointer}
-        .mp-edit .mp-label{display:flex;flex-direction:column;gap:5px;margin-bottom:10px;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--c-textFaint)}
-        .mp-three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-        .mp-modal{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;padding:16px}
-        .mp-modal>div{width:min(900px,100%);aspect-video;background:#000;border-radius:16px;overflow:hidden}
-        .mp-modal iframe{width:100%;height:100%;border:0}
-        @media(max-width:520px){.mp-grid4,.mp-three{grid-template-columns:repeat(2,1fr)}}
-      `}</style>
+      {playing && (
+        <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4" onClick={() => setPlaying(null)}>
+          <div className="relative w-full max-w-2xl h-[70vh] bg-black rounded-2xl overflow-hidden" onClick={e => e.stopPropagation()}>
+            <iframe src={playing} title="video" allow="autoplay; fullscreen" allowFullScreen className="w-full h-full"/>
+          </div>
+        </div>
+      )}
     </main>
   )
 }
+
+

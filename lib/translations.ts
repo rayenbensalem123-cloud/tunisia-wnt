@@ -276,7 +276,7 @@ const t = {
       linkToPlayer: "Link to squad player", notLinked: "Not linked",
     },
     matchPreview: {
-      friendly: "Friendly", home: "Home", away: "Away", error: "Could not load this match", loading: "Loading match preview…",
+      friendly: "Friendly", home: "Home", away: "Away", tbd: "TBD", error: "Could not load this match", loading: "Loading match preview…",
       h2h: "Head to head", firstMeeting: "First meeting against {opp}", played: "Played", goals: "Goals", winRate: "Win rate",
       cleanSheets: "Clean sheets", won: "won", drawn: "drawn", lost: "lost", lastMeetings: "Last meetings", ourScorers: "Our scorers vs them",
       oppForm: "Opponent's last 5", needKey: "No data on Wikipedia for this opponent.",
@@ -716,7 +716,7 @@ const t = {
       linkToPlayer: "Lier à une joueuse", notLinked: "Non lié",
     },
     matchPreview: {
-      friendly: "Amical", home: "Domicile", away: "Extérieur", error: "Impossible de charger ce match", loading: "Chargement de l'aperçu du match…",
+      friendly: "Amical", home: "Domicile", away: "Extérieur", tbd: "NC", error: "Impossible de charger ce match", loading: "Chargement de l'aperçu du match…",
       h2h: "Face à face", firstMeeting: "Première rencontre contre {opp}", played: "Joués", goals: "Buts", winRate: "Victoires",
       cleanSheets: "Cages inviolées", won: "gagnés", drawn: "nuls", lost: "perdus", lastMeetings: "Dernières rencontres", ourScorers: "Nos buteuses contre elles",
       oppForm: "5 derniers matchs de l'adversaire", needKey: "Aucune donnée Wikipedia pour cet adversaire.",
@@ -1156,7 +1156,7 @@ const t = {
       linkToPlayer: "ربط بلاعبة في التشكيلة", notLinked: "غير مرتبط",
     },
     matchPreview: {
-      friendly: "مباراة ودية", home: "على الديار", away: "خارج الديار", error: "تعذّر تحميل المباراة", loading: "جارٍ تحميل ملخص المباراة…",
+      friendly: "مباراة ودية", home: "على الديار", away: "خارج الديار", tbd: "لم يُحدد", error: "تعذّر تحميل المباراة", loading: "جارٍ تحميل ملخص المباراة…",
       h2h: "المواجهات المباشرة", firstMeeting: "أول مواجهة ضد {opp}", played: "المباريات", goals: "الأهداف", winRate: "نسبة الفوز",
       cleanSheets: "الشباك النظيف", won: "انتصارات", drawn: "تعادلات", lost: "خسائر", lastMeetings: "آخر المواجهات", ourScorers: "هدّافاتنا ضدها",
       oppForm: "آخر 5 مباريات للخصم", needKey: "لا توجد بيانات على ويكيبيديا لهذا الخصم.",
