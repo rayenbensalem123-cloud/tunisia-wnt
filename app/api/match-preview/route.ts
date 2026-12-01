@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { requireActiveUser, userClient, can, safeError } from '@/lib/api-auth'
+import { requireActiveUser, can, safeError } from '@/lib/api-auth'
 import { headToHead, normOpponent, type H2HMatch } from '@/lib/head-to-head'
 import { wikipediaDossier } from '@/lib/wikipedia'
 
@@ -7,13 +7,10 @@ export const runtime = 'nodejs'
 
 export async function GET(req: Request) {
   try {
-    const auth = await requireActiveUser(req)
-    if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
-
     const id = Number(new URL(req.url).searchParams.get('id'))
     if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: 'Invalid match' }, { status: 400 })
 
-    const db = userClient(auth.token)
+    const db = supabase
     const [{ data: match }, { data: rows }, { data: members }, { data: injuries }] = await Promise.all([
       db.from('matches').select('*').eq('id', id).maybeSingle(),
       db.from('matches').select('*').order('match_date', { ascending: false }),
@@ -88,7 +85,7 @@ export async function GET(req: Request) {
       players,
       topScorer,
       sourceUrl: wiki.url,
-      canEdit: can(auth.caller, 'editPlayer') || can(auth.caller, 'addMatch'),
+      canEdit: false,
     })
   } catch (e) {
     return NextResponse.json({ error: safeError(e) }, { status: 500 })
