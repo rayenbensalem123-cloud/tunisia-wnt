@@ -71,7 +71,13 @@ export function MatchPreview({ id }: { id: string }) {
   }, [id])
 
   const fmt = useMemo(() => new Intl.DateTimeFormat(lang === 'ar' ? 'ar-TN' : lang === 'fr' ? 'fr-TN' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), [lang])
-  const day = (d?: string) => (d ? fmt.format(new Date(String(d).slice(0, 10) + 'T00:00:00')) : '—')
+  const day = (d?: string) => {
+    if (!d) return '—'
+    const iso = String(d).slice(0, 10)
+    const date = new Date(iso + 'T00:00:00')
+    if (isNaN(date.getTime())) return String(d)
+    return fmt.format(date)
+  }
 
   const relatedVideos = useMemo(() => {
     if (!data) return []
