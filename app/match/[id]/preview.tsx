@@ -231,8 +231,9 @@ export function MatchPreview({ id }: { id: string }) {
           </div>
         )}
 
-        {/* Starting XI + bench (confirmed line-up from `details.squad`) */}
-        {(data.lineup?.xi?.length || 0) > 0 && (
+        {/* Starting XI + bench — only for matches that have been played. An
+            upcoming fixture is opponent prep: no result, no line-ups. */}
+        {played && (data.lineup?.xi?.length || 0) > 0 && (
           <section className="mt-10">
             <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[#e2e8f0]"><Users size={14}/> {L.startingXI}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">

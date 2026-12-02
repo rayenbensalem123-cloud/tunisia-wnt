@@ -993,6 +993,10 @@ export default function EliteSquadApp() {
     if(!mem||mem.role!=="PLAYERS") return base
     const extra=matches.reduce((n:number,x:any)=>{
       if(!x.teamCategory||!memberCategories(mem).includes(x.teamCategory)||x.status!=="approved") return n
+      // Only a played match earns a cap: a future fixture with a pre-selected
+      // squad must not inflate her total.
+      const today=localToday()
+      if(!x.result&&x.date&&x.date>=today) return n
       const squad=Array.isArray(x.squad)?x.squad:[]
       const subs=Array.isArray(x.subs)?x.subs:[]
       const played=squad.slice(0,11).includes(mem.id)||subs.some((s:any)=>s["in"]===mem.id||s.out===mem.id)
@@ -1005,12 +1009,20 @@ export default function EliteSquadApp() {
   // "Today" in the user's local calendar. toISOString() is UTC, which is a day behind
   // local time for the first hour after midnight in Tunisia (UTC+1).
   const localToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
-  // One definition of "upcoming" shared by the Next-match banner and the Upcoming modal,
-  // so both always agree on which fixture is next.
+  // One definition of "upcoming" shared by the Next-match banner, the Upcoming modal
+  // and Match history, so all three always agree on which fixture is next.
+  // A fixture stops being "upcoming" the moment its date passes OR a result is
+  // recorded — that single rule is what moves a match from the Match centre into
+  // Match history automatically.
+  const isUpcomingFixture=(m:any,today=localToday())=>Boolean(m.date)&&m.date>=today&&!m.result
   const upcomingFixtures=():any[]=>{
-    const today=localToday()
-    return matches.filter((m:any)=>m.date&&m.date>=today&&!m.result&&(!m.teamCategory||m.teamCategory===teamCat)).sort((a:any,b:any)=>a.date.localeCompare(b.date))
+    return matches.filter((m:any)=>isUpcomingFixture(m)&&(!m.teamCategory||m.teamCategory===teamCat)).sort((a:any,b:any)=>a.date.localeCompare(b.date))
   }
+  // Match history = every approved match that is no longer an upcoming fixture.
+  const playedMatches=useMemo(()=>{
+    const today=localToday()
+    return catMatches.filter((m:any)=>!isUpcomingFixture(m,today))
+  },[catMatches])
   const saveForm=(e:React.FormEvent)=>{
     e.preventDefault()
     const payload={...form,id:editingId||Date.now(),role:activeTab,teamCategory:form.teamCategory||teamCat,otherCategories:Array.isArray(form.otherCategories)?form.otherCategories:[],yellowCards:Number(form.yellowCards)||0,redCards:Number(form.redCards)||0,updatedAt:Date.now()}
@@ -1543,7 +1555,7 @@ export default function EliteSquadApp() {
               <BookOpen size={14} className="text-[#f6c744]"/>
               <span className="hidden sm:inline">{tr.header.matches}</span>
               {canManageUsers&&pendingMatches.length>0&&<span className="bg-amber-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black">{pendingMatches.length}</span>}
-              {catMatches.length>0&&<span className="bg-[#E30613] text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black">{catMatches.length}</span>}
+              {playedMatches.length>0&&<span className="bg-[#E30613] text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black">{playedMatches.length}</span>}
             </button>
             {p.addMatch&&<button onClick={()=>{setMatchForm(initMatch);setIsMatchOpen(true)}} title="Add a new match" className={HEADER_BTN}>
               <Users size={14} className="text-[#f6c744]"/><span className="hidden sm:inline">Add Match</span>
@@ -3679,8 +3691,10 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
       <PasswordModal target={pwTarget} onClose={closePw} onSubmit={submitPw}/>
       <EmailModal open={emailModalOpen} currentEmail={user?.email??null} onClose={()=>setEmailModalOpen(false)} onSubmit={submitEmail}/>
       {isHistoryOpen&&(()=>{
-        const uniqueOpponents=[...new Set(catMatches.map((m:any)=>m.opponent).filter(Boolean))].sort()
-        const filteredMatches=opponentFilter?catMatches.filter((m:any)=>m.opponent===opponentFilter):catMatches
+        // History shows only matches that have actually been played — upcoming
+        // fixtures live exclusively in the Match centre / Next-match banner.
+        const uniqueOpponents=[...new Set(playedMatches.map((m:any)=>m.opponent).filter(Boolean))].sort()
+        const filteredMatches=opponentFilter?playedMatches.filter((m:any)=>m.opponent===opponentFilter):playedMatches
         // Numeric parse via lib/head-to-head (the old inline version compared the score
         // parts as strings, so "10" > "2" was false and double-digit wins went uncounted).
         const h2h=opponentFilter?(()=>{const r=headToHead(filteredMatches,opponentFilter);return{w:r.w,d:r.d,l:r.l}})():null
@@ -3708,7 +3722,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               </div>
             </div>
             <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-2.5">
-              {opponentFilter&&<HeadToHead matches={catMatches} members={members} opponent={opponentFilter} category={teamCat}/>}
+              {opponentFilter&&<HeadToHead matches={playedMatches} members={members} opponent={opponentFilter} category={teamCat}/>}
               {filteredMatches.length===0&&(
                 <div className="flex flex-col items-center justify-center py-20 gap-4">
                   <div className="w-16 h-16 rounded-2xl bg-[#e3062c]/10 border border-[#e3062c]/25 flex items-center justify-center"><Calendar size={26} className="text-[#ff4f66]/70"/></div>
