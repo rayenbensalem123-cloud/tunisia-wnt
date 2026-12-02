@@ -290,6 +290,7 @@ const t = {
       manual: "Manual", setPieces: "Set pieces & discipline", noStats: "No stats from previous meetings yet.",
       perGame: "Per game", logistics: "Referee & logistics", corners: "Corners", yellows: "Yellow cards", reds: "Red cards", possession: "Possession", teamNotes: "Team talk / notes", noNotes: "No notes for this match yet.",
       notePh: "Write a note for the staff…", addNote: "Add note",
+      startingXI: "Starting XI", bench: "Substitutes", noLineup: "No confirmed line-up for this match yet.", playerNo: "No.",
     },
     camps: {
       saved: "Camp saved ✓", uploadError: "Upload error", name: "Name", location: "Location",
@@ -730,6 +731,7 @@ const t = {
       manual: "Manuel", setPieces: "Coups de pied arrêtés et discipline", noStats: "Pas encore de statistiques des précédentes rencontres.",
       perGame: "Par match", logistics: "Arbitre et logistique", corners: "Corners", yellows: "Cartons jaunes", reds: "Cartons rouges", possession: "Possession", teamNotes: "Consignes / notes d'équipe", noNotes: "Aucune note pour ce match.",
       notePh: "Écrivez une note pour le staff…", addNote: "Ajouter la note",
+      startingXI: "Titulaires", bench: "Remplaçantes", noLineup: "Pas de composition confirmée pour ce match.", playerNo: "N°",
     },
     camps: {
       saved: "Rassemblement enregistré ✓", uploadError: "Erreur d'upload", name: "Nom", location: "Lieu",
@@ -1170,6 +1172,7 @@ const t = {
       manual: "يدوي", setPieces: "الكرات الثابتة والانضباط", noStats: "لا توجد إحصاءات من المواجهات السابقة بعد.",
       perGame: "لكل مباراة", logistics: "الحكم واللوجستيات", corners: "الكرات الركنية", yellows: "البطاقات الصفراء", reds: "البطاقات الحمراء", possession: "الاستحواذ", teamNotes: "ملاحظات الفريق", noNotes: "لا توجد ملاحظات لهذه المباراة.",
       notePh: "اكتبي ملاحظة للطاقم…", addNote: "إضافة ملاحظة",
+      startingXI: "التشكيلة الأساسية", bench: "البدائل", noLineup: "لا توجد تشكيلة مؤكدة لهذه المباراة بعد.", playerNo: "رقم",
     },
     camps: {
       saved: "تم حفظ المعسكر ✓", uploadError: "خطأ في الرفع", name: "الاسم", location: "المكان",

@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     const [{ data: match }, { data: rows }, { data: members }, { data: injuries }] = await Promise.all([
       db.from('matches').select('*').eq('id', id).maybeSingle(),
       db.from('matches').select('*').order('match_date', { ascending: false }),
-      db.from('members').select('id,name,role,team_category,suspended'),
+      db.from('members').select('id,name,role,team_category,suspended,jersey_number,position,image_url'),
       db.from('injuries').select('member_id,status,notes').order('occurred_on', { ascending: false }),
     ])
     if (!match) return NextResponse.json({ error: 'Not found' }, { status: 404 })
@@ -77,6 +77,18 @@ export async function GET(req: Request) {
       possession: Math.round(sum('tunisiaPossession') / played),
     }
 
+    // Confirmed line-up for this match: `details.squad` holds member ids, the
+    // first 11 being the starting XI and anything after them the bench.
+    const byId = new Map((members || []).map((m: any) => [Number(m.id), m]))
+    const squadIds: number[] = Array.isArray((match.details as any)?.squad)
+      ? (match.details as any).squad.map((x: any) => Number(x)).filter((n: number) => Number.isInteger(n) && byId.has(n))
+      : []
+    const pick = (mid: number) => {
+      const m = byId.get(mid) as any
+      return { id: mid, name: String(m?.name || ''), jersey: m?.jersey_number ?? null, position: String(m?.position || ''), photo: m?.image_url || '' }
+    }
+    const lineup = { xi: squadIds.slice(0, 11).map(pick), bench: squadIds.slice(11).map(pick) }
+
     const wiki = await wikipediaDossier(opponentName)
 
     // Use match details data as primary source, fall back to Wikipedia
@@ -90,7 +102,7 @@ export async function GET(req: Request) {
     const topScorer = wiki.topScorer || (details.topScorer || '')
 
     return NextResponse.json({
-      match, h2h, availability, discipline,
+      match, h2h, availability, discipline, lineup,
       last,
       players,
       topScorer,

@@ -22,6 +22,7 @@ type Data = {
   discipline: { played: number; corners: number; opponentCorners: number; yellows: number; reds: number; opponentYellows: number; fouls: number; possession: number }
   override: { form: any[]; players: any[] }
   manual: { form: boolean; players: boolean }
+  lineup: { xi: any[]; bench: any[] }
   topScorer: string; sourceUrl: string; canEdit: boolean
 }
 
@@ -228,6 +229,37 @@ export function MatchPreview({ id }: { id: string }) {
               </div>
             </div>
           </div>
+        )}
+
+        {/* Starting XI + bench (confirmed line-up from `details.squad`) */}
+        {(data.lineup?.xi?.length || 0) > 0 && (
+          <section className="mt-10">
+            <h2 className="flex items-center gap-3 mb-4 text-sm font-black uppercase tracking-[.2em] text-[#e2e8f0]"><Users size={14}/> {L.startingXI}</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {data.lineup.xi.map((p: any, i: number) => (
+                <div key={p.id ?? i} className="flex items-center gap-3 p-3 rounded-2xl bg-[#0e1a30] border border-[rgba(var(--line-rgb),.15)]">
+                  <span dir="ltr" className="w-8 h-8 shrink-0 rounded-full bg-[#E30613] flex items-center justify-center text-[12px] font-black text-white tabular-nums">{p.jersey ?? '—'}</span>
+                  <div className="min-w-0">
+                    <b className="block text-[12px] font-black text-[var(--c-text)] truncate">{p.name}</b>
+                    <small className="block text-[9px] font-black uppercase tracking-wider text-[var(--c-textFaint)]">{p.position || L.player}</small>
+                  </div>
+                  <span className="ml-auto text-[10px] font-black text-[var(--c-textFaint)] tabular-nums">{i + 1}</span>
+                </div>
+              ))}
+            </div>
+            {data.lineup.bench.length > 0 && (
+              <>
+                <h3 className="mt-7 mb-4 text-[10px] font-black uppercase tracking-[.2em] text-[var(--c-textFaint)]">{L.bench}</h3>
+                <div className="flex flex-wrap gap-2">
+                  {data.lineup.bench.map((p: any, i: number) => (
+                    <span key={p.id ?? i} dir="ltr" className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0e1a30] border border-[rgba(var(--line-rgb),.15)] text-[11px] font-bold text-[var(--c-textMid)]">
+                      <b className="text-[#f6c744] tabular-nums">{p.jersey ?? '—'}</b> {p.name}
+                    </span>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
         )}
 
         {/* H2H */}
