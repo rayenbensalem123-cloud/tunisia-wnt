@@ -80,14 +80,19 @@ export async function GET(req: Request) {
     // Confirmed line-up for this match: `details.squad` holds member ids, the
     // first 11 being the starting XI and anything after them the bench.
     const byId = new Map((members || []).map((m: any) => [Number(m.id), m]))
-    const squadIds: number[] = Array.isArray((match.details as any)?.squad)
-      ? (match.details as any).squad.map((x: any) => Number(x)).filter((n: number) => Number.isInteger(n) && byId.has(n))
+    const detailsAny = (match.details || {}) as Record<string, any>
+    const squadIds: number[] = Array.isArray(detailsAny.squad)
+      ? detailsAny.squad.map((x: any) => Number(x)).filter((n: number) => Number.isInteger(n) && byId.has(n))
       : []
-    const pick = (mid: number) => {
+    // `details.squadNumbers` holds the shirt numbers worn ON the day, which can
+    // differ from the player's usual roster number.
+    const dayNumbers: number[] = Array.isArray(detailsAny.squadNumbers) ? detailsAny.squadNumbers : []
+    const pick = (mid: number, i: number) => {
       const m = byId.get(mid) as any
-      return { id: mid, name: String(m?.name || ''), jersey: m?.jersey_number ?? null, position: String(m?.position || ''), photo: m?.image_url || '' }
+      const day = Number(dayNumbers[i])
+      return { id: mid, name: String(m?.name || ''), jersey: Number.isInteger(day) ? day : (m?.jersey_number ?? null), position: String(m?.position || ''), photo: m?.image_url || '' }
     }
-    const lineup = { xi: squadIds.slice(0, 11).map(pick), bench: squadIds.slice(11).map(pick) }
+    const lineup = { xi: squadIds.slice(0, 11).map((id, i) => pick(id, i)), bench: squadIds.slice(11).map((id, i) => pick(id, i + 11)) }
 
     const wiki = await wikipediaDossier(opponentName)
 
