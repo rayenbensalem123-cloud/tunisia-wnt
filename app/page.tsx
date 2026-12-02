@@ -3750,7 +3750,6 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                           {match.homeAway&&<><span className="text-[#3a4a63]">·</span><span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${match.homeAway==='home'?'bg-[#f6c744]/25 text-[#a9822e]':'bg-[rgba(var(--line-rgb),.12)] text-[var(--c-textMid)]'}`}>{homeAwayLabel(match.homeAway)}</span></>}
                         </div>
                       </div>
-                      <button onClick={e=>{e.stopPropagation();router.push(`/match/${match.id}`)}} title="Full match preview" className="shrink-0 px-2 py-1 rounded-md border border-[#f6c744]/35 text-[#f6c744] text-[9px] font-black uppercase tracking-wider hover:bg-[#f6c744]/10 transition-all">PREVIEW</button>
                       <ChevronDown size={12} className={`text-[var(--c-textDim)] transition-transform shrink-0 ${selMatch?.id===match.id?'rotate-180':''}`}/>
                     </div>
                     {/* Score */}
