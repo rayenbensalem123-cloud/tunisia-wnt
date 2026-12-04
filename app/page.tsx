@@ -37,7 +37,7 @@ import {
   fetchLibraryVideos, addLibraryVideo, deleteLibraryVideo, setLibraryVideoKind,
   updateMyEmail, requestPasswordReset, verifyClubReport
 } from "@/lib/app-data"
-import { StagesManager } from "@/components/stages-manager"
+import { CampsConvocation } from "@/components/camps-convocation"
 import { PassportCard, TravelAlertsCard, BirthdaysEligibilityCard } from "@/components/travel"
 import { CvImport } from "@/components/cv-import"
 import { LigueView } from "@/components/league"
@@ -1516,7 +1516,7 @@ export default function EliteSquadApp() {
       </div>
 
       {stagesOpen ? (
-        <StagesManager open onClose={()=>setStagesOpen(false)} stages={camps} members={members} teamCat={teamCat} canManage={!!(canManageUsers||p.addCamps)} onSave={async(stage)=>{const isNew=!(camps||[]).some((c:any)=>(c.id||0)===stage.id);const payload=isNew?{...stage,createdByUsername:user?.username}:stage;const res=await saveCampRow(payload,isNew);if(res.error){alert('Could not save the camp: '+res.error);return false}await reloadCamps();return true}} onDelete={async(id)=>{const res=await deleteCampRow(id);if(res.error){alert('Could not delete the camp: '+res.error);return false}await reloadCamps();return true}} onRefresh={reloadCamps} user={user}/>
+        <CampsConvocation open onClose={()=>setStagesOpen(false)} stages={camps} members={members} teamCat={teamCat} canManage={!!(canManageUsers||p.addCamps)} onSave={async(stage)=>{const isNew=!(camps||[]).some((c:any)=>(c.id||0)===stage.id);const payload=isNew?{...stage,createdByUsername:user?.username}:stage;const res=await saveCampRow(payload,isNew);if(res.error){alert('Could not save the camp: '+res.error);return false}await reloadCamps();return true}} onDelete={async(id)=>{const res=await deleteCampRow(id);if(res.error){alert('Could not delete the camp: '+res.error);return false}await reloadCamps();return true}} onRefresh={reloadCamps} user={user}/>
       ) : videosOpen ? (
         <VideoLibrary onClose={()=>setVideosOpen(false)} videos={libraryVideos} canManage={!!canManageUsers} teamCat={teamCat}
           onAdd={async(v)=>{const res=await addLibraryVideo(v);await reloadVideos();return res}}
