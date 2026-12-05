@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft, Plus, Trash2, Link2, Upload, Play, X, Radio, ExternalLink, Square, Lock, KeyRound, Copy, Check, Eye, EyeOff } from "lucide-react"
 import { Select } from "@/components/pickers"
-import { videoPlayback } from "@/lib/video-embed"
+import { videoPlayback, videoThumb } from "@/lib/video-embed"
 import { signedVideoUrl, uploadLibraryVideo, VIDEO_MAX_BYTES, getStreamCredentials, getStreamPlayerSrc, type LibraryVideo } from "@/lib/app-data"
 
 type Kind = LibraryVideo["kind"]
@@ -36,13 +36,10 @@ const formatSize = (b: number | null) => {
   return `${(b / 1024 / 1024).toFixed(b > 10 * 1024 * 1024 ? 0 : 1)} MB`
 }
 
-// Preview picture for YouTube links; everything else gets a plain tile.
-function youtubeThumb(url: string | null): string | null {
-  if (!url) return null
-  const p = videoPlayback(url)
-  const m = p?.type === "iframe" ? p.src.match(/youtube\.com\/embed\/([\w-]+)/) : null
-  return m ? `https://img.youtube.com/vi/${m[1]}/hqdefault.jpg` : null
-}
+// Preview picture for a clip; Facebook goes through our own resolver because
+// its pages refuse a plain browser fetch. Returns null for uploads and live
+// rows, which keep their gradient tile.
+const thumbFor = (v: LibraryVideo) => (v.source === "link" ? videoThumb(v.url || "") : null)
 
 function Player({ v, onClose, tr }: { v: LibraryVideo; onClose: () => void; tr: any }) {
   const [src, setSrc] = useState<string | null>(null)
@@ -199,7 +196,7 @@ export function VideoLibrary({ onClose, videos, canManage, teamCat, onAdd, onDel
     const isLive = v.kind === "live"
     // Live rows get our own poster instead of a YouTube preview image, so the
     // card reads as a federation broadcast rather than a YouTube link.
-    const thumb = isLive ? null : youtubeThumb(v.url)
+    const thumb = isLive ? null : thumbFor(v)
     return (
       <div className={`w-full sm:w-[calc(50%-0.375rem)] ${wide ? "" : "lg:w-[calc(33.333%-0.5rem)]"} rounded-2xl border bg-[var(--c-panel2)]/50 overflow-hidden flex flex-col ${isLive ? "border-[#E30613]/50" : "border-[rgba(var(--line-rgb),.14)]"}`}>
         <button onClick={() => setPlaying(v)} aria-label={`${L.watch}: ${v.title}`}

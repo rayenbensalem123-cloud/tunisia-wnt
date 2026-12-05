@@ -50,3 +50,20 @@ export function videoPlayback(raw: string, parentHost?: string): Playback | null
   if (/\.(mp4|webm|mov)$/i.test(u.pathname)) return { type: 'file', src: s }
   return null
 }
+
+// Preview picture for a clip, so a card shows the footage before it plays.
+//   YouTube : the standard still, served straight from Google's CDN
+//   Facebook: has no public oEmbed, and the page 400s a normal browser fetch,
+//             so /api/video-thumb reads its og:image server side and redirects
+// Anything else (Vimeo, Twitch, uploads) keeps the plain gradient tile.
+export function videoThumb(raw: string): string | null {
+  const p = videoPlayback(raw)
+  if (!p || p.type !== 'iframe') return null
+  const yt = p.src.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]+)/)
+  if (yt) return `https://img.youtube.com/vi/${yt[1]}/hqdefault.jpg`
+  // href is already percent encoded by videoPlayback, so it drops straight
+  // into the query string and the route decodes it back.
+  const fb = p.src.match(/facebook\.com\/plugins\/video\.php\?href=([^&]+)/)
+  if (fb) return `/api/video-thumb?url=${fb[1]}`
+  return null
+}

@@ -5,7 +5,7 @@ import { ChevronLeft, Play, Trophy, Users, Video, CalendarDays, MapPin, Save, Sh
 import { authHeaders } from "@/lib/auth-headers"
 import { useTranslate } from "@/lib/language-context"
 import { CountryFlag } from "@/components/country-flag"
-import { videoPlayback } from "@/lib/video-embed"
+import { videoPlayback, videoThumb } from "@/lib/video-embed"
 import { supabase } from "@/lib/supabase"
 
 type Meeting = { id: string; date: string; competition: string; gf: number; ga: number; outcome: "W" | "D" | "L" }
@@ -470,11 +470,20 @@ export function MatchPreview({ id }: { id: string }) {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
               {relatedVideos.map(v => {
                 const pb = v.source === 'link' ? videoPlayback(v.url || '') : null
+                const thumb = v.source === 'link' ? videoThumb(v.url || '') : null
                 return (
                   <button key={v.id} onClick={() => pb?.type === 'iframe' && setPlaying(pb.src)} className="group relative flex flex-col gap-2 p-3 rounded-2xl bg-[#0e1a30] border border-[rgba(var(--line-rgb),.2)] text-[var(--c-text)] hover:border-[#E30613]/50 hover:bg-[#0a1322] transition-all cursor-pointer">
-                    <Play size={14} className="text-[#f6c744] group-hover:text-white"/>
+                    <span className="relative block aspect-video w-full overflow-hidden rounded-xl bg-gradient-to-br from-[#0d1f3c] to-[#1a2f55]">
+                      {thumb && (
+                        <img src={thumb} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none' }}
+                          className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
+                      )}
+                      <span className="absolute inset-0 flex items-center justify-center">
+                        <span className="w-10 h-10 rounded-full bg-black/55 border border-white/30 flex items-center justify-center text-white transition-transform group-hover:scale-110"><Play size={16} fill="currentColor"/></span>
+                      </span>
+                    </span>
                     <span className="text-[11px] font-bold truncate">{v.title}</span>
-                    {v.kind === 'live' && <span className="absolute top-2 left-2 px-2 py-1 rounded-full bg-[#e3062c] text-white text-[9px] font-black uppercase tracking-wider">LIVE</span>}
+                    {v.kind === 'live' && <span className="absolute top-5 left-5 px-2 py-1 rounded-full bg-[#e3062c] text-white text-[9px] font-black uppercase tracking-wider">LIVE</span>}
                   </button>
                 )
               })}
