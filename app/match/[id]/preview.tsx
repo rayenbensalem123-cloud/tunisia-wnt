@@ -83,8 +83,18 @@ export function MatchPreview({ id }: { id: string }) {
 
   const relatedVideos = useMemo(() => {
     if (!data) return []
-    const opp = String(data.match.opponent || '').toLowerCase()
-    return videos.filter(v => `${v.title || ''} ${v.description || ''}`.toLowerCase().includes(opp)).slice(0, 8)
+    const m = data.match
+    const opp = String(m.opponent || '').toLowerCase()
+    const date = String(m.match_date || m.date || '').slice(0, 10)
+    return videos.filter(v => {
+      const hay = `${v.title || ''} ${v.description || ''}`.toLowerCase()
+      if (!hay.includes(opp)) return false
+      // A clip stamped with a match date belongs to that fixture alone — the two
+      // legs against the same opponent share a name. Undated clips keep the
+      // looser opponent-only match so older library entries still show.
+      const stamp = hay.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0]
+      return stamp ? stamp === date : true
+    }).slice(0, 8)
   }, [videos, data])
 
   const save = async (patch: Record<string, any>, okMsg: string) => {

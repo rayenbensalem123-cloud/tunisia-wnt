@@ -1,5 +1,6 @@
 // Turns a pasted address into something the browser can play.
-//   iframe : YouTube (watch, youtu.be, shorts, live), Vimeo, Twitch
+//   iframe : YouTube (watch, youtu.be, shorts, live), Vimeo, Twitch,
+//            Facebook (reels, page videos, watch)
 //   file   : a direct .mp4 / .webm / .mov address, played in a <video> tag
 // Anything else returns null so the form can reject it up front instead of
 // saving a card that shows a broken player.
@@ -36,6 +37,15 @@ export function videoPlayback(raw: string, parentHost?: string): Playback | null
     if (seg[0] === 'videos' && /^\d+$/.test(seg[1] || '')) return { type: 'iframe', src: `https://player.twitch.tv/?video=${seg[1]}&parent=${parent}` }
     if (seg.length === 1 && /^\w{3,25}$/.test(seg[0])) return { type: 'iframe', src: `https://player.twitch.tv/?channel=${seg[0]}&parent=${parent}` }
     return null
+  }
+  // Facebook has no public player API, but it does serve an official third
+  // party <iframe> for individual clips. Reels, page videos and watch links all
+  // resolve through that one endpoint, so a plain permalink is enough here.
+  if (host === 'facebook.com' || host === 'm.facebook.com' || host === 'fb.watch') {
+    const isClip = seg.includes('reel') || seg.includes('videos') || seg.includes('watch')
+      || seg[0] === 'video.php' || /\/video\//.test(u.pathname)
+    if (!isClip) return null
+    return { type: 'iframe', src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(s)}&show_text=0&width=560` }
   }
   if (/\.(mp4|webm|mov)$/i.test(u.pathname)) return { type: 'file', src: s }
   return null
