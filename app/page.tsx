@@ -3604,29 +3604,6 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
         </div>
       )}
 
-      {confirmState&&(
-        <div className="pm-backdrop" style={{zIndex:400}}>
-          <div className="pm-panel pm-panel-sm">
-            <div className="pm-head">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#e3062c]/12 border border-[#e3062c]/35 flex items-center justify-center">
-                  <AlertTriangle size={14} className="text-[#ff5f72]"/>
-                </div>
-                <span className="pm-title">Confirmation</span>
-              </div>
-              <button onClick={()=>{confirmState.resolve(false);setConfirmState(null)}} className="pm-close"><X size={14}/></button>
-            </div>
-            <div className="pm-body">
-              <p className="text-[14px] font-semibold text-[var(--c-text2)] leading-relaxed whitespace-pre-line">{confirmState.message}</p>
-            </div>
-            <div className="pm-foot">
-              <button onClick={()=>{confirmState.resolve(false);setConfirmState(null)}} className="pm-btn pm-btn-ghost">Cancel</button>
-              <button onClick={()=>{confirmState.resolve(true);setConfirmState(null)}} className="pm-btn pm-btn-red">Confirm</button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ═══════════════════════════════════════════
           SCHEDULE MATCH — lightweight fixture planner
           (no result/squad/staff required — just the essentials for planning ahead)
@@ -4136,6 +4113,29 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
       )})()}
 
       </>
+      )}
+
+      {confirmState&&(
+        <div className="pm-backdrop" style={{zIndex:400}}>
+          <div className="pm-panel pm-panel-sm">
+            <div className="pm-head">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-[#e3062c]/12 border border-[#e3062c]/35 flex items-center justify-center">
+                  <AlertTriangle size={14} className="text-[#ff5f72]"/>
+                </div>
+                <span className="pm-title">Confirmation</span>
+              </div>
+              <button onClick={()=>{confirmState.resolve(false);setConfirmState(null)}} className="pm-close"><X size={14}/></button>
+            </div>
+            <div className="pm-body">
+              <p className="text-[14px] font-semibold text-[var(--c-text2)] leading-relaxed whitespace-pre-line">{confirmState.message}</p>
+            </div>
+            <div className="pm-foot">
+              <button onClick={()=>{confirmState.resolve(false);setConfirmState(null)}} className="pm-btn pm-btn-ghost">Cancel</button>
+              <button onClick={()=>{confirmState.resolve(true);setConfirmState(null)}} className="pm-btn pm-btn-red">Confirm</button>
+            </div>
+          </div>
+        </div>
       )}
 
     </main>
