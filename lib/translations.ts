@@ -538,6 +538,8 @@ const t = {
     none: "None",
     teamOfficialSig: "Team Official Signature",
     matchRefSig: "Match Referee Signature",
+    switchToLight: "Switch to light mode",
+    switchToDark: "Switch to dark mode",
   },
   },
   fr: {
@@ -1077,6 +1079,8 @@ const t = {
     none: "Aucun",
     teamOfficialSig: "Signature officielle",
     matchRefSig: "Signature de l'arbitre",
+    switchToLight: "Passer au mode clair",
+    switchToDark: "Passer au mode sombre",
   },
   },
   ar: {
@@ -1616,6 +1620,8 @@ const t = {
     none: "لا شيء",
     teamOfficialSig: "توقيع المسؤول",
     matchRefSig: "توقيع الحكم",
+    switchToLight: "التبديل إلى الوضع الفاتح",
+    switchToDark: "التبديل إلى الوضع الداكن",
   },
   },
 } as const

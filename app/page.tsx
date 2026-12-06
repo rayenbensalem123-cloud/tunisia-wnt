@@ -468,7 +468,7 @@ const TeamSelector=({onSelect,showLeague}:{onSelect:(c:TeamCategory)=>void;showL
                 </div>
                 <div className="mt-auto">
                   <h2 className={`${t.cat==="LIGUE"?"text-[24px]":"text-[30px]"} font-black uppercase tracking-tight text-white leading-none drop-shadow-[0_2px_12px_rgba(0,0,0,.65)]`}>{t.label}</h2>
-                  <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[.28em] text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,.7)]">{t.sub}</p>
+                  <p className="mt-1.5 text-[11px] font-bold uppercase tracking-[.28em] text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,.7)]">{t.cat==="SENIORS"?tr.teamSelect.seniorSub:t.cat==="U20"?tr.teamSelect.u20Sub:t.cat==="U17"?tr.teamSelect.u17Sub:t.sub}</p>
                   <div className="mt-5 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 backdrop-blur-sm border border-white/25 text-[11px] font-black uppercase tracking-widest text-[#f6c744] group-hover:bg-[#e3062c] group-hover:border-[#ff5f72]/60 group-hover:text-white transition-colors duration-300">
                     {tr.teamSelect.enter} <ChevronRight size={14} className="transition-transform duration-300 group-hover:translate-x-1"/>
                   </div>
@@ -1443,7 +1443,7 @@ export default function EliteSquadApp() {
           ))}
         </Dropdown>
         <span className="hidden lg:inline px-3 py-2.5 rounded-lg border border-[rgba(246,199,68,.16)] bg-[#0d1f3c]/55 backdrop-blur-md text-[#f6c744]/90 text-[11px] font-black uppercase tracking-wider">{user?.username}</span>
-        <button onClick={handleChangePassword} title="Change your password" className="p-2.5 rounded-lg border border-[rgba(148,170,210,.25)] bg-[#0d1f3c]/70 backdrop-blur-md text-[#7ec3ff] hover:bg-[#f6c744] hover:text-[#0c1f3d] hover:border-[#f6c744] hover:shadow-[0_0_16px_rgba(246,199,68,.25)] transition-all"><Key size={15}/></button><button onClick={logout} title="Log out" className="p-2.5 rounded-lg border border-[rgba(227,6,44,.4)] bg-[#3a0b18]/70 backdrop-blur-md text-[#ff5f72] hover:bg-[#e3062c] hover:text-white hover:border-[#e3062c] hover:shadow-[0_0_16px_rgba(227,6,44,.35)] transition-all"><LogOut size={15}/></button>
+        <button onClick={handleChangePassword} title={tr.common.changePassword} className="p-2.5 rounded-lg border border-[rgba(148,170,210,.25)] bg-[#0d1f3c]/70 backdrop-blur-md text-[#7ec3ff] hover:bg-[#f6c744] hover:text-[#0c1f3d] hover:border-[#f6c744] hover:shadow-[0_0_16px_rgba(246,199,68,.25)] transition-all"><Key size={15}/></button><button onClick={logout} title={tr.common.logout} className="p-2.5 rounded-lg border border-[rgba(227,6,44,.4)] bg-[#3a0b18]/70 backdrop-blur-md text-[#ff5f72] hover:bg-[#e3062c] hover:text-white hover:border-[#e3062c] hover:shadow-[0_0_16px_rgba(227,6,44,.35)] transition-all"><LogOut size={15}/></button>
       </div>
       <TeamSelector onSelect={selectCat} showLeague={user?.role==="admin"}/>
     </div>

@@ -7,7 +7,7 @@ import t, { type Lang } from "@/lib/translations"
 const LANGS: Lang[] = Object.keys(t) as Lang[]
 
 export default function LanguageToggle({ className = "", align = "right" }: { className?: string; align?: "left" | "right" }) {
-  const { lang, setLang } = useTranslate()
+  const { lang, setLang, tr } = useTranslate()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
 
@@ -25,7 +25,7 @@ export default function LanguageToggle({ className = "", align = "right" }: { cl
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
-        aria-label="Change language"
+        aria-label={tr.common.language}
         className="p-2.5 rounded-lg border border-[rgba(246,199,68,.28)] bg-[#0d1f3c]/70 backdrop-blur-md text-[#f6c744] hover:text-[#0c1f3d] hover:bg-[#f6c744] hover:border-[#f6c744] hover:shadow-[0_0_16px_rgba(246,199,68,.25)] transition-all fc-keep"
       >
         <Globe size={18} />
