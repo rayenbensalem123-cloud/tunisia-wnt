@@ -54,7 +54,7 @@ export function PasswordModal({ target, onClose, onSubmit }: Props) {
           <h2 className="text-sm font-black uppercase tracking-tight">
             {target.mode === 'self' ? tr.passwordModal.changeTitle : `${tr.passwordModal.resetTitle} — ${target.username}`}
           </h2>
-          <button onClick={close} title="Close" className="pm-close"><X size={15} /></button>
+          <button onClick={close} title={tr.common.close} className="pm-close"><X size={15} /></button>
         </div>
         <form onSubmit={submit} className="p-5 space-y-3">
           <div>

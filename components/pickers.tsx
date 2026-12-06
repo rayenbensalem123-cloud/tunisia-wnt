@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from "react"
 import { createPortal } from "react-dom"
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Check, Minus, Plus } from "lucide-react"
+import { useTranslate } from "@/lib/language-context"
 
 // ─────────────────────────────────────────────
 // Shared, theme-matched pickers (no native browser controls).
@@ -192,6 +193,7 @@ const CalendarPanel = ({
   startView?: CalView
   footer?: React.ReactNode
 }) => {
+  const { tr } = useTranslate()
   const today = useMemo(() => new Date(), [])
   const clampYear = (v: number) => Math.min(maxYear, Math.max(minYear, v))
   const [view, setView] = useState<CalView>(startView)
@@ -224,29 +226,29 @@ const CalendarPanel = ({
   if (view === "days") {
     header = (
       <div className="flex items-center justify-between mb-2">
-        <button type="button" className={navBtn} onClick={() => stepMonth(-1)} disabled={y === minYear && m === 0} aria-label="Previous month"><ChevronLeft size={14} /></button>
+        <button type="button" className={navBtn} onClick={() => stepMonth(-1)} disabled={y === minYear && m === 0} aria-label={tr.misc2.prevMonth}><ChevronLeft size={14} /></button>
         <div className="flex items-center gap-0.5">
           <button type="button" className={headPill} onClick={() => setView("months")}>{monthLong}</button>
           <button type="button" className={headPill} onClick={() => { setPageStart(alignPage(y)); setView("years") }}>{y}<ChevronDown size={10} /></button>
         </div>
-        <button type="button" className={navBtn} onClick={() => stepMonth(1)} disabled={y === maxYear && m === 11} aria-label="Next month"><ChevronRight size={14} /></button>
+        <button type="button" className={navBtn} onClick={() => stepMonth(1)} disabled={y === maxYear && m === 11} aria-label={tr.misc2.nextMonth}><ChevronRight size={14} /></button>
       </div>
     )
   } else if (view === "months") {
     header = (
       <div className="flex items-center justify-between mb-2">
-        <button type="button" className={navBtn} onClick={() => setY(v => Math.max(minYear, v - 1))} disabled={y <= minYear} aria-label="Previous year"><ChevronLeft size={14} /></button>
+        <button type="button" className={navBtn} onClick={() => setY(v => Math.max(minYear, v - 1))} disabled={y <= minYear} aria-label={tr.misc2.prevYear}><ChevronLeft size={14} /></button>
         <button type="button" className={headPill} onClick={() => { setPageStart(alignPage(y)); setView("years") }}>{y}<ChevronDown size={10} /></button>
-        <button type="button" className={navBtn} onClick={() => setY(v => Math.min(maxYear, v + 1))} disabled={y >= maxYear} aria-label="Next year"><ChevronRight size={14} /></button>
+        <button type="button" className={navBtn} onClick={() => setY(v => Math.min(maxYear, v + 1))} disabled={y >= maxYear} aria-label={tr.misc2.nextYear}><ChevronRight size={14} /></button>
       </div>
     )
   } else {
     const last = Math.min(maxYear, pageStart + 11)
     header = (
       <div className="flex items-center justify-between mb-2">
-        <button type="button" className={navBtn} onClick={() => setPageStart(p => Math.max(minYear, p - 12))} disabled={pageStart <= minYear} aria-label="Earlier years"><ChevronLeft size={14} /></button>
+        <button type="button" className={navBtn} onClick={() => setPageStart(p => Math.max(minYear, p - 12))} disabled={pageStart <= minYear} aria-label={tr.misc2.earlierYears}><ChevronLeft size={14} /></button>
         <span className="px-2 py-1 text-[13px] font-black uppercase tracking-wider text-[var(--c-text)]">{pageStart} – {last}</span>
-        <button type="button" className={navBtn} onClick={() => setPageStart(p => p + 12)} disabled={pageStart + 12 > maxYear} aria-label="Later years"><ChevronRight size={14} /></button>
+        <button type="button" className={navBtn} onClick={() => setPageStart(p => p + 12)} disabled={pageStart + 12 > maxYear} aria-label={tr.misc2.laterYears}><ChevronRight size={14} /></button>
       </div>
     )
   }
@@ -355,6 +357,7 @@ export const DatePicker = ({
   maxYear?: number
   clearable?: boolean
 }) => {
+  const { tr } = useTranslate()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const nowY = new Date().getFullYear()
@@ -377,9 +380,9 @@ export const DatePicker = ({
           onPick={d => { onChange(fmtISO(d)); close() }}
           footer={
             <div className="mt-2 pt-2 border-t border-[rgba(var(--line-rgb),.14)] flex items-center justify-between px-1">
-              <button type="button" onClick={() => { onChange(fmtISO(new Date())); close() }} className={`${footerBtn} text-[#f6c744] hover:text-[#E30613]`}>Today</button>
+              <button type="button" onClick={() => { onChange(fmtISO(new Date())); close() }} className={`${footerBtn} text-[#f6c744] hover:text-[#E30613]`}>{tr.misc2.today}</button>
               {clearable && !!value && (
-                <button type="button" onClick={() => { onChange(""); close() }} className={`${footerBtn} text-[var(--c-textDim)] hover:text-[#E30613]`}>Clear</button>
+                <button type="button" onClick={() => { onChange(""); close() }} className={`${footerBtn} text-[var(--c-textDim)] hover:text-[#E30613]`}>{tr.misc2.clear}</button>
               )}
             </div>
           }
@@ -399,6 +402,7 @@ export const AgeCalendar = ({
   placeholder?: string
   variant?: PickerVariant
 }) => {
+  const { tr } = useTranslate()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const today = new Date()
@@ -454,6 +458,7 @@ export const Select = ({
   allowEmpty?: boolean
   icon?: React.ReactNode
 }) => {
+  const { tr } = useTranslate()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLDivElement>(null)
@@ -533,7 +538,7 @@ export const Select = ({
               </button>
             )
           })}
-          {rows.length === 0 && <div className="px-3 py-2 text-[12px] font-bold text-[var(--c-textDim)]">No options</div>}
+          {rows.length === 0 && <div className="px-3 py-2 text-[12px] font-bold text-[var(--c-textDim)]">{tr.misc2.noOptions}</div>}
         </div>
       </PopoverPortal>
     </div>
@@ -550,6 +555,7 @@ export const NumberStepper = ({
   max?: number
   accent?: string
 }) => {
+  const { tr } = useTranslate()
   // forms store these as either "" / "3" strings or plain numbers
   const raw = String(value ?? "")
   const n = raw === "" ? min : Math.max(min, Math.min(max, parseInt(raw, 10) || 0))
@@ -565,9 +571,9 @@ export const NumberStepper = ({
       className="pm-field flex items-center justify-between gap-1 select-none"
       style={{ padding: 4 }}
     >
-      <button type="button" tabIndex={-1} className={btn} onClick={() => set(n - 1)} disabled={n <= min} aria-label="Decrease"><Minus size={12} /></button>
+      <button type="button" tabIndex={-1} className={btn} onClick={() => set(n - 1)} disabled={n <= min} aria-label={tr.misc2.decrease}><Minus size={12} /></button>
       <span className={`text-[13px] font-black tabular-nums ${accent}`}>{n}</span>
-      <button type="button" tabIndex={-1} className={btn} onClick={() => set(n + 1)} disabled={n >= max} aria-label="Increase"><Plus size={12} /></button>
+      <button type="button" tabIndex={-1} className={btn} onClick={() => set(n + 1)} disabled={n >= max} aria-label={tr.misc2.increase}><Plus size={12} /></button>
     </div>
   )
 }

@@ -248,7 +248,7 @@ const RegisterScreen = ({onBack}:{onBack:()=>void}) => {
               <div className="text-[10px] font-black uppercase tracking-widest text-white/45">I&apos;m joining as</div>
               <div className="mt-1.5 grid grid-cols-2 gap-2">
                 <button type="button" onClick={()=>setRole("staff")} className={`relative flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border text-[11px] font-black uppercase tracking-widest transition-all ${role==="staff"?"border-[#f6c744] bg-[#f6c744] text-[#0c1f3d] shadow-[0_0_16px_rgba(246,199,68,.25)]":"border-white/15 bg-white/5 text-white/55 hover:border-white/35 hover:text-white"}`}>
-                  <BriefcaseBusiness size={13}/>Staff
+                  <BriefcaseBusiness size={13}/>{tr.common.staff}
                 </button>
                 <button type="button" onClick={()=>setRole("player")} className={`relative flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border text-[11px] font-black uppercase tracking-widest transition-all ${role==="player"?"border-[#e3062c] bg-[#e3062c] text-white shadow-[0_0_16px_rgba(227,6,44,.3)]":"border-white/15 bg-white/5 text-white/55 hover:border-white/35 hover:text-white"}`}>
                   ⚽ Player
@@ -1542,7 +1542,7 @@ export default function EliteSquadApp() {
         <div className="max-w-[1800px] mx-auto px-4 sm:px-6 pt-3 pb-2 flex items-center justify-between gap-x-4 gap-y-2 flex-wrap xl:flex-nowrap">
           <div className="flex items-center gap-3 shrink-0">
             <button onClick={()=>{setTeamCat(null);setSearch("")}} title="Back to team categories" className={`${HEADER_ICON_BTN} shrink-0`}><ChevronLeft size={16}/></button>
-            <img src="/ftf-logo.png" className="h-10 sm:h-11 w-auto object-contain shrink-0" alt="Federation crest"/>
+            <img src="/ftf-logo.png" className="h-10 sm:h-11 w-auto object-contain shrink-0" alt={tr.misc2.federationCrest}/>
             <div className="leading-tight min-w-0 max-w-[15rem] sm:max-w-[22rem]">
               <h1 className="text-xs sm:text-xl font-black italic uppercase tracking-wider leading-[1.05]">{tr.header.eliteSquad}</h1>
               <p className="text-[11px] font-black text-[#E30613] uppercase tracking-[0.3em]">{catLabel(teamCat)}</p>
@@ -1554,16 +1554,16 @@ export default function EliteSquadApp() {
               <Search size={13} className="text-[var(--c-textDim)] shrink-0"/>
               <input placeholder={tr.header.search} value={search} onChange={e=>setSearch(e.target.value)} className="bg-transparent text-[12px] font-bold outline-none w-full uppercase text-[var(--c-text)] placeholder-[var(--c-textMid)]"/>
             </div>
-            <button onClick={()=>{setIsHistoryOpen(true);reloadVideos()}} title="Match history" className={HEADER_BTN}>
+            <button onClick={()=>{setIsHistoryOpen(true);reloadVideos()}} title={tr.misc2.matchHistory} className={HEADER_BTN}>
               <BookOpen size={14} className="text-[#f6c744]"/>
               <span className="hidden sm:inline">{tr.header.matches}</span>
               {canManageUsers&&pendingMatches.length>0&&<span className="bg-amber-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black">{pendingMatches.length}</span>}
               {playedMatches.length>0&&<span className="bg-[#E30613] text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black">{playedMatches.length}</span>}
             </button>
-            {p.addMatch&&<button onClick={()=>{setMatchForm(initMatch);setIsMatchOpen(true)}} title="Add a new match" className={HEADER_BTN}>
+            {p.addMatch&&<button onClick={()=>{setMatchForm(initMatch);setIsMatchOpen(true)}} title={tr.misc2.addMatch} className={HEADER_BTN}>
               <Users size={14} className="text-[#f6c744]"/><span className="hidden sm:inline">{tr.misc.addMatch}</span>
             </button>}
-            {p.addMatch&&<button onClick={()=>{setScheduleForm({opponent:"",date:"",competition:"",venue:"",homeAway:""});setScheduleOpen(true)}} title="Schedule an upcoming fixture" className={HEADER_BTN}>
+            {p.addMatch&&<button onClick={()=>{setScheduleForm({opponent:"",date:"",competition:"",venue:"",homeAway:""});setScheduleOpen(true)}} title={tr.misc2.scheduleFixture} className={HEADER_BTN}>
               <Calendar size={14} className="text-[#f6c744]"/><span className="hidden sm:inline">{tr.misc.scheduleMatch}</span>
             </button>}
             {user&&<button onClick={()=>setGamesOpen(true)} title={GAME_STRINGS[lang].gamesTitle} className={HEADER_BTN}>
@@ -1621,10 +1621,10 @@ export default function EliteSquadApp() {
                 {tr.common.print}
               </button>
               <button onClick={()=>setUpcomingOpen(true)} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
-                <Calendar size={14} className="text-[#a9822e]"/>Upcoming Matches
+                <Calendar size={14} className="text-[#a9822e]"/>{tr.misc2.upcomingMatches}
               </button>
               {p.addMatch&&<button onClick={async()=>{setLabSlots({});setLabTemplateName("");setSquadLabOpen(true);setLabTemplates(await fetchSquadTemplates(teamCat))}} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
-                <Users size={14} className="text-[#a9822e]"/>Squad Lab
+                <Users size={14} className="text-[#a9822e]"/>{tr.common.squadLab}
               </button>}
               <button onClick={()=>setStagesOpen(true)} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
                 <CalendarRange size={14} className="text-[#a9822e]"/>Rassemblements (Camps)
@@ -1652,7 +1652,7 @@ export default function EliteSquadApp() {
               </button>
             }>
               <button onClick={handleChangePassword} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
-                <Key size={14} className="text-[#a9822e]"/>Change Password
+                <Key size={14} className="text-[#a9822e]"/>{tr.common.changePassword}
               </button>
               <button onClick={()=>setEmailModalOpen(true)} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
                 <Mail size={14} className="text-[#a9822e]"/>{tr.emailModal.menuLabel}
@@ -1661,12 +1661,12 @@ export default function EliteSquadApp() {
                 <Download size={14} className="text-[#a9822e]"/>{tr.account.downloadData}
               </button>
               <button onClick={logout} className="flex items-center gap-2 px-3.5 py-2 text-[12px] font-bold text-[#ff4f66] hover:bg-[#e3062c]/15 transition-all text-left">
-                <LogOut size={14}/>Log Out
+                <LogOut size={14}/>{tr.common.logout}
               </button>
             </Dropdown>
 
             {p.addPlayer&&<button onClick={selectMode?exitSelectMode:()=>{setSelectMode(true);setSelectedIds([]);setExportMsg("")}} title={selectMode?"Exit selection":"Select players to export passports"} className={`hidden md:flex p-2 rounded-lg border backdrop-blur-md transition-all fc-keep ${selectMode?'bg-[#f6c744] border-[#f6c744] text-[#0c1f3d] shadow-[0_0_14px_rgba(246,199,68,.3)]':'border-[rgba(246,199,68,.35)] bg-[#0d1f3c]/70 text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0d1f3d]'}`}><ListChecks size={16}/></button>}
-            {p.addPlayer&&<button onClick={()=>{setEditingId(null);setForm(initForm);setIsFormOpen(true)}} title="Add new player/staff" className="hidden md:flex p-2 rounded-lg border border-[rgba(227,6,44,.4)] bg-[#3a0b18]/70 backdrop-blur-md text-[#ff5f72] hover:bg-[#e3062c] hover:text-white hover:border-[#e3062c] hover:shadow-[0_0_14px_rgba(227,6,44,.35)] transition-all fc-keep"><Plus size={16}/></button>}
+            {p.addPlayer&&<button onClick={()=>{setEditingId(null);setForm(initForm);setIsFormOpen(true)}} title={tr.misc2.addPlayerStaff} className="hidden md:flex p-2 rounded-lg border border-[rgba(227,6,44,.4)] bg-[#3a0b18]/70 backdrop-blur-md text-[#ff5f72] hover:bg-[#e3062c] hover:text-white hover:border-[#e3062c] hover:shadow-[0_0_14px_rgba(227,6,44,.35)] transition-all fc-keep"><Plus size={16}/></button>}
           </div>
         </div>
         <div className="max-w-[1800px] mx-auto px-6 pb-3 flex items-center justify-center gap-3 flex-wrap">
@@ -1864,8 +1864,8 @@ export default function EliteSquadApp() {
                   </div>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
-                  {p.editPlayer&&<button onClick={()=>{setEditingId(selMember.id);setForm({...selMember});setSelMember(null);setIsFormOpen(true)}} className="pm-close" title="Edit"><Edit3 size={13}/></button>}
-                  {p.deletePlayer&&<button onClick={async()=>{if(await askConfirm(tr.profile.delete+"?")){{setMembers(members.filter(m=>m.id!==selMember.id));setSelMember(null)}}}} className="pm-close" title="Delete"><Trash2 size={13}/></button>}
+                  {p.editPlayer&&<button onClick={()=>{setEditingId(selMember.id);setForm({...selMember});setSelMember(null);setIsFormOpen(true)}} className="pm-close" title={tr.common.edit}><Edit3 size={13}/></button>}
+                  {p.deletePlayer&&<button onClick={async()=>{if(await askConfirm(tr.profile.delete+"?")){{setMembers(members.filter(m=>m.id!==selMember.id));setSelMember(null)}}}} className="pm-close" title={tr.common.delete}><Trash2 size={13}/></button>}
                   <button onClick={()=>setSelMember(null)} title={tr.common.close} className="pm-close"><X size={14}/></button>
                 </div>
               </div>
@@ -2135,7 +2135,7 @@ export default function EliteSquadApp() {
               {profileTab==="passport"&&isPlayer&&canSeePrivate(selMember)&&(
                 <div className="flex items-center justify-center py-4">
                   {selMember.passportImage?(
-                    <button type="button" onClick={()=>setPassportZoom(true)} className="group relative rounded-xl border border-[rgba(var(--line-rgb),.2)] bg-[var(--c-deep)] overflow-hidden max-w-full cursor-zoom-in" title="Click to zoom">
+                    <button type="button" onClick={()=>setPassportZoom(true)} className="group relative rounded-xl border border-[rgba(var(--line-rgb),.2)] bg-[var(--c-deep)] overflow-hidden max-w-full cursor-zoom-in" title={tr.misc2.clickZoom}>
                       <img src={getPassportSrc(selMember,imgUrls)} onError={e=>{(e.target as HTMLImageElement).style.display='none'}} alt={`${selMember.name} passport`} className="max-h-[46vh] max-w-full object-contain" style={{imageRendering:"auto"}}/>
                       <span className="absolute inset-x-0 bottom-0 py-1.5 text-[11px] font-black uppercase tracking-[.25em] text-center text-[#fff] bg-gradient-to-t from-black/80 to-transparent">{tr.profile.passport} · {titleCase(selMember.name)}</span>
                     </button>
@@ -2153,7 +2153,7 @@ export default function EliteSquadApp() {
                 <div className="space-y-2.5">
                   {p.editMedical&&(
                     <button onClick={()=>{setInjForm({injury_type:"",body_part:"",severity:"moderate",occurred_on:"",expected_return:"",notes:""});setEditInjuryId(null);setAddInjuryOpen(true)}} className="w-full py-2 rounded-lg border border-dashed border-[#e3062c]/40 text-[14px] font-black uppercase tracking-wider text-[#ff4f66] hover:bg-[#e3062c]/5 transition-all flex items-center justify-center gap-1.5">
-                      <Plus size={11}/>Log Injury
+                      <Plus size={11}/>{tr.misc2.logInjury}
                     </button>
                   )}
                   {injuries.length===0&&<p className="text-[14px] text-[var(--c-textDim)] py-6 text-center">{tr.misc.noMedicalHistory}</p>}
@@ -2323,8 +2323,8 @@ export default function EliteSquadApp() {
               <h2 className="text-sm font-black uppercase tracking-tight">{editInjuryId?"Modify":"Log"} Injury — {selMember.name}</h2>
               <button onClick={()=>setAddInjuryOpen(false)} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100"><X size={18}/></button>
             </div>
-            <input placeholder="Injury type (e.g. Hamstring strain)" value={injForm.injury_type} onChange={e=>setInjForm({...injForm,injury_type:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
-            <input placeholder="Body part (e.g. Left leg)" value={injForm.body_part} onChange={e=>setInjForm({...injForm,body_part:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
+            <input placeholder={tr.misc2.injuryTypePh} value={injForm.injury_type} onChange={e=>setInjForm({...injForm,injury_type:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
+            <input placeholder={tr.misc2.bodyPartPh} value={injForm.body_part} onChange={e=>setInjForm({...injForm,body_part:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
             <div>
               <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400 mb-1.5">{tr.misc.severity}</p>
               <div className="flex gap-1.5">
@@ -2334,10 +2334,10 @@ export default function EliteSquadApp() {
               </div>
             </div>
             <div className="flex gap-2">
-              <div className="flex-1"><DatePicker variant="zinc" value={injForm.occurred_on} onChange={(v)=>setInjForm({...injForm,occurred_on:v})} placeholder="Date occurred"/></div>
-              <div className="flex-1"><DatePicker variant="zinc" value={injForm.expected_return} onChange={(v)=>setInjForm({...injForm,expected_return:v})} placeholder="Expected return"/></div>
+              <div className="flex-1"><DatePicker variant="zinc" value={injForm.occurred_on} onChange={(v)=>setInjForm({...injForm,occurred_on:v})} placeholder={tr.misc2.dateOccurredPh}/></div>
+              <div className="flex-1"><DatePicker variant="zinc" value={injForm.expected_return} onChange={(v)=>setInjForm({...injForm,expected_return:v})} placeholder={tr.misc2.expectedReturnPh}/></div>
             </div>
-            <textarea placeholder="Notes (optional)" value={injForm.notes} onChange={e=>setInjForm({...injForm,notes:e.target.value})} rows={2} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none resize-none"/>
+            <textarea placeholder={tr.misc2.notesOptPh} value={injForm.notes} onChange={e=>setInjForm({...injForm,notes:e.target.value})} rows={2} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none resize-none"/>
             <div className="flex gap-2 pt-1">
               <button onClick={()=>setAddInjuryOpen(false)} className="flex-1 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider border border-zinc-300 bg-zinc-100">{tr.common.cancel}</button>
               <button onClick={()=>{
@@ -2634,7 +2634,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     </div>
                   </div>
                   <div className="col-span-2">
-                    <textarea placeholder="Coaching philosophy (optional, one line)" value={form.bioQuote||""} onChange={e=>setForm({...form,bioQuote:e.target.value})} rows={2} maxLength={140} className="pm-field resize-none"/>
+                    <textarea placeholder={tr.misc2.coachingPhilosophyPh} value={form.bioQuote||""} onChange={e=>setForm({...form,bioQuote:e.target.value})} rows={2} maxLength={140} className="pm-field resize-none"/>
                   </div>
                   <input placeholder={tr.form.contract} value={form.contract} onChange={e=>setForm({...form,contract:e.target.value})} className="pm-field"/>
                 </div>
@@ -2897,7 +2897,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80">
           <div className="w-full max-w-lg rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl flex flex-col max-h-[85vh]">
             <div className="px-6 pt-5 pb-4 border-b border-zinc-100 shrink-0 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Activity size={16}/>Activity Log</h2>
+              <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Activity size={16}/>{tr.common.activityLog}</h2>
               <button onClick={()=>setActivityLogOpen(false)} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
             </div>
             <div className="p-4 overflow-y-auto space-y-1.5">
@@ -3033,7 +3033,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   <Calendar size={14} className="text-[#ff5f72]"/>
                 </div>
                 <div>
-                  <h2 className="text-sm font-black uppercase tracking-tight text-[var(--c-text)]">Upcoming Matches</h2>
+                  <h2 className="text-sm font-black uppercase tracking-tight text-[var(--c-text)]">{tr.misc2.upcomingMatches}</h2>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--c-textFaint)] mt-0.5">{upcoming.length} fixture{upcoming.length===1?"":"s"} scheduled</p>
                 </div>
               </div>
@@ -3149,7 +3149,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4 bg-black/80">
           <div className="w-full max-w-2xl rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl flex flex-col max-h-[92vh]">
             <div className="px-6 pt-5 pb-4 border-b border-zinc-100 shrink-0 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Users size={16}/>Squad Lab</h2>
+              <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Users size={16}/>{tr.common.squadLab}</h2>
               <button onClick={()=>{setSquadLabOpen(false);setLabPickerSlot(null)}} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
             </div>
 
@@ -3183,7 +3183,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                       <X size={12}/>Remove {categoryPlayers.find((m:any)=>m.id===labSlots[labPickerSlot!])?.name}
                     </button>
                   )}
-                  {availableForPicker.length===0&&<p className="text-[12px] text-zinc-400 py-3 text-center">No available players left</p>}
+                  {availableForPicker.length===0&&<p className="text-[12px] text-zinc-400 py-3 text-center">{tr.misc.noAvailablePlayers}</p>}
                   {availableForPicker.map((pl:any)=>(
                     <button key={pl.id} onClick={()=>{setLabSlots({...labSlots,[labPickerSlot]:pl.id});setLabPickerSlot(null)}} className="w-full flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-zinc-50 text-left transition-all">
                       <span className="text-[13px] font-bold">{pl.name}</span>
@@ -3195,7 +3195,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
 
               {/* Save as template */}
               <div className="flex gap-2">
-                <input placeholder="Name this lineup (e.g. vs Algeria - Plan A)" value={labTemplateName} onChange={e=>setLabTemplateName(e.target.value)} className="flex-1 p-2.5 bg-white rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
+                <input placeholder={tr.misc2.lineupNamePh} value={labTemplateName} onChange={e=>setLabTemplateName(e.target.value)} className="flex-1 p-2.5 bg-white rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
                 <button onClick={async()=>{
                   if(!labTemplateName.trim()){alert("Name this lineup first");return}
                   const {error}=await saveSquadTemplate({teamCategory:teamCat!,name:labTemplateName.trim(),formation:labFormation,slots:labSlots})
@@ -3270,12 +3270,12 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   <div className="grid grid-cols-[1fr_220px] gap-3">
                     <div>
                       <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.opponent}</label>
-                      <input placeholder="e.g. ALGERIA" value={matchForm.opponent} onChange={e=>setMatchForm({...matchForm,opponent:e.target.value.charAt(0).toUpperCase()+e.target.value.slice(1).toLowerCase()})}
+                      <input placeholder={tr.misc2.oppPh} value={matchForm.opponent} onChange={e=>setMatchForm({...matchForm,opponent:e.target.value.charAt(0).toUpperCase()+e.target.value.slice(1).toLowerCase()})}
                         className="w-full rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] focus:border-[#E30613]/50 px-4 py-4 text-xl font-black uppercase tracking-tight outline-none text-[var(--c-text)] placeholder-[var(--c-textDim)] transition-all"/>
                     </div>
                     <div>
                       <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.matchDate}</label>
-                      <DatePicker variant="big" value={matchForm.date} onChange={(v)=>setMatchForm({...matchForm,date:v})} placeholder="Match date"/>
+                      <DatePicker variant="big" value={matchForm.date} onChange={(v)=>setMatchForm({...matchForm,date:v})} placeholder={tr.misc2.matchDatePh}/>
                     </div>
                   </div>
 
@@ -3308,7 +3308,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   <div className="grid grid-cols-[1fr_auto] gap-3">
                     <div>
                       <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.venue}</label>
-                      <input placeholder="Stadium name" value={matchForm.venue} onChange={e=>setMatchForm({...matchForm,venue:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold uppercase text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/>
+                      <input placeholder={tr.misc2.stadiumNamePh} value={matchForm.venue} onChange={e=>setMatchForm({...matchForm,venue:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold uppercase text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/>
                     </div>
                     <div>
                       <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.score}</label>
@@ -3321,9 +3321,9 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.referee}</label><input placeholder="Referee name" value={matchForm.referee||''} onChange={e=>setMatchForm({...matchForm,referee:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
-                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.kickoffTz}</label><input placeholder="UTC+1" value={matchForm.timezone||''} onChange={e=>setMatchForm({...matchForm,timezone:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
-                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.travelNotes}</label><input placeholder="Flight / hotel" value={matchForm.travelNotes||''} onChange={e=>setMatchForm({...matchForm,travelNotes:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
+                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.referee}</label><input placeholder={tr.misc2.refereeNamePh} value={matchForm.referee||''} onChange={e=>setMatchForm({...matchForm,referee:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
+                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.kickoffTz}</label><input placeholder={tr.misc2.tzPh} value={matchForm.timezone||''} onChange={e=>setMatchForm({...matchForm,timezone:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
+                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.travelNotes}</label><input placeholder={tr.misc2.travelPh} value={matchForm.travelNotes||''} onChange={e=>setMatchForm({...matchForm,travelNotes:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
                   </div>
 
                   {/* ── MATCH STATS ── */}
@@ -3348,7 +3348,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     const templates=await fetchSquadTemplates(teamCat!)
                     setLineupPicker({templates})
                   }} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-dashed border-[#f6c744]/40 bg-[#f6c744]/5 text-[#f6c744] text-[11px] font-black uppercase tracking-wider hover:bg-[#f6c744]/10 transition-all">
-                    <Users size={12}/>Load from Squad Lab
+                    <Users size={12}/>{tr.misc2.loadFromSquadLab}
                   </button>
                   <div className="grid grid-cols-2 gap-4">
                     {/* Starting XI */}
@@ -3515,7 +3515,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               <span className="text-zinc-300">→</span>
                               <span className="text-[#7fd6a8]">{inn}</span>
                               <MinuteBox title="Minute of the substitution" value={matchForm.eventMinutes?.[`s:${s.out}:${s["in"]}`]} onChange={v=>setMinute(`s:${s.out}:${s["in"]}`,v)}/>
-                              {i===matchForm.subs.length-1&&<button onClick={()=>removeSub(i)} title="Undo this substitution" className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>}
+                              {i===matchForm.subs.length-1&&<button onClick={()=>removeSub(i)} title={tr.misc2.undoSub} className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>}
                             </div>
                           )
                         })}
@@ -3619,9 +3619,9 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               <button onClick={()=>setScheduleOpen(false)} title={tr.common.close} className="pm-close"><X size={18}/></button>
             </div>
 
-            <input placeholder="Opponent" value={scheduleForm.opponent} onChange={e=>setScheduleForm({...scheduleForm,opponent:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[14px] font-bold outline-none"/>
+            <input placeholder={tr.misc.opponent} value={scheduleForm.opponent} onChange={e=>setScheduleForm({...scheduleForm,opponent:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[14px] font-bold outline-none"/>
 
-            <DatePicker variant="zinc" value={scheduleForm.date} onChange={(v)=>setScheduleForm({...scheduleForm,date:v})} placeholder="Match date"/>
+            <DatePicker variant="zinc" value={scheduleForm.date} onChange={(v)=>setScheduleForm({...scheduleForm,date:v})} placeholder={tr.misc2.matchDatePh}/>
 
             <div>
               <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400 mb-1.5">{tr.misc.competition}</p>
@@ -3647,7 +3647,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               </div>
             </div>
 
-            <input placeholder="Venue (optional)" value={scheduleForm.venue} onChange={e=>setScheduleForm({...scheduleForm,venue:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[14px] font-bold outline-none"/>
+            <input placeholder={tr.misc2.venueOptPh} value={scheduleForm.venue} onChange={e=>setScheduleForm({...scheduleForm,venue:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[14px] font-bold outline-none"/>
 
             <div className="flex gap-2 pt-1">
               <button onClick={()=>setScheduleOpen(false)} className="flex-1 py-2.5 rounded-full text-[11px] font-black uppercase tracking-wider border border-[rgba(var(--line-rgb),.25)] bg-[var(--c-surface)] text-[var(--c-textBlue)] hover:bg-[var(--c-panel2)] hover:border-[rgba(var(--line-rgb),.4)] transition-all">{tr.common.cancel}</button>
@@ -3695,7 +3695,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     <span className="w-9 h-7 rounded-lg bg-[rgba(var(--line-rgb),.1)] border border-[rgba(var(--line-rgb),.2)] text-[var(--c-textBlue)] text-[12px] font-black flex items-center justify-center">{h2h.d}D</span>
                     <span className="w-9 h-7 rounded-lg bg-[#e3062c] text-white text-[12px] font-black flex items-center justify-center">{h2h.l}L</span>
                   </div>}
-                  {uniqueOpponents.length>0&&<Select variant="mini" value={opponentFilter} onChange={setOpponentFilter} placeholder="All opponents"
+                  {uniqueOpponents.length>0&&<Select variant="mini" value={opponentFilter} onChange={setOpponentFilter} placeholder={tr.misc2.allOpponents}
                     options={uniqueOpponents.map((o:any)=>({value:String(o),label:String(o)}))}/>}
                 </div>
                 <button onClick={()=>{setIsHistoryOpen(false);setSelMatch(null);setOpponentFilter("")}} className="pm-close shrink-0"><X size={15}/></button>

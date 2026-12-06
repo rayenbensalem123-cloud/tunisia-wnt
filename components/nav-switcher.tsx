@@ -4,9 +4,11 @@ import React from "react"
 import Link from "next/link"
 import { Users, Briefcase } from "lucide-react"
 import { usePathname } from "next/navigation"
+import { useTranslate } from "@/lib/language-context"
 
 export function NavSwitcher() {
   const pathname = usePathname()
+  const { tr } = useTranslate()
 
   // Logic to determine which tab is active based on the URL
   const isPlayersActive = pathname === "/"
@@ -23,7 +25,7 @@ export function NavSwitcher() {
           }`}
         >
           <Users size={14} className={isPlayersActive ? "text-white" : "text-[var(--c-textDim)]"} />
-          Players
+          {tr.header.players}
         </button>
       </Link>
 
@@ -36,7 +38,7 @@ export function NavSwitcher() {
           }`}
         >
           <Briefcase size={14} className={isCoachesActive ? "text-white" : "text-[var(--c-textDim)]"} />
-          Coaches
+          {tr.header.staff}
         </button>
       </Link>
     </div>

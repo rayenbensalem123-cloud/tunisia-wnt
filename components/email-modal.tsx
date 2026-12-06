@@ -40,7 +40,7 @@ export function EmailModal({ open, currentEmail, onClose, onSubmit }: Props) {
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-[rgba(var(--line-rgb),.12)]">
           <h2 className="text-sm font-black uppercase tracking-tight">{tr.emailModal.title}</h2>
-          <button onClick={close} title="Close" className="pm-close"><X size={15} /></button>
+          <button onClick={close} title={tr.common.close} className="pm-close"><X size={15} /></button>
         </div>
         <form onSubmit={submit} className="p-5 space-y-3">
           <p className="text-[12px] font-semibold text-[var(--c-textDim)]">{tr.emailModal.hint}</p>
