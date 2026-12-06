@@ -1,6 +1,7 @@
 "use client"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, ChevronDown, CalendarDays, X } from "lucide-react"
+import { useTranslate } from "@/lib/language-context"
 
 // ─────────────────────────────────────────────────────────────
 // DATE PICKER — calendrier maison, aucun <input type="date">.
@@ -73,6 +74,7 @@ export default function DatePicker({
   className?: string
   ariaLabel?: string
 }) {
+  const { tr } = useTranslate()
   const [open, setOpen] = useState(false)
   const [yearMode, setYearMode] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -142,7 +144,7 @@ export default function DatePicker({
             <span
               role="button"
               tabIndex={0}
-              aria-label="Effacer la date"
+              aria-label={tr.misc2.clearDate}
               onClick={e => { e.stopPropagation(); onChange("") }}
               onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onChange("") } }}
               className="w-5 h-5 grid place-items-center rounded text-[var(--c-textFaint)] hover:text-[#E30613] hover:bg-[#E30613]/10 transition-all cursor-pointer"
@@ -157,7 +159,7 @@ export default function DatePicker({
       {open && (
         <div
           role="dialog"
-          aria-label="Calendrier"
+          aria-label={tr.misc2.calendar}
           data-od-picker="calendar"
           className="absolute z-[400] top-full mt-1.5 left-0 w-[19rem] max-w-[calc(100vw-2rem)] rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.2)] shadow-2xl p-3"
         >
@@ -177,7 +179,7 @@ export default function DatePicker({
                 step={1}
                 value={Math.min(YEAR_MAX, Math.max(YEAR_MIN, view.y))}
                 onChange={e => setView(v => ({ ...v, y: Number(e.target.value) }))}
-                aria-label="Annee"
+                aria-label={tr.misc2.year}
                 className="w-full accent-[#E30613] mb-3"
               />
 
@@ -216,18 +218,18 @@ export default function DatePicker({
             /* ── Mois ── */
             <>
               <div className="flex items-center justify-between gap-1 mb-2">
-                <Chevron dir="l" onClick={() => shift(-1, -1)} label="Mois precedent" />
+                <Chevron dir="l" onClick={() => shift(-1, -1)} label={tr.misc2.prevMonth} />
                 <button
                   type="button"
                   onClick={() => setYearMode(true)}
-                  aria-label="Choisir l annee"
+                  aria-label={tr.misc2.chooseYear}
                   className="flex items-center gap-1.5 px-2 py-1 rounded-lg hover:bg-[#E30613]/10 transition-all"
                 >
                   <span className="text-[13px] font-black text-[var(--c-text)]">{months[view.m]}</span>
                   <span className="text-[13px] font-black text-[#E30613] tabular-nums">{view.y}</span>
                   <ChevronDown size={11} className="text-[#E30613]" />
                 </button>
-                <Chevron dir="r" onClick={() => shift(1, 1)} label="Mois suivant" />
+                <Chevron dir="r" onClick={() => shift(1, 1)} label={tr.misc2.nextMonth} />
               </div>
 
               <div className="grid grid-cols-7 gap-0.5 mb-1">
@@ -277,9 +279,7 @@ export default function DatePicker({
                   type="button"
                   onClick={() => { onChange(""); setOpen(false) }}
                   className="ms-auto px-2 py-1 rounded-md text-[12px] font-black uppercase tracking-wider text-[var(--c-textFaint)] hover:text-[var(--c-text)] transition-all"
-                >
-                  Effacer
-                </button>
+                >{tr.misc2.clear}</button>
               </div>
             </>
           )}

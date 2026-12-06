@@ -1,6 +1,7 @@
 "use client"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronDown, Check, Search, X } from "lucide-react"
+import { useTranslate } from "@/lib/language-context"
 
 // ─────────────────────────────────────────────────────────────
 // SELECT PICKER — liste maison, aucun <select> navigateur.
@@ -27,6 +28,7 @@ export default function SelectPicker({
   lang?: string
   disabled?: boolean
 }) {
+  const { tr } = useTranslate()
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState("")
   const [active, setActive] = useState(0)
@@ -134,11 +136,11 @@ export default function SelectPicker({
                 onChange={e => { setQ(e.target.value); setActive(0) }}
                 onKeyDown={onKeyDown}
                 placeholder={lang === "fr" ? "Rechercher..." : lang === "ar" ? "بحث..." : "Search..."}
-                aria-label="Filtrer"
+                aria-label={tr.misc2.filter}
                 className="flex-1 bg-transparent text-[14px] font-bold text-[var(--c-text)] placeholder-[var(--c-textFaint)] outline-none min-w-0"
               />
               {q && (
-                <span role="button" tabIndex={0} aria-label="Effacer" onClick={() => setQ("")} onKeyDown={e => { if (e.key === "Enter") setQ("") }} className="cursor-pointer text-[var(--c-textFaint)] hover:text-[#E30613] transition-colors">
+                <span role="button" tabIndex={0} aria-label={tr.misc2.clear} onClick={() => setQ("")} onKeyDown={e => { if (e.key === "Enter") setQ("") }} className="cursor-pointer text-[var(--c-textFaint)] hover:text-[#E30613] transition-colors">
                   <X size={12} />
                 </span>
               )}

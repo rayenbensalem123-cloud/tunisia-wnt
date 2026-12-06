@@ -769,7 +769,7 @@ export default function EliteSquadApp() {
         <p className="text-[13px] text-[var(--c-textDim)]">{fmtDateWords((mf.created_at||"").slice(0,10))}{mf.uploaded_by_username?` · ${mf.uploaded_by_username}`:""}</p>
       </div>
       <button onClick={()=>openStored(mf.file_path)} className="px-2 py-1 rounded pm-btn-soft text-[13px] font-black uppercase tracking-wider shrink-0">{tr.misc.view}</button>
-      {p.editMedical&&<button onClick={()=>removeMedicalFile(mf)} title="Delete file" className="p-1.5 rounded border border-[#e3062c]/40 text-[#ff4f66] hover:bg-[#e3062c]/10 transition-all shrink-0"><Trash2 size={11}/></button>}
+      {p.editMedical&&<button onClick={()=>removeMedicalFile(mf)} title={tr.misc2.deleteFile} className="p-1.5 rounded border border-[#e3062c]/40 text-[#ff4f66] hover:bg-[#e3062c]/10 transition-all shrink-0"><Trash2 size={11}/></button>}
     </div>
   )
   // IRM pictures show as small previews: sign each image once and keep it.
@@ -1431,7 +1431,7 @@ export default function EliteSquadApp() {
       <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-[999] flex items-center gap-2 sm:gap-2.5 safe-top">
         <ThemeToggle className="p-2.5"/>
         <Dropdown trigger={
-          <button title="Language" className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[rgba(246,199,68,.28)] bg-[#0d1f3c]/70 backdrop-blur-md text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0c1f3d] hover:border-[#f6c744] hover:shadow-[0_0_16px_rgba(246,199,68,.25)] transition-all text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"><Globe size={15}/><span className="hidden sm:inline">{lang.toUpperCase()}</span><ChevronDown size={12}/></button>
+          <button title={tr.common.language} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[rgba(246,199,68,.28)] bg-[#0d1f3c]/70 backdrop-blur-md text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0c1f3d] hover:border-[#f6c744] hover:shadow-[0_0_16px_rgba(246,199,68,.25)] transition-all text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"><Globe size={15}/><span className="hidden sm:inline">{lang.toUpperCase()}</span><ChevronDown size={12}/></button>
         }>
           <div className="px-3.5 py-1.5 text-[10px] font-black uppercase tracking-widest text-zinc-400">{tr.misc.language}</div>
           {(["en","fr","ar"]as const).map(l=>(
@@ -1541,7 +1541,7 @@ export default function EliteSquadApp() {
         <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-[#E30613]/40 to-transparent animate-[pulse_3s_ease-in-out_infinite]"/>
         <div className="max-w-[1800px] mx-auto px-4 sm:px-6 pt-3 pb-2 flex items-center justify-between gap-x-4 gap-y-2 flex-wrap xl:flex-nowrap">
           <div className="flex items-center gap-3 shrink-0">
-            <button onClick={()=>{setTeamCat(null);setSearch("")}} title="Back to team categories" className={`${HEADER_ICON_BTN} shrink-0`}><ChevronLeft size={16}/></button>
+            <button onClick={()=>{setTeamCat(null);setSearch("")}} title={tr.misc2.backToCats} className={`${HEADER_ICON_BTN} shrink-0`}><ChevronLeft size={16}/></button>
             <img src="/ftf-logo.png" className="h-10 sm:h-11 w-auto object-contain shrink-0" alt={tr.misc2.federationCrest}/>
             <div className="leading-tight min-w-0 max-w-[15rem] sm:max-w-[22rem]">
               <h1 className="text-xs sm:text-xl font-black italic uppercase tracking-wider leading-[1.05]">{tr.header.eliteSquad}</h1>
@@ -1594,7 +1594,7 @@ export default function EliteSquadApp() {
             <div className="hidden md:block w-px h-6 bg-zinc-200 mx-0.5"/>
 
             <Dropdown trigger={
-              <button title="Menu" className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[rgba(246,199,68,.35)] bg-[#0d1f3c]/75 backdrop-blur-md text-[11px] font-black uppercase tracking-widest transition-all fc-keep text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0d1f3d] hover:border-[#f6c744] hover:shadow-[0_0_16px_rgba(246,199,68,.22)]">
+              <button title={tr.common.menu} className="relative flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[rgba(246,199,68,.35)] bg-[#0d1f3c]/75 backdrop-blur-md text-[11px] font-black uppercase tracking-widest transition-all fc-keep text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0d1f3d] hover:border-[#f6c744] hover:shadow-[0_0_16px_rgba(246,199,68,.22)]">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                 <span className="hidden sm:inline">{tr.common.menu}</span><ChevronDown size={11}/>
                 {canManageUsers&&pendingCount>0&&<span className="absolute -top-1.5 -right-1.5 bg-[#E30613] text-white rounded-full w-4 h-4 flex items-center justify-center text-[8px] font-black">{pendingCount}</span>}
@@ -1645,7 +1645,7 @@ export default function EliteSquadApp() {
           </div>
 
             <Dropdown trigger={
-              <button title="Account" className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[rgba(148,170,210,.28)] bg-[#0d1f3c]/70 backdrop-blur-md text-[#cdc2b0] hover:text-[#f6c744] hover:border-[rgba(246,199,68,.55)] transition-all fc-keep">
+              <button title={tr.common.account} className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[rgba(148,170,210,.28)] bg-[#0d1f3c]/70 backdrop-blur-md text-[#cdc2b0] hover:text-[#f6c744] hover:border-[rgba(246,199,68,.55)] transition-all fc-keep">
                 <div className="w-6 h-6 rounded-full border border-[#f6c744]/60 bg-gradient-to-br from-[#12305a] to-[#0c1f3d] text-[#f6c744] flex items-center justify-center text-[11px] font-black uppercase shrink-0">{(user?.username||"?")[0]}</div>
                 <span className="hidden sm:inline text-[10px] font-black uppercase tracking-wider">{user?.username}</span>
                 <ChevronDown size={11} className="text-[#a89c89]"/>
@@ -3387,7 +3387,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                             <div key={pl.id} className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-white border border-zinc-200/60 text-xs">
                               <span className="text-[8px] font-black px-1 py-0.5 rounded bg-[#f6c744]/10 text-[#f6c744] shrink-0">BN</span>
                               <span className="font-bold truncate flex-1 text-zinc-800">{pl.name}</span>
-                              <button onClick={()=>dropFromSquad(pl.id)} className="text-zinc-300 hover:text-red-500 text-[11px] leading-none" title="Remove from the squad">✕</button>
+                              <button onClick={()=>dropFromSquad(pl.id)} className="text-zinc-300 hover:text-red-500 text-[11px] leading-none" title={tr.misc2.removeFromSquad}>✕</button>
                             </div>
                           )
                         }):<p className="text-[11px] text-zinc-400 text-center py-4">{tr.misc.noSubs}</p>}
@@ -3443,10 +3443,10 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   </div>
 
                   {/* Pickers */}
-                  {actionPick==="goal"&&<PickerCard title="Select goal scorer" color="green" onClose={()=>setActionPick(null)} players={matchForm.squad.filter((pid:number)=>!matchForm.subs.find((s:any)=>s.out===pid))} onPick={(pid)=>editGoals(pid,1)}/>}
-                  {actionPick==="yellow"&&<PickerCard title="Select player (yellow card)" color="yellow" onClose={()=>setActionPick(null)} players={matchForm.squad} onPick={(pid)=>toggleYellow(pid)} filter={(pid)=>!matchForm.redCards.includes(pid)}/>}
-                  {actionPick==="red"&&<PickerCard title="Select player (red card)" color="red" onClose={()=>setActionPick(null)} players={matchForm.squad} onPick={(pid)=>toggleRed(pid)}/>}
-                  {actionPick==="sub"&&!subOutId&&<PickerCard title="Select player to sub OUT" color="blue" onClose={()=>{setActionPick(null);setSubOutId(null)}} players={matchForm.squad.slice(0,11)} onPick={(pid)=>{setSubOutId(pid)}} filter={(pid)=>!matchForm.redCards.includes(pid)}/>}
+                  {actionPick==="goal"&&<PickerCard title={tr.misc2.selectGoalScorer} color="green" onClose={()=>setActionPick(null)} players={matchForm.squad.filter((pid:number)=>!matchForm.subs.find((s:any)=>s.out===pid))} onPick={(pid)=>editGoals(pid,1)}/>}
+                  {actionPick==="yellow"&&<PickerCard title={tr.misc2.selectYellow} color="yellow" onClose={()=>setActionPick(null)} players={matchForm.squad} onPick={(pid)=>toggleYellow(pid)} filter={(pid)=>!matchForm.redCards.includes(pid)}/>}
+                  {actionPick==="red"&&<PickerCard title={tr.misc2.selectRed} color="red" onClose={()=>setActionPick(null)} players={matchForm.squad} onPick={(pid)=>toggleRed(pid)}/>}
+                  {actionPick==="sub"&&!subOutId&&<PickerCard title={tr.misc2.selectSubOut} color="blue" onClose={()=>{setActionPick(null);setSubOutId(null)}} players={matchForm.squad.slice(0,11)} onPick={(pid)=>{setSubOutId(pid)}} filter={(pid)=>!matchForm.redCards.includes(pid)}/>}
                   {actionPick==="sub"&&subOutId&&<PickerCard title={`Replace ${members.find((m:any)=>m.id===subOutId)?.name||'?'} with...`} color="blue" onClose={()=>{setActionPick(null);setSubOutId(null)}} players={matchForm.squad.slice(11)} onPick={(pid)=>{subOutWith(subOutId,pid);setActionPick(null);setSubOutId(null)}} filter={(pid)=>!matchForm.subs.find((s:any)=>s["in"]===pid)}/>}
 
                   {/* Event cards */}
@@ -3467,7 +3467,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               </div>
                               <button onClick={()=>removeGoal(pl.id)} title={tr.common.close} className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
                               <div className="basis-full flex flex-wrap items-center gap-1.5">
-                                {Array.from({length:s.goals}).map((_,gi)=>(<MinuteBox key={gi} label={s.goals>1?`#${gi+1}`:"Min"} title="Minute of the goal" value={matchForm.eventMinutes?.[`g:${s.playerId}:${gi+1}`]} onChange={v=>setMinute(`g:${s.playerId}:${gi+1}`,v)}/>))}
+                                {Array.from({length:s.goals}).map((_,gi)=>(<MinuteBox key={gi} label={s.goals>1?`#${gi+1}`:"Min"} title={tr.misc2.minGoalPh} value={matchForm.eventMinutes?.[`g:${s.playerId}:${gi+1}`]} onChange={v=>setMinute(`g:${s.playerId}:${gi+1}`,v)}/>))}
                               </div>
                             </div>
                           )
@@ -3484,7 +3484,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                           return(
                             <span key={"y"+pid} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#f6c744]/25 text-[12px] font-bold group">
                               <span className="w-3 h-4 rounded-[2px] bg-yellow-400"/> {pl.name.split(' ').slice(-1)}
-                              <MinuteBox title="Minute of the yellow card" value={matchForm.eventMinutes?.[`y:${pid}`]} onChange={v=>setMinute(`y:${pid}`,v)}/>
+                              <MinuteBox title={tr.misc2.minYellowPh} value={matchForm.eventMinutes?.[`y:${pid}`]} onChange={v=>setMinute(`y:${pid}`,v)}/>
                               <button onClick={()=>toggleYellow(pid)} title={tr.common.close} className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
                             </span>
                           )
@@ -3495,7 +3495,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                           return(
                             <span key={"r"+pid} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#e3062c]/30 text-[12px] font-bold group">
                               <span className="w-3 h-4 rounded-[2px] bg-red-600"/> {pl.name.split(' ').slice(-1)}
-                              <MinuteBox title="Minute of the red card" value={matchForm.eventMinutes?.[`r:${pid}`]} onChange={v=>setMinute(`r:${pid}`,v)}/>
+                              <MinuteBox title={tr.misc2.minRedPh} value={matchForm.eventMinutes?.[`r:${pid}`]} onChange={v=>setMinute(`r:${pid}`,v)}/>
                               <button onClick={()=>toggleRed(pid)} title={tr.common.close} className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
                             </span>
                           )
@@ -3514,7 +3514,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               <span className="text-red-500 line-through">{on}</span>
                               <span className="text-zinc-300">→</span>
                               <span className="text-[#7fd6a8]">{inn}</span>
-                              <MinuteBox title="Minute of the substitution" value={matchForm.eventMinutes?.[`s:${s.out}:${s["in"]}`]} onChange={v=>setMinute(`s:${s.out}:${s["in"]}`,v)}/>
+                              <MinuteBox title={tr.misc2.minSubPh} value={matchForm.eventMinutes?.[`s:${s.out}:${s["in"]}`]} onChange={v=>setMinute(`s:${s.out}:${s["in"]}`,v)}/>
                               {i===matchForm.subs.length-1&&<button onClick={()=>removeSub(i)} title={tr.misc2.undoSub} className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>}
                             </div>
                           )
