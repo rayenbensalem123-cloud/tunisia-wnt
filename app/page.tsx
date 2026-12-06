@@ -222,7 +222,7 @@ const RegisterScreen = ({onBack}:{onBack:()=>void}) => {
       <div className="relative z-10 flex flex-col items-center justify-center min-h-[100dvh] w-full px-6 py-10">
         <div className="flex flex-col items-center text-center">
           <img src="/ftf-logo.png" className="h-20 drop-shadow-[0_12px_30px_rgba(0,0,0,.55)]" alt=""/>
-          <h2 className="mt-8 text-3xl font-black uppercase tracking-tight text-white leading-none">Register</h2>
+          <h2 className="mt-8 text-3xl font-black uppercase tracking-tight text-white leading-none">{tr.misc.register}</h2>
           <p className="mt-3 text-[11px] font-bold uppercase tracking-[.4em] text-[#f6c744]">Fédération Tunisienne de Football</p>
         </div>
         <div className={`${LOGIN_CARD_STYLE} mt-8 w-full max-w-md`}>
@@ -397,7 +397,7 @@ const LoginScreen = ({onLogin}:{onLogin:()=>void}) => {
           <div className="mt-6 space-y-3.5">
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40"><User size={15}/></span>
-              <input type="text" placeholder="Username" value={uname} onChange={e=>setUname(e.target.value)} className={B_FIELD}/>
+              <input type="text" placeholder={tr.login.username} value={uname} onChange={e=>setUname(e.target.value)} className={B_FIELD}/>
             </div>
             <div className="relative">
               <span className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40"><Key size={15}/></span>
@@ -406,10 +406,10 @@ const LoginScreen = ({onLogin}:{onLogin:()=>void}) => {
             {err&&<p className="text-center text-[11px] font-black uppercase tracking-widest text-[#ff4f66]">{err}</p>}
             <button disabled={busy} onClick={doLogin} className={B_BTN}>{busy?"...":tr.login.authorize}</button>
             <button onClick={()=>setForgot(true)} className="mt-1 w-full text-[11px] font-black uppercase tracking-widest text-white/50 hover:text-[#f6c744] transition-all">{tr.forgotPassword.link}</button>
-            <button onClick={()=>setReg(true)} className="mt-1 w-full text-[11px] font-black uppercase tracking-widest text-white/50 hover:text-[#f6c744] transition-all">Register ↗</button>
+            <button onClick={()=>setReg(true)} className="mt-1 w-full text-[11px] font-black uppercase tracking-widest text-white/50 hover:text-[#f6c744] transition-all">{tr.misc.register} ↗</button>
           </div>
         </div>
-        <p className="mt-7 text-center text-[10px] font-bold uppercase tracking-[.3em] text-white/45">Authorized federation members only</p>
+        <p className="mt-7 text-center text-[10px] font-bold uppercase tracking-[.3em] text-white/45">{tr.misc.authorizedMembers}</p>
       </div>
     </div>
   )
@@ -768,7 +768,7 @@ export default function EliteSquadApp() {
         <p className="text-[13px] font-bold truncate" title={mf.file_name||""}>{(mf.file_name||String(mf.file_path||"").split("/").pop()||"file").replace(/^\d+-[a-z0-9]+-/i,"")}</p>
         <p className="text-[13px] text-[var(--c-textDim)]">{fmtDateWords((mf.created_at||"").slice(0,10))}{mf.uploaded_by_username?` · ${mf.uploaded_by_username}`:""}</p>
       </div>
-      <button onClick={()=>openStored(mf.file_path)} className="px-2 py-1 rounded pm-btn-soft text-[13px] font-black uppercase tracking-wider shrink-0">View</button>
+      <button onClick={()=>openStored(mf.file_path)} className="px-2 py-1 rounded pm-btn-soft text-[13px] font-black uppercase tracking-wider shrink-0">{tr.misc.view}</button>
       {p.editMedical&&<button onClick={()=>removeMedicalFile(mf)} title="Delete file" className="p-1.5 rounded border border-[#e3062c]/40 text-[#ff4f66] hover:bg-[#e3062c]/10 transition-all shrink-0"><Trash2 size={11}/></button>}
     </div>
   )
@@ -1222,7 +1222,7 @@ export default function EliteSquadApp() {
               </button>
             )
           })}
-          {players.filter(pid=>!filter||filter(pid)).length===0&&<p className="text-xs text-zinc-400 py-2">No available players</p>}
+          {players.filter(pid=>!filter||filter(pid)).length===0&&<p className="text-xs text-zinc-400 py-2">{tr.misc.noAvailablePlayers}</p>}
         </div>
       </div>
     )
@@ -1302,11 +1302,11 @@ export default function EliteSquadApp() {
           <div className={`${CARD} col-span-2 px-3.5 py-3.5 flex flex-col justify-center gap-2.5`}>
             <div className={STRIP}/>
             <div className="flex items-center justify-between">
-              <p className={LABEL}>Recent Form</p>
+              <p className={LABEL}>{tr.misc.recentForm}</p>
               <p className="text-[11px] font-black text-zinc-500">{recent.filter(r=>r==="W").length}W · {recent.filter(r=>r==="D").length}D · {recent.filter(r=>r==="L").length}L</p>
             </div>
             <div className="flex gap-1.5">
-              {recent.length===0&&<p className="text-[12px] text-zinc-400">No played matches yet</p>}
+              {recent.length===0&&<p className="text-[12px] text-zinc-400">{tr.misc.noPlayedMatches}</p>}
               {recent.map((r,i)=><div key={i} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-black ${r==="W"?"bg-gradient-to-br from-[#fff3c4] to-[#f6c744] text-[#1a1408] shadow-[0_0_14px_rgba(246,199,68,.35)]":r==="D"?"bg-white/5 text-zinc-500 border border-[rgba(213,200,174,.22)]":"bg-gradient-to-br from-[#ff4f66] to-[#E30613] text-white shadow-[0_0_12px_rgba(227,6,44,.3)]"} hover:scale-110 transition-transform`}>{r}</div>)}
             </div>
           </div>
@@ -1318,7 +1318,7 @@ export default function EliteSquadApp() {
           <div className={`${CARD} p-3.5`}>
             <div className={STRIP}/>
             <div className="flex items-center justify-between mb-3">
-              <p className={LABEL}>Squad Composition</p>
+              <p className={LABEL}>{tr.misc.squadComposition}</p>
               <p className={LABEL}>{squad.length} Players</p>
             </div>
             {([["FORWARD","FWD","from-[#ff4f66] to-[#E30613]"],["MIDFIELDER","MID","from-[#fff3c4] to-[#f6c744]"],["DEFENDER","DEF","from-[#7ec3ff] to-[#2B6CB0]"],["GOALKEEPER","GK","from-zinc-400 to-zinc-500"]] as const).map(([pos,tag,grad])=>{
@@ -1334,7 +1334,7 @@ export default function EliteSquadApp() {
                 </div>
               )
             })}
-            {squad.length===0&&<p className="text-[12px] text-zinc-400 py-4 text-center">No players in this category</p>}
+            {squad.length===0&&<p className="text-[12px] text-zinc-400 py-4 text-center">{tr.misc.noPlayersInCategory}</p>}
           </div>
         </div>
 
@@ -1344,7 +1344,7 @@ export default function EliteSquadApp() {
             <div key={board.title} className={`${CARD} p-3.5`}>
               <div className={STRIP}/>
               <p className="text-[10.5px] font-black uppercase tracking-[.2em] text-zinc-600 flex items-center gap-2 mb-1.5"><span className={`w-1.5 h-1.5 rounded-full ${board.color}`}/>{board.title}</p>
-              {board.data.length===0&&<p className="text-[12px] text-zinc-400 py-4 text-center">No data yet</p>}
+              {board.data.length===0&&<p className="text-[12px] text-zinc-400 py-4 text-center">{tr.misc.noDataYet}</p>}
               {board.data.map((p,i)=>(
                 <div key={p.id} className="flex items-center gap-2.5 py-1.5 border-t border-zinc-100 first:border-t-0">
                   <span className={`w-5.5 h-5.5 min-w-[22px] min-h-[22px] rounded-md flex items-center justify-center text-[11px] font-black ${medals[i]||"bg-zinc-100 text-zinc-400"}`}>{i+1}</span>
@@ -1363,14 +1363,14 @@ export default function EliteSquadApp() {
             <div className={`${CARD} p-3.5`}>
               <div className={STRIP}/>
               <div className="flex items-center justify-between mb-2">
-                <p className={LABEL}>Player Welfare</p>
+                <p className={LABEL}>{tr.misc.playerWelfare}</p>
                 <div className="flex items-center gap-1.5">
                   <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#e3062c]/10 text-[#E30613]">{activeInjuries.length} out</span>
                   <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#f6c744]/15 text-[#a9822e]">{recoveringInjuries.length} recovering</span>
                 </div>
               </div>
               {activeInjuries.length===0&&recoveringInjuries.length===0?(
-                <p className="text-[12px] text-zinc-400 py-2 text-center">No active injuries in this squad</p>
+                <p className="text-[12px] text-zinc-400 py-2 text-center">{tr.misc.noActiveInjuries}</p>
               ):(
                 <div className="space-y-1.5">
                   {[...activeInjuries,...recoveringInjuries].map((inj:any)=>{
@@ -1433,7 +1433,7 @@ export default function EliteSquadApp() {
         <Dropdown trigger={
           <button title="Language" className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[rgba(246,199,68,.28)] bg-[#0d1f3c]/70 backdrop-blur-md text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0c1f3d] hover:border-[#f6c744] hover:shadow-[0_0_16px_rgba(246,199,68,.25)] transition-all text-[11px] font-black uppercase tracking-widest flex items-center gap-1.5"><Globe size={15}/><span className="hidden sm:inline">{lang.toUpperCase()}</span><ChevronDown size={12}/></button>
         }>
-          <div className="px-3.5 py-1.5 text-[10px] font-black uppercase tracking-widest text-zinc-400">Language</div>
+          <div className="px-3.5 py-1.5 text-[10px] font-black uppercase tracking-widest text-zinc-400">{tr.misc.language}</div>
           {(["en","fr","ar"]as const).map(l=>(
             <button key={l} onClick={()=>setLang(l)} className={`w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-left transition-all ${lang===l?"text-[#a9822e] bg-[#fdf8ee]":"text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900"}`}>
               <Globe size={13} className={lang===l?"text-[#a9822e]":"text-[#a9822e]/50"}/>
@@ -1510,7 +1510,7 @@ export default function EliteSquadApp() {
   // ── MAIN SQUAD VIEW ──
   return(
     <main className="ftf-portal min-h-screen bg-zinc-50 text-zinc-900 relative">
-      {!loaded&&<div className="fixed inset-0 z-[999] bg-white flex items-center justify-center"><div className="flex flex-col items-center gap-3"><div className="w-6 h-6 border-2 border-[#E30613] border-t-transparent rounded-full animate-spin"/><p className="text-[11px] font-black uppercase tracking-widest text-zinc-400">Loading...</p></div></div>}
+      {!loaded&&<div className="fixed inset-0 z-[999] bg-white flex items-center justify-center"><div className="flex flex-col items-center gap-3"><div className="w-6 h-6 border-2 border-[#E30613] border-t-transparent rounded-full animate-spin"/><p className="text-[11px] font-black uppercase tracking-widest text-zinc-400">{tr.misc.loading}</p></div></div>}
       {/* Ambient rotating logo background */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div className="absolute inset-0 flex items-center justify-center">
@@ -1561,10 +1561,10 @@ export default function EliteSquadApp() {
               {playedMatches.length>0&&<span className="bg-[#E30613] text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black">{playedMatches.length}</span>}
             </button>
             {p.addMatch&&<button onClick={()=>{setMatchForm(initMatch);setIsMatchOpen(true)}} title="Add a new match" className={HEADER_BTN}>
-              <Users size={14} className="text-[#f6c744]"/><span className="hidden sm:inline">Add Match</span>
+              <Users size={14} className="text-[#f6c744]"/><span className="hidden sm:inline">{tr.misc.addMatch}</span>
             </button>}
             {p.addMatch&&<button onClick={()=>{setScheduleForm({opponent:"",date:"",competition:"",venue:"",homeAway:""});setScheduleOpen(true)}} title="Schedule an upcoming fixture" className={HEADER_BTN}>
-              <Calendar size={14} className="text-[#f6c744]"/><span className="hidden sm:inline">Schedule Match</span>
+              <Calendar size={14} className="text-[#f6c744]"/><span className="hidden sm:inline">{tr.misc.scheduleMatch}</span>
             </button>}
             {user&&<button onClick={()=>setGamesOpen(true)} title={GAME_STRINGS[lang].gamesTitle} className={HEADER_BTN}>
               <Gamepad2 size={14} className="text-[#f6c744]"/><span className="hidden sm:inline">{GAME_STRINGS[lang].gamesTitle}</span>
@@ -1671,7 +1671,7 @@ export default function EliteSquadApp() {
         </div>
         <div className="max-w-[1800px] mx-auto px-6 pb-3 flex items-center justify-center gap-3 flex-wrap">
           <div className="flex p-1 rounded-xl bg-zinc-100 border border-zinc-200">
-            <button onClick={()=>{setActiveTab("STATS");setFilterPos("ALL")}} className={`px-5 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all ${activeTab==="STATS"?'bg-[#E30613] text-white':'text-zinc-500 hover:text-zinc-800'}`}>Stats</button>
+            <button onClick={()=>{setActiveTab("STATS");setFilterPos("ALL")}} className={`px-5 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all ${activeTab==="STATS"?'bg-[#E30613] text-white':'text-zinc-500 hover:text-zinc-800'}`}>{tr.misc.stats}</button>
             <button onClick={()=>{setActiveTab("PLAYERS");setFilterPos("ALL")}} className={`px-5 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all ${activeTab==="PLAYERS"?'bg-[#E30613] text-white':'text-zinc-500 hover:text-zinc-800'}`}>{tr.header.players}</button>
             <button onClick={()=>{setActiveTab("COACHES");setFilterPos("ALL")}} className={`px-5 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest transition-all ${activeTab==="COACHES"?'bg-[#E30613] text-white':'text-zinc-500 hover:text-zinc-800'}`}>{tr.header.staff}</button>
           </div>
@@ -1687,7 +1687,7 @@ export default function EliteSquadApp() {
       <div className="max-w-[1800px] mx-auto px-6 pt-4 pb-1 flex flex-col gap-3">
         {nx&&(
           <div className="relative rounded-2xl overflow-hidden border border-[rgba(148,170,210,.2)] px-5 py-3 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-x-6 gap-y-2 text-center" style={{background:"linear-gradient(120deg,#142c52 0%,#0b1322 62%,rgba(227,6,19,.45) 175%)"}}>
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f6c744] sm:text-left">Next match</span>
+            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f6c744] sm:text-left">{tr.misc.nextMatch}</span>
             <div className="flex items-center justify-center gap-x-4 gap-y-1 flex-wrap">
               <span className="flex items-center gap-2 text-[17px] font-black uppercase tracking-tight text-white">
                 <CountryFlag name="Tunisia" className="w-6 h-4 rounded-sm"/>Tunisia <span className="text-[#ff4f66]">vs</span> <CountryFlag name={nx.opponent} className="w-6 h-4 rounded-sm"/>{nx.opponent||"TBD"}
@@ -1696,7 +1696,7 @@ export default function EliteSquadApp() {
             </div>
             <div className="flex items-center justify-center sm:justify-end gap-4">
               <span className="text-[13px] font-black uppercase tracking-wider text-white">{d<=0?"Today":d===1?"Tomorrow":`In ${d} days`}</span>
-              <button onClick={()=>setUpcomingOpen(true)} style={{background:"#f6c744",color:"#0b1322"}} className="px-4 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest hover:brightness-110 transition-all">Match centre</button>
+              <button onClick={()=>setUpcomingOpen(true)} style={{background:"#f6c744",color:"#0b1322"}} className="px-4 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest hover:brightness-110 transition-all">{tr.misc.matchCentre}</button>
             </div>
             <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#E30613]"/>
           </div>
@@ -1741,7 +1741,7 @@ export default function EliteSquadApp() {
           <span className="text-[9px] text-zinc-300 italic hidden sm:block">{tr.discipline.cafRule}</span>
           <div className="ml-auto flex items-center gap-2">
             <button onClick={async()=>{if(await askConfirm("Reset all yellow/red cards for all players in this category?")){setMembers((p:any[])=>p.map(m=>inCategory(m,teamCat)?{...m,yellowCards:0,redCards:0,suspended:false}:m))}}}
-              className="px-2 py-1 rounded-lg border border-zinc-200 text-[8px] font-black uppercase tracking-widest text-zinc-400 hover:text-[#ff4f66] hover:border-[#e3062c]/40 hover:bg-[#e3062c]/15 transition-all">Reset</button>
+              className="px-2 py-1 rounded-lg border border-zinc-200 text-[8px] font-black uppercase tracking-widest text-zinc-400 hover:text-[#ff4f66] hover:border-[#e3062c]/40 hover:bg-[#e3062c]/15 transition-all">{tr.misc.reset}</button>
           </div>
         </div>
       )}
@@ -1768,7 +1768,7 @@ export default function EliteSquadApp() {
               {user?.role==="player"&&!!user.memberId&&m.id===user.memberId&&(
                 <div className="absolute inset-0 z-[5] rounded-[0.8rem] pointer-events-none transition-all duration-[550ms] [transition-timing-function:cubic-bezier(.16,.84,.44,1)] group-hover:scale-[1.07] group-hover:-translate-y-2">
                   <div className="absolute inset-0 rounded-[0.8rem] ring-1 ring-[#f6c744]/60 shadow-[0_0_24px_rgba(246,199,68,.25)] group-hover:ring-[#f6c744] group-hover:shadow-[0_0_34px_rgba(246,199,68,.4)] transition-all duration-300"/>
-                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#f6c744] text-[#0b1322] text-[8px] font-black uppercase tracking-[.2em] shadow-lg shadow-[#f6c744]/30">MY CARD</div>
+                  <div className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-[#f6c744] text-[#0b1322] text-[8px] font-black uppercase tracking-[.2em] shadow-lg shadow-[#f6c744]/30">{tr.misc.myCard}</div>
                 </div>
               )}
               {selectMode&&(
@@ -1815,9 +1815,9 @@ export default function EliteSquadApp() {
       {selectMode&&(
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[300] flex items-center gap-3 px-5 py-3 rounded-2xl bg-[var(--c-bg)] border border-[rgba(var(--line-rgb),.35)] shadow-2xl">
           <span className="text-[11px] font-black uppercase tracking-[.2em] text-[var(--c-cream)]">{selectedIds.length} selected</span>
-          <button onClick={()=>setSelectedIds(filtered.map((m:any)=>m.id))} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-[var(--c-cream)] text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">Select All</button>
-          <button onClick={exportSelectedPassports} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#e3062c] text-white text-[11px] font-black uppercase tracking-widest hover:bg-red-700 transition-all"><Download size={11}/>Export</button>
-          <button onClick={exitSelectMode} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-[var(--c-textMid)] text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">Cancel</button>
+          <button onClick={()=>setSelectedIds(filtered.map((m:any)=>m.id))} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-[var(--c-cream)] text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">{tr.misc.selectAll}</button>
+          <button onClick={exportSelectedPassports} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#e3062c] text-white text-[11px] font-black uppercase tracking-widest hover:bg-red-700 transition-all"><Download size={11}/>{tr.common.export}</button>
+          <button onClick={exitSelectMode} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-[var(--c-textMid)] text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">{tr.common.cancel}</button>
           {exportMsg&&<span className="text-[10px] font-black uppercase tracking-widest text-[#f6c744]">{exportMsg}</span>}
         </div>
       )}
@@ -1859,14 +1859,14 @@ export default function EliteSquadApp() {
                     <div className="mt-1.5 flex items-center gap-2">
                       <span className={`px-1.5 py-0.5 rounded-sm text-white text-[10px] font-black uppercase tracking-[.18em] ${isOwnCard?'bg-[#f6c744] text-[#0b1322]':'bg-[#e3062c]'}`}>{mcode}</span>
                       <span className="text-[10px] font-black uppercase tracking-[.2em] text-[var(--c-textMid)]">{isPlayer?"TUNISIA WNT":"DELEGATION STAFF"}</span>
-                      {isOwnCard&&<span className="px-1.5 py-0.5 rounded-sm bg-[#e3062c] text-white text-[10px] font-black uppercase tracking-[.18em]">MY CARD</span>}
+                      {isOwnCard&&<span className="px-1.5 py-0.5 rounded-sm bg-[#e3062c] text-white text-[10px] font-black uppercase tracking-[.18em]">{tr.misc.myCard}</span>}
                     </div>
                   </div>
                 </div>
                 <div className="flex gap-1.5 shrink-0">
                   {p.editPlayer&&<button onClick={()=>{setEditingId(selMember.id);setForm({...selMember});setSelMember(null);setIsFormOpen(true)}} className="pm-close" title="Edit"><Edit3 size={13}/></button>}
                   {p.deletePlayer&&<button onClick={async()=>{if(await askConfirm(tr.profile.delete+"?")){{setMembers(members.filter(m=>m.id!==selMember.id));setSelMember(null)}}}} className="pm-close" title="Delete"><Trash2 size={13}/></button>}
-                  <button onClick={()=>setSelMember(null)} title="Close" className="pm-close"><X size={14}/></button>
+                  <button onClick={()=>setSelMember(null)} title={tr.common.close} className="pm-close"><X size={14}/></button>
                 </div>
               </div>
 
@@ -1886,11 +1886,11 @@ export default function EliteSquadApp() {
                 </div>}
                 {isPlayer&&<div className="py-3 px-1 text-center">
                   <p className={`text-lg font-black ${isOwnCard?'text-[#f6c744]':'text-[var(--c-text)]'}`}>{selMember.height||"—"}</p>
-                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">Height</p>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.height}</p>
                 </div>}
                 {isPlayer&&<div className="py-3 px-1 text-center">
                   <p className={`text-lg font-black ${isOwnCard?'text-[#f6c744]':'text-[var(--c-text)]'}`}>{selMember.foot||"R"}</p>
-                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">Foot</p>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.foot}</p>
                 </div>}
                 {!isPlayer&&<div className="py-3 px-1 text-center">
                   <p className="text-lg font-black text-[#e3062c] uppercase truncate">{selMember.position||'COACH'}</p>
@@ -1914,16 +1914,16 @@ export default function EliteSquadApp() {
                 {isPlayer?(
                   (canSeePrivate(selMember)||canSeeClubReports(selMember))&&(
                     <div className="flex gap-1 -mt-1 mb-2">
-                      <button onClick={()=>setProfileTab("profile")} className={`pm-chip flex-1 justify-center ${profileTab==="profile"?'pm-chip-on':''}`}>Profile</button>
-                      {canSeePrivate(selMember)&&<button onClick={()=>setProfileTab("medical")} className={`pm-chip flex-1 justify-center ${profileTab==="medical"?'pm-chip-on':''}`}>Medical</button>}
+                      <button onClick={()=>setProfileTab("profile")} className={`pm-chip flex-1 justify-center ${profileTab==="profile"?'pm-chip-on':''}`}>{tr.misc.profile}</button>
+                      {canSeePrivate(selMember)&&<button onClick={()=>setProfileTab("medical")} className={`pm-chip flex-1 justify-center ${profileTab==="medical"?'pm-chip-on':''}`}>{tr.misc.medical}</button>}
                       {canSeeClubReports(selMember)&&<button onClick={()=>setProfileTab("club")} className={`pm-chip flex-1 justify-center ${profileTab==="club"?'pm-chip-on':''}`}>{tr.clubReports.tab}</button>}
                       {(canSeePrivate(selMember)||(isPlayer&&!!user?.perms?.manageTravel))&&<button onClick={()=>setProfileTab("passport")} className={`pm-chip flex-1 justify-center ${profileTab==="passport"?'pm-chip-on':''}`}>{tr.profile.passport}</button>}
                     </div>
                   )
                 ):(
                   <div className="flex gap-1 -mt-1 mb-2">
-                    <button onClick={()=>setProfileTab("profile")} className={`pm-chip flex-1 justify-center ${profileTab==="profile"?'pm-chip-on':''}`}>Profile</button>
-                    <button onClick={()=>setProfileTab("medical")} className={`pm-chip flex-1 justify-center ${profileTab==="medical"?'pm-chip-on':''}`}>Info</button>
+                    <button onClick={()=>setProfileTab("profile")} className={`pm-chip flex-1 justify-center ${profileTab==="profile"?'pm-chip-on':''}`}>{tr.misc.profile}</button>
+                    <button onClick={()=>setProfileTab("medical")} className={`pm-chip flex-1 justify-center ${profileTab==="medical"?'pm-chip-on':''}`}>{tr.misc.info}</button>
                   </div>
                 )}
 
@@ -1940,20 +1940,20 @@ export default function EliteSquadApp() {
                   <>
                   {/* Discipline */}
                   <section>
-                    <p className="pm-label mb-1.5">Discipline</p>
+                    <p className="pm-label mb-1.5">{tr.misc.discipline}</p>
                     <div className="rounded-lg border border-[rgba(var(--line-rgb),.14)] bg-[var(--c-deep)] px-3 py-3.5">
                       <div className="grid grid-cols-3 divide-x divide-[rgba(var(--line-rgb),.1)]">
                         <div className="text-center">
                           <p className="text-xl font-black text-[#f6c744]">{yc}</p>
-                          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">Yellow Cards</p>
+                          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.yellowCards}</p>
                         </div>
                         <div className="text-center">
                           <p className="text-xl font-black text-[#ff4f66]">{rc}</p>
-                          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">Red Cards</p>
+                          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.redCards}</p>
                         </div>
                         <div className="text-center">
                           <p className={`text-xl font-black ${cs==="suspended"?'text-[#ff4f66]':yc===0?'text-[#7fd6a8]':'text-[#f6c744]'}`}>{cs==="suspended"?"OUT":yc===0?"CLEAN":`${YELLOW_SUSPENSION-yc} LEFT`}</p>
-                          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">Status</p>
+                          <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.status}</p>
                         </div>
                       </div>
                       <div className="mt-3.5 h-1.5 rounded-full bg-[var(--c-surface)] border border-[rgba(var(--line-rgb),.1)] overflow-hidden">
@@ -2025,14 +2025,14 @@ export default function EliteSquadApp() {
                           </div>
                         ))}
                       </div>
-                    ):<p className="text-[14px] text-[var(--c-textDim)] py-4 text-center">No career history</p>}
+                    ):<p className="text-[14px] text-[var(--c-textDim)] py-4 text-center">{tr.misc.noCareerHistory}</p>}
                   </div>
                 </section>
 
                 {/* Camps participated — the camps she was registered into on the
                     camp page, plus the older free-text list kept on her card. */}
                 <section className="mt-4">
-                  <p className="pm-label mb-1.5">Camps</p>
+                  <p className="pm-label mb-1.5">{tr.misc.camps}</p>
                   <div className="rounded-lg border border-[rgba(var(--line-rgb),.14)] overflow-hidden">
                     {(()=> {
                       const legacy=(selMember.camps||[]).filter(Boolean) as string[]
@@ -2048,7 +2048,7 @@ export default function EliteSquadApp() {
                         })),
                         ...legacy.map((s:string)=>({name:s,when:"",place:false,location:""})),
                       ]
-                      if(rows.length===0)return <p className="text-[14px] text-[var(--c-textDim)] py-4 text-center">No camps recorded</p>
+                      if(rows.length===0)return <p className="text-[14px] text-[var(--c-textDim)] py-4 text-center">{tr.misc.noCamps}</p>
                       return(
                         <div>
                           {rows.map((row,i)=>(
@@ -2143,7 +2143,7 @@ export default function EliteSquadApp() {
                     <div className="flex flex-col items-center gap-3 py-10 text-center">
                       <span className="w-14 h-14 rounded-2xl bg-[var(--c-deep)] border border-[rgba(var(--line-rgb),.16)] flex items-center justify-center text-[var(--c-textDim)]"><IdCard color="var(--c-textDim)" size={24}/></span>
                       <p className="max-w-[260px] text-[14px] font-semibold text-[var(--c-textDim)]">{tr.profile.noPassport}</p>
-                      {p.editPlayer&&<button type="button" onClick={()=>{setEditingId(selMember.id);setForm({...selMember});setSelMember(null);setIsFormOpen(true)}} className="px-3 py-1.5 rounded-lg pm-btn-soft text-[13px] font-black uppercase tracking-wider">Upload Scan</button>}
+                      {p.editPlayer&&<button type="button" onClick={()=>{setEditingId(selMember.id);setForm({...selMember});setSelMember(null);setIsFormOpen(true)}} className="px-3 py-1.5 rounded-lg pm-btn-soft text-[13px] font-black uppercase tracking-wider">{tr.misc.uploadScan}</button>}
                     </div>
                   )}
                 </div>
@@ -2156,7 +2156,7 @@ export default function EliteSquadApp() {
                       <Plus size={11}/>Log Injury
                     </button>
                   )}
-                  {injuries.length===0&&<p className="text-[14px] text-[var(--c-textDim)] py-6 text-center">No medical history on record</p>}
+                  {injuries.length===0&&<p className="text-[14px] text-[var(--c-textDim)] py-6 text-center">{tr.misc.noMedicalHistory}</p>}
                   {injuries.map((inj:any)=>{
                     const colors=inj.status==="active"?{bg:"bg-[#e3062c]/5",border:"border-[#e3062c]/40",text:"text-[#ff4f66]",pill:"bg-[#e3062c] text-white"}
                       :inj.status==="recovering"?{bg:"bg-[#f6c744]/5",border:"border-[#f6c744]/40",text:"text-[#f6c744]",pill:"bg-[#f6c744] text-[var(--c-bg)]"}
@@ -2175,17 +2175,17 @@ export default function EliteSquadApp() {
                         <p className="text-[13px] text-[var(--c-textDim)] mt-1.5">Logged by {inj.logged_by_username||"unknown"}</p>
                         {p.editMedical&&(
                           <div className="flex gap-1.5 mt-2">
-                            {inj.status==="active"&&<button onClick={()=>{updateInjuryStatus(inj.id,"recovering").then(()=>fetchInjuries(selMember.id).then(setInjuries))}} className="px-2.5 py-1 rounded-lg pm-btn-soft text-[13px] font-black uppercase tracking-wider">Mark Recovering</button>}
-                            {inj.status!=="recovered"&&<button onClick={()=>{updateInjuryStatus(inj.id,"recovered").then(()=>fetchInjuries(selMember.id).then(setInjuries))}} className="px-2.5 py-1 rounded-lg pm-btn-ghost text-[13px] font-black uppercase tracking-wider">Mark Recovered</button>}
+                            {inj.status==="active"&&<button onClick={()=>{updateInjuryStatus(inj.id,"recovering").then(()=>fetchInjuries(selMember.id).then(setInjuries))}} className="px-2.5 py-1 rounded-lg pm-btn-soft text-[13px] font-black uppercase tracking-wider">{tr.misc.markRecovering}</button>}
+                            {inj.status!=="recovered"&&<button onClick={()=>{updateInjuryStatus(inj.id,"recovered").then(()=>fetchInjuries(selMember.id).then(setInjuries))}} className="px-2.5 py-1 rounded-lg pm-btn-ghost text-[13px] font-black uppercase tracking-wider">{tr.misc.markRecovered}</button>}
                             {/* Every report can be corrected afterwards — even a
                                 recovered one stays open to fixing. */}
-                            <button onClick={()=>{setInjForm({injury_type:inj.injury_type||"",body_part:inj.body_part||"",severity:inj.severity||"moderate",occurred_on:inj.occurred_on||"",expected_return:inj.expected_return||"",notes:inj.notes||""});setEditInjuryId(inj.id);setAddInjuryOpen(true)}} className="px-2.5 py-1 rounded-lg border border-[rgba(var(--line-rgb),.25)] text-[var(--c-textBlue)] text-[13px] font-black uppercase tracking-wider hover:bg-[var(--c-surface)] transition-all inline-flex items-center gap-1"><Edit3 size={10}/>Modify</button>
-                            <button onClick={()=>removeInjury(inj)} className="px-2.5 py-1 rounded-lg border border-[#e3062c]/40 text-[#ff4f66] text-[13px] font-black uppercase tracking-wider hover:bg-[#e3062c]/10 transition-all inline-flex items-center gap-1"><Trash2 size={10}/>Delete</button>
+                            <button onClick={()=>{setInjForm({injury_type:inj.injury_type||"",body_part:inj.body_part||"",severity:inj.severity||"moderate",occurred_on:inj.occurred_on||"",expected_return:inj.expected_return||"",notes:inj.notes||""});setEditInjuryId(inj.id);setAddInjuryOpen(true)}} className="px-2.5 py-1 rounded-lg border border-[rgba(var(--line-rgb),.25)] text-[var(--c-textBlue)] text-[13px] font-black uppercase tracking-wider hover:bg-[var(--c-surface)] transition-all inline-flex items-center gap-1"><Edit3 size={10}/>{tr.misc.modify}</button>
+                            <button onClick={()=>removeInjury(inj)} className="px-2.5 py-1 rounded-lg border border-[#e3062c]/40 text-[#ff4f66] text-[13px] font-black uppercase tracking-wider hover:bg-[#e3062c]/10 transition-all inline-flex items-center gap-1"><Trash2 size={10}/>{tr.common.delete}</button>
                           </div>
                         )}
                         {(()=>{const injFiles=medFiles.filter((x:any)=>x.injury_id===inj.id);return(
                           <div className="mt-2 pt-2 border-t border-[rgba(var(--line-rgb),.12)]">
-                            <p className="text-[13px] font-black uppercase tracking-wider text-[var(--c-textMid)] mb-1.5">Files</p>
+                            <p className="text-[13px] font-black uppercase tracking-wider text-[var(--c-textMid)] mb-1.5">{tr.misc.files}</p>
                             {injFiles.length===0?(
                               <p className="text-[13px] text-[var(--c-textDim)]">No IRM / PDF attached to this report</p>
                             ):(
@@ -2212,7 +2212,7 @@ export default function EliteSquadApp() {
                       no injury report) stay reachable here rather than vanishing. */}
                   {medFiles.filter((mf:any)=>!mf.injury_id).length>0&&(
                     <div className="pt-2 border-t border-[rgba(var(--line-rgb),.14)]">
-                      <p className="text-[13px] font-black uppercase tracking-wider text-[var(--c-textMid)] mb-1.5">Other Medical Files</p>
+                      <p className="text-[13px] font-black uppercase tracking-wider text-[var(--c-textMid)] mb-1.5">{tr.misc.otherMedicalFiles}</p>
                       <div className="space-y-1.5">{medFiles.filter((mf:any)=>!mf.injury_id).map((mf:any)=>medFileRow(mf))}</div>
                     </div>
                   )}
@@ -2262,35 +2262,35 @@ export default function EliteSquadApp() {
                   {selMember.bioQuote?(
                     <p className="text-[14px] italic text-[var(--c-textBlue)] text-center px-2 leading-snug">&quot;{selMember.bioQuote}&quot;</p>
                   ):(
-                    <p className="text-[13px] text-[var(--c-textDim)] text-center px-2 italic">No coaching philosophy added yet</p>
+                    <p className="text-[13px] text-[var(--c-textDim)] text-center px-2 italic">{tr.misc.noPhilosophy}</p>
                   )}
                   <div className="grid grid-cols-3 divide-x divide-[rgba(var(--line-rgb),.1)] rounded-lg border border-[rgba(var(--line-rgb),.14)] bg-[var(--c-deep)] overflow-hidden">
                     <div className="py-3.5 text-center">
                       <p className="text-xl font-black text-[var(--c-text)]">{String(catMatchesPlayed.length).padStart(2,'0')}</p>
-                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">Overseen</p>
+                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.overseen}</p>
                     </div>
                     <div className="py-3.5 text-center">
                       <p className="text-xl font-black"><span className="text-[#7fd6a8]">{wins}</span><span className="text-[var(--c-textDim)] mx-0.5">-</span><span className="text-[var(--c-textBlue)]">{draws}</span><span className="text-[var(--c-textDim)] mx-0.5">-</span><span className="text-[#ff4f66]">{losses}</span></p>
-                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">W-D-L</p>
+                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.wdl}</p>
                     </div>
                     <div className="py-3.5 text-center">
                       <p className="text-xl font-black text-[#f6c744]">{catMatchesPlayed.length>0?Math.round((wins/catMatchesPlayed.length)*100):0}%</p>
-                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">Win Rate</p>
+                      <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.winRate}</p>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-lg border border-[rgba(227,6,44,.35)] bg-[#e3062c]/5 p-3 text-[var(--c-text)]">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-[#ff4f66]">Biggest Win</p>
+                      <p className="text-[11px] font-black uppercase tracking-wider text-[#ff4f66]">{tr.misc.biggestWin}</p>
                       {biggestWin?(()=>{const bw=biggestWin as {opponent:string,result:string,diff:number};return(<>
                         <p className="text-lg font-black mt-0.5 text-[#ff4f66]">{bw.result}</p>
                         <p className="text-[12px] font-bold text-[var(--c-textBlue)] truncate flex items-center gap-1.5"><span className="italic shrink-0">vs</span><CountryFlag name={bw.opponent} className="w-4 h-2.5 rounded-[2px]"/><span className="truncate">{bw.opponent}</span></p>
                       </>)})():(
-                        <p className="text-[12px] font-bold text-[var(--c-textDim)] mt-1.5">No wins recorded yet</p>
+                        <p className="text-[12px] font-bold text-[var(--c-textDim)] mt-1.5">{tr.misc.noWins}</p>
                       )}
                     </div>
                     <div className="rounded-lg border border-[rgba(246,199,68,.35)] bg-[#f6c744]/5 p-3 text-[var(--c-text)] flex flex-col justify-center text-center">
-                      <p className="text-[11px] font-black uppercase tracking-wider text-[#f6c744]">Preferred Formation</p>
+                      <p className="text-[11px] font-black uppercase tracking-wider text-[#f6c744]">{tr.misc.preferredFormation}</p>
                       <p className="text-lg font-black mt-0.5 text-[#f6c744]">{signatureFormation||"—"}</p>
                     </div>
                   </div>
@@ -2321,12 +2321,12 @@ export default function EliteSquadApp() {
           <div className="w-full max-w-sm rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-tight">{editInjuryId?"Modify":"Log"} Injury — {selMember.name}</h2>
-              <button onClick={()=>setAddInjuryOpen(false)} title="Close" className="p-1.5 rounded-lg hover:bg-zinc-100"><X size={18}/></button>
+              <button onClick={()=>setAddInjuryOpen(false)} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100"><X size={18}/></button>
             </div>
             <input placeholder="Injury type (e.g. Hamstring strain)" value={injForm.injury_type} onChange={e=>setInjForm({...injForm,injury_type:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
             <input placeholder="Body part (e.g. Left leg)" value={injForm.body_part} onChange={e=>setInjForm({...injForm,body_part:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
             <div>
-              <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400 mb-1.5">Severity</p>
+              <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400 mb-1.5">{tr.misc.severity}</p>
               <div className="flex gap-1.5">
                 {["minor","moderate","severe"].map(sev=>(
                   <button key={sev} type="button" onClick={()=>setInjForm({...injForm,severity:sev})} className={`flex-1 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider transition-all ${injForm.severity===sev?'bg-[#E30613] text-white':'bg-zinc-100 text-zinc-500 hover:bg-zinc-200/60'}`}>{sev}</button>
@@ -2339,7 +2339,7 @@ export default function EliteSquadApp() {
             </div>
             <textarea placeholder="Notes (optional)" value={injForm.notes} onChange={e=>setInjForm({...injForm,notes:e.target.value})} rows={2} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none resize-none"/>
             <div className="flex gap-2 pt-1">
-              <button onClick={()=>setAddInjuryOpen(false)} className="flex-1 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider border border-zinc-300 bg-zinc-100">Cancel</button>
+              <button onClick={()=>setAddInjuryOpen(false)} className="flex-1 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider border border-zinc-300 bg-zinc-100">{tr.common.cancel}</button>
               <button onClick={()=>{
                 if(!injForm.injury_type.trim()){alert("Enter an injury type");return}
                 const save=async()=>{
@@ -2359,7 +2359,7 @@ export default function EliteSquadApp() {
                   fetchInjuries(selMember.id).then(setInjuries)
                 }
                 save()
-              }} className="flex-[2] py-2.5 bg-[#E30613] text-white rounded-xl text-[11px] font-black uppercase tracking-wider shadow-lg hover:scale-[1.02] transition-all">Save</button>
+              }} className="flex-[2] py-2.5 bg-[#E30613] text-white rounded-xl text-[11px] font-black uppercase tracking-wider shadow-lg hover:scale-[1.02] transition-all">{tr.common.save}</button>
             </div>
           </div>
         </div>
@@ -2392,7 +2392,7 @@ export default function EliteSquadApp() {
           <div className="w-full max-w-sm rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-tight">{tr.clubReports.logMatch} — {selMember.name}</h2>
-              <button onClick={()=>setAddClubReportOpen(false)} title="Close" className="p-1.5 rounded-lg hover:bg-zinc-100"><X size={18}/></button>
+              <button onClick={()=>setAddClubReportOpen(false)} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100"><X size={18}/></button>
             </div>
             <DatePicker variant="zinc" value={clubReportForm.match_date} onChange={(v)=>setClubReportForm({...clubReportForm,match_date:v})} placeholder={tr.form.date}/>
             <input placeholder={tr.clubReports.opponentPh} value={clubReportForm.opponent} onChange={e=>setClubReportForm({...clubReportForm,opponent:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
@@ -2521,7 +2521,7 @@ export default function EliteSquadApp() {
                   <p className="pm-sub">{catLabel(teamCat)} · {activeTab}</p>
                 </div>
               </div>
-              <button onClick={()=>setIsFormOpen(false)} title="Close" className="pm-close"><X size={14}/></button>
+              <button onClick={()=>setIsFormOpen(false)} title={tr.common.close} className="pm-close"><X size={14}/></button>
             </div>
             <form onSubmit={saveForm} className="pm-body">
               <CvImport role={activeTab==="COACHES"?"COACHES":"PLAYERS"} form={form} setForm={setForm}/>
@@ -2667,7 +2667,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
       ═══════════════════════════════════════════ */}
       {passportZoom&&selMember?.passportImage&&(
         <div className="fixed inset-0 z-[500] flex items-center justify-center p-4 bg-black/90" onClick={()=>setPassportZoom(false)}>
-          <button onClick={()=>setPassportZoom(false)} title="Close" className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 text-white hover:bg-[#e3062c] transition-all"><X size={18}/></button>
+          <button onClick={()=>setPassportZoom(false)} title={tr.common.close} className="absolute top-4 right-4 p-2.5 rounded-full bg-white/10 text-white hover:bg-[#e3062c] transition-all"><X size={18}/></button>
           <img src={getPassportSrc(selMember,imgUrls)} alt={`${selMember.name} passport`} className="max-h-[92vh] max-w-[92vw] object-contain rounded-lg shadow-2xl" onClick={e=>e.stopPropagation()}/>
           <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[11px] font-black uppercase tracking-[.3em] text-white/70">{tr.profile.passport} · {titleCase(selMember.name)}</p>
         </div>
@@ -2850,7 +2850,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     {/* LINKED CARD — a 'player' account sees only this one row */}
                     {canManageUsers&&u.role==="player"&&(
                       <div className="mt-2 pt-2 border-t border-zinc-200">
-                        <p className="text-[8px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-1.5">Linked player card</p>
+                        <p className="text-[8px] font-black uppercase tracking-[0.2em] text-zinc-400 mb-1.5">{tr.misc.linkedPlayer}</p>
                         <div className="flex items-center gap-2">
                           <select
                             value={u.memberId??""}
@@ -2863,10 +2863,10 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                             ))}
                           </select>
                           {linkedMember&&(
-                            <button onClick={()=>setSelMember(linkedMember)} className="shrink-0 px-2.5 py-1.5 rounded-lg border border-[#7ec3ff]/30 text-[#7ec3ff] text-[9px] font-black uppercase tracking-wider hover:bg-[#7ec3ff]/10 transition-all">View</button>
+                            <button onClick={()=>setSelMember(linkedMember)} className="shrink-0 px-2.5 py-1.5 rounded-lg border border-[#7ec3ff]/30 text-[#7ec3ff] text-[9px] font-black uppercase tracking-wider hover:bg-[#7ec3ff]/10 transition-all">{tr.misc.view}</button>
                           )}
                         </div>
-                        {!u.memberId&&<p className="mt-1.5 text-[8px] font-bold uppercase tracking-wider text-[#E30613]">This player sees nothing until a card is linked</p>}
+                        {!u.memberId&&<p className="mt-1.5 text-[8px] font-bold uppercase tracking-wider text-[#E30613]">{tr.misc.notLinked}</p>}
                       </div>
                     )}
                     {canManageUsers&&u.role!=="player"&&(
@@ -2898,10 +2898,10 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
           <div className="w-full max-w-lg rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl flex flex-col max-h-[85vh]">
             <div className="px-6 pt-5 pb-4 border-b border-zinc-100 shrink-0 flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Activity size={16}/>Activity Log</h2>
-              <button onClick={()=>setActivityLogOpen(false)} title="Close" className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
+              <button onClick={()=>setActivityLogOpen(false)} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
             </div>
             <div className="p-4 overflow-y-auto space-y-1.5">
-              {activityLog.length===0&&<p className="text-[12px] text-zinc-400 text-center py-8">No activity yet</p>}
+              {activityLog.length===0&&<p className="text-[12px] text-zinc-400 text-center py-8">{tr.misc.noActivity}</p>}
               {activityLog.map((a:any)=>{
                 const actionColor=a.action==="insert"?"text-[#7fd6a8]":a.action==="delete"?"text-[#ff4f66]":"text-[#7ec3ff]"
                 const actionVerb=a.action==="insert"?"added":a.action==="delete"?"deleted":"updated"
@@ -3037,7 +3037,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--c-textFaint)] mt-0.5">{upcoming.length} fixture{upcoming.length===1?"":"s"} scheduled</p>
                 </div>
               </div>
-              <button onClick={()=>setUpcomingOpen(false)} title="Close" className="w-7 h-7 rounded-lg bg-[var(--c-panel2)] border border-[rgba(var(--line-rgb),.18)] hover:bg-[#e3062c]/20 hover:text-[#ff5f72] hover:border-[#e3062c]/40 flex items-center justify-center transition-all"><X size={14} className="text-[var(--c-textFaint)]"/></button>
+              <button onClick={()=>setUpcomingOpen(false)} title={tr.common.close} className="w-7 h-7 rounded-lg bg-[var(--c-panel2)] border border-[rgba(var(--line-rgb),.18)] hover:bg-[#e3062c]/20 hover:text-[#ff5f72] hover:border-[#e3062c]/40 flex items-center justify-center transition-all"><X size={14} className="text-[var(--c-textFaint)]"/></button>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-5">
@@ -3048,8 +3048,8 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   <div className="w-16 h-16 rounded-2xl border border-dashed border-[rgba(246,199,68,.4)] bg-[#f6c744]/5 flex items-center justify-center mb-4">
                     <Calendar size={22} className="text-[#f6c744]"/>
                   </div>
-                  <p className="text-[14px] font-black uppercase tracking-widest text-[var(--c-text)]">No fixtures yet</p>
-                  <p className="text-[12px] text-[var(--c-textFaint)] mt-1.5 max-w-[220px]">Schedule an upcoming match and it will live here</p>
+                  <p className="text-[14px] font-black uppercase tracking-widest text-[var(--c-text)]">{tr.misc.noFixtures}</p>
+                  <p className="text-[12px] text-[var(--c-textFaint)] mt-1.5 max-w-[220px]">{tr.misc.scheduleHint}</p>
                 </div>
               )}
 
@@ -3087,7 +3087,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
 
               {rest.length>0&&(
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[var(--c-textFaint)] mb-2.5">Also Coming Up</p>
+                  <p className="text-[11px] font-black uppercase tracking-[0.2em] text-[var(--c-textFaint)] mb-2.5">{tr.misc.alsoComingUp}</p>
                   <div className="space-y-2">
                     {rest.map((m:any)=>(
                       <div key={m.id} onClick={()=>router.push(`/match/${m.id}`)} className="cursor-pointer flex items-center gap-4 p-3.5 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] hover:border-[#E30613]/40 hover:shadow-[0_10px_40px_rgba(0,0,0,.5)] transition-all">
@@ -3118,14 +3118,14 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
           <div className="w-full max-w-lg rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl flex flex-col max-h-[88vh]">
             <div className="px-6 pt-5 pb-4 border-b border-zinc-100 shrink-0 flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Newspaper size={16}/>Women&apos;s Football News</h2>
-              <button onClick={()=>setNewsOpen(false)} title="Close" className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
+              <button onClick={()=>setNewsOpen(false)} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
             </div>
             <div className="p-5 overflow-y-auto space-y-2">
               <div className="flex items-center justify-end mb-1">
                 <span className="text-[10px] text-zinc-400">auto-updated</span>
               </div>
               {newsLoading&&<p className="text-[12px] text-zinc-400 py-6 text-center">Loading latest news…</p>}
-              {!newsLoading&&newsItems&&newsItems.length===0&&<p className="text-[12px] text-zinc-400 py-6 text-center">No news found right now</p>}
+              {!newsLoading&&newsItems&&newsItems.length===0&&<p className="text-[12px] text-zinc-400 py-6 text-center">{tr.misc.noNews}</p>}
               {!newsLoading&&newsItems&&newsItems.map((n:any,i:number)=>(
                 <a key={i} href={n.link} target="_blank" rel="noopener noreferrer" className="block p-3 rounded-lg bg-white border border-zinc-200/60 hover:border-[#E30613]/30 hover:bg-[#E30613]/5 transition-all">
                   <p className="text-[13px] font-bold text-zinc-800 leading-snug">{n.title}</p>
@@ -3150,7 +3150,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
           <div className="w-full max-w-2xl rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl flex flex-col max-h-[92vh]">
             <div className="px-6 pt-5 pb-4 border-b border-zinc-100 shrink-0 flex items-center justify-between">
               <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Users size={16}/>Squad Lab</h2>
-              <button onClick={()=>{setSquadLabOpen(false);setLabPickerSlot(null)}} title="Close" className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
+              <button onClick={()=>{setSquadLabOpen(false);setLabPickerSlot(null)}} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4">
@@ -3176,7 +3176,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 <div className="rounded-xl bg-white border border-zinc-200 p-3 space-y-1.5 max-h-52 overflow-y-auto">
                   <div className="flex items-center justify-between mb-1">
                     <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400">Assign to {labPickerSlot.toUpperCase()}</p>
-                    <button onClick={()=>setLabPickerSlot(null)} className="text-[10px] font-bold text-zinc-400 hover:text-zinc-600">Cancel</button>
+                    <button onClick={()=>setLabPickerSlot(null)} className="text-[10px] font-bold text-zinc-400 hover:text-zinc-600">{tr.common.cancel}</button>
                   </div>
                   {labSlots[labPickerSlot]&&(
                     <button onClick={()=>{setLabSlots({...labSlots,[labPickerSlot]:null});setLabPickerSlot(null)}} className="w-full flex items-center gap-2 p-2 rounded-lg bg-[#e3062c]/15 text-[#ff4f66] text-[13px] font-bold text-left">
@@ -3202,13 +3202,13 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   if(error){alert("Failed: "+error);return}
                   setLabTemplateName("")
                   setLabTemplates(await fetchSquadTemplates(teamCat!))
-                }} className="px-4 py-2.5 bg-[#E30613] text-white rounded-full text-[11px] font-black uppercase tracking-wider shadow-lg hover:scale-[1.02] transition-all shrink-0">Save</button>
+                }} className="px-4 py-2.5 bg-[#E30613] text-white rounded-full text-[11px] font-black uppercase tracking-wider shadow-lg hover:scale-[1.02] transition-all shrink-0">{tr.common.save}</button>
               </div>
 
               {/* Saved templates */}
               {labTemplates.length>0&&(
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400 mb-2">Saved Lineups</p>
+                  <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400 mb-2">{tr.misc.savedLineups}</p>
                   <div className="space-y-1.5">
                     {labTemplates.map((t:any)=>(
                       <div key={t.id} className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-white border border-zinc-200/60">
@@ -3243,7 +3243,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--c-textFaint)] mt-0.5">{["Opponent first","Lock the squad","Opposition lineup","Match actions"][matchStep]}</p>
                   </div>
                 </div>
-                <button onClick={()=>setIsMatchOpen(false)} title="Close" className="w-7 h-7 rounded-lg bg-[var(--c-panel2)] border border-[rgba(var(--line-rgb),.18)] hover:bg-[#e3062c]/20 hover:text-[#ff5f72] hover:border-[#e3062c]/40 flex items-center justify-center transition-all"><X size={14} className="text-[var(--c-textFaint)]"/></button>
+                <button onClick={()=>setIsMatchOpen(false)} title={tr.common.close} className="w-7 h-7 rounded-lg bg-[var(--c-panel2)] border border-[rgba(var(--line-rgb),.18)] hover:bg-[#e3062c]/20 hover:text-[#ff5f72] hover:border-[#e3062c]/40 flex items-center justify-center transition-all"><X size={14} className="text-[var(--c-textFaint)]"/></button>
               </div>
 
               {/* Stepper */}
@@ -3269,12 +3269,12 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
 
                   <div className="grid grid-cols-[1fr_220px] gap-3">
                     <div>
-                      <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">Opponent</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.opponent}</label>
                       <input placeholder="e.g. ALGERIA" value={matchForm.opponent} onChange={e=>setMatchForm({...matchForm,opponent:e.target.value.charAt(0).toUpperCase()+e.target.value.slice(1).toLowerCase()})}
                         className="w-full rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] focus:border-[#E30613]/50 px-4 py-4 text-xl font-black uppercase tracking-tight outline-none text-[var(--c-text)] placeholder-[var(--c-textDim)] transition-all"/>
                     </div>
                     <div>
-                      <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">Match Date</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.matchDate}</label>
                       <DatePicker variant="big" value={matchForm.date} onChange={(v)=>setMatchForm({...matchForm,date:v})} placeholder="Match date"/>
                     </div>
                   </div>
@@ -3282,7 +3282,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   {matchForm.opponent.trim().length>=3&&<HeadToHead compact matches={catMatches} members={members} opponent={matchForm.opponent} category={teamCat} excludeId={matchForm.id}/>}
 
                   <div>
-                    <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">Competition</label>
+                    <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.competition}</label>
                     <div className="flex flex-wrap gap-1.5">
                       {COMPETITIONS.map(comp=>(
                         <button key={comp.label} type="button" onClick={()=>setMatchForm({...matchForm,competition:comp.value})}
@@ -3307,11 +3307,11 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
 
                   <div className="grid grid-cols-[1fr_auto] gap-3">
                     <div>
-                      <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">Venue</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.venue}</label>
                       <input placeholder="Stadium name" value={matchForm.venue} onChange={e=>setMatchForm({...matchForm,venue:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold uppercase text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/>
                     </div>
                     <div>
-                      <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">Score</label>
+                      <label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.score}</label>
                       <div className="flex items-center gap-2 p-2.5 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)]">
                         <NumBox value={matchForm.result.split('-')[0]||''} set={(v:string)=>{const a=matchForm.result.split('-')[1]||'';setMatchForm({...matchForm,result:a?v+'-'+a:v})}}/>
                         <span className="text-sm font-black text-[#ff4f66]">–</span>
@@ -3321,21 +3321,21 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">Referee</label><input placeholder="Referee name" value={matchForm.referee||''} onChange={e=>setMatchForm({...matchForm,referee:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
-                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">Kickoff time zone</label><input placeholder="UTC+1" value={matchForm.timezone||''} onChange={e=>setMatchForm({...matchForm,timezone:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
-                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">Travel notes</label><input placeholder="Flight / hotel" value={matchForm.travelNotes||''} onChange={e=>setMatchForm({...matchForm,travelNotes:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
+                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.referee}</label><input placeholder="Referee name" value={matchForm.referee||''} onChange={e=>setMatchForm({...matchForm,referee:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
+                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.kickoffTz}</label><input placeholder="UTC+1" value={matchForm.timezone||''} onChange={e=>setMatchForm({...matchForm,timezone:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
+                    <div><label className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-2 block">{tr.misc.travelNotes}</label><input placeholder="Flight / hotel" value={matchForm.travelNotes||''} onChange={e=>setMatchForm({...matchForm,travelNotes:e.target.value})} className="w-full p-3 rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] outline-none text-xs font-bold text-[var(--c-text)] placeholder-[var(--c-textDim)] focus:border-[#E30613]/50 transition-all"/></div>
                   </div>
 
                   {/* ── MATCH STATS ── */}
                   <div className="rounded-2xl bg-[var(--c-raised)] border border-[rgba(var(--line-rgb),.14)] p-4">
-                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-3 flex items-center gap-2"><Activity size={11} className="text-[#f6c744]"/>Match Stats <span className="font-bold text-[var(--c-textDim)] normal-case tracking-normal">(optional)</span></p>
+                    <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--c-textFaint)] mb-3 flex items-center gap-2"><Activity size={11} className="text-[#f6c744]"/>{tr.misc.matchStats} <span className="font-bold text-[var(--c-textDim)] normal-case tracking-normal">(optional)</span></p>
                     <div className="grid grid-cols-[1fr_auto_1fr] gap-x-3 gap-y-2.5 items-center text-[12px] font-bold">
                       <span className="flex items-center justify-end gap-1.5 text-right text-[var(--c-text)]"><CountryFlag name="Tunisia" className="w-5 h-3"/><span>Tunisia</span></span><span className="text-[9px] font-black text-[#ff4f66] text-center">vs</span><span className="flex items-center justify-start gap-1.5 text-left text-[var(--c-text)]"><CountryFlag name={matchForm.opponent} className="w-5 h-3"/><span>{matchForm.opponent||"Opponent"}</span></span>
-                      <NumBox align="r" max={100} value={matchForm.tunisiaPossession} set={(v:string)=>setMatchForm({...matchForm,tunisiaPossession:v})}/><span className="text-[9px] font-black text-[#f6c744]">Poss.</span><NumBox max={100} value={matchForm.opponentPossession} set={(v:string)=>setMatchForm({...matchForm,opponentPossession:v})}/>
-                      <NumBox align="r" value={matchForm.tunisiaShots} set={(v:string)=>setMatchForm({...matchForm,tunisiaShots:v})}/><span className="text-[9px] font-black text-[#f6c744]">Shots</span><NumBox value={matchForm.opponentShots} set={(v:string)=>setMatchForm({...matchForm,opponentShots:v})}/>
-                      <NumBox align="r" value={matchForm.tunisiaShotsOnTarget} set={(v:string)=>setMatchForm({...matchForm,tunisiaShotsOnTarget:v})}/><span className="text-[9px] font-black text-[#f6c744]">SOT</span><NumBox value={matchForm.opponentShotsOnTarget} set={(v:string)=>setMatchForm({...matchForm,opponentShotsOnTarget:v})}/>
-                      <NumBox align="r" value={matchForm.tunisiaCorners} set={(v:string)=>setMatchForm({...matchForm,tunisiaCorners:v})}/><span className="text-[9px] font-black text-[#f6c744]">Corn.</span><NumBox value={matchForm.opponentCorners} set={(v:string)=>setMatchForm({...matchForm,opponentCorners:v})}/>
-                      <NumBox align="r" value={matchForm.tunisiaFouls} set={(v:string)=>setMatchForm({...matchForm,tunisiaFouls:v})}/><span className="text-[9px] font-black text-[#f6c744]">Fouls</span><NumBox value={matchForm.opponentFouls} set={(v:string)=>setMatchForm({...matchForm,opponentFouls:v})}/>
+                      <NumBox align="r" max={100} value={matchForm.tunisiaPossession} set={(v:string)=>setMatchForm({...matchForm,tunisiaPossession:v})}/><span className="text-[9px] font-black text-[#f6c744]">{tr.misc.poss}</span><NumBox max={100} value={matchForm.opponentPossession} set={(v:string)=>setMatchForm({...matchForm,opponentPossession:v})}/>
+                      <NumBox align="r" value={matchForm.tunisiaShots} set={(v:string)=>setMatchForm({...matchForm,tunisiaShots:v})}/><span className="text-[9px] font-black text-[#f6c744]">{tr.misc.shots}</span><NumBox value={matchForm.opponentShots} set={(v:string)=>setMatchForm({...matchForm,opponentShots:v})}/>
+                      <NumBox align="r" value={matchForm.tunisiaShotsOnTarget} set={(v:string)=>setMatchForm({...matchForm,tunisiaShotsOnTarget:v})}/><span className="text-[9px] font-black text-[#f6c744]">{tr.misc.sot}</span><NumBox value={matchForm.opponentShotsOnTarget} set={(v:string)=>setMatchForm({...matchForm,opponentShotsOnTarget:v})}/>
+                      <NumBox align="r" value={matchForm.tunisiaCorners} set={(v:string)=>setMatchForm({...matchForm,tunisiaCorners:v})}/><span className="text-[9px] font-black text-[#f6c744]">{tr.misc.corn}</span><NumBox value={matchForm.opponentCorners} set={(v:string)=>setMatchForm({...matchForm,opponentCorners:v})}/>
+                      <NumBox align="r" value={matchForm.tunisiaFouls} set={(v:string)=>setMatchForm({...matchForm,tunisiaFouls:v})}/><span className="text-[9px] font-black text-[#f6c744]">{tr.misc.fouls}</span><NumBox value={matchForm.opponentFouls} set={(v:string)=>setMatchForm({...matchForm,opponentFouls:v})}/>
                     </div>
                   </div>
                 </div>
@@ -3354,7 +3354,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     {/* Starting XI */}
                     <div className="bg-zinc-50 rounded-xl border border-zinc-100 p-4">
                       <p className="text-[10px] font-black uppercase tracking-wider text-[#E30613] mb-3 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#E30613]"/> STARTING XI
+                        <span className="w-2 h-2 rounded-full bg-[#E30613]"/> {tr.misc.startingXI}
                         <span className="text-zinc-300 font-normal ml-auto text-[9px]">1–11</span>
                       </p>
                       <div className="space-y-1.5">
@@ -3369,14 +3369,14 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               <button onClick={()=>moveDown(pl.id,i)} className="ml-auto text-zinc-300 hover:text-red-500 text-[11px] leading-none">✕</button>
                             </div>
                           )
-                        }):<p className="text-[11px] text-zinc-400 text-center py-4">Add players from below</p>}
+                        }):<p className="text-[11px] text-zinc-400 text-center py-4">{tr.misc.addPlayersBelow}</p>}
                       </div>
                     </div>
 
                     {/* Bench */}
                     <div className="bg-zinc-50 rounded-xl border border-zinc-100 p-4">
                       <p className="text-[10px] font-black uppercase tracking-wider text-[#f6c744] mb-3 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#f6c744]"/> BENCH
+                        <span className="w-2 h-2 rounded-full bg-[#f6c744]"/> {tr.misc.bench}
                         <span className="text-zinc-300 font-normal ml-auto text-[9px]">{matchForm.squad.slice(11).length} players</span>
                       </p>
                       <div className="space-y-1.5">
@@ -3390,7 +3390,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               <button onClick={()=>dropFromSquad(pl.id)} className="text-zinc-300 hover:text-red-500 text-[11px] leading-none" title="Remove from the squad">✕</button>
                             </div>
                           )
-                        }):<p className="text-[11px] text-zinc-400 text-center py-4">No subs yet</p>}
+                        }):<p className="text-[11px] text-zinc-400 text-center py-4">{tr.misc.noSubs}</p>}
                       </div>
                     </div>
                   </div>
@@ -3398,7 +3398,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   {/* Available */}
                   {availableForMatch.length>0&&(
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-2">Available Players</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-zinc-400 mb-2">{tr.misc.availablePlayers}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {availableForMatch.map((pl:any)=>(
                           <div key={pl.id} onClick={()=>toggleSquad(pl.id)} className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs text-zinc-500 cursor-pointer hover:border-[#E30613]/30 hover:bg-[#E30613]/5 hover:text-[#E30613] transition-all">
@@ -3417,7 +3417,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               {/* ── STEP 3: OPPONENT SQUAD ── */}
               {matchStep===2&&(
                 <div>
-                  <p className="text-[10px] font-black uppercase tracking-wider text-zinc-500 mb-3">Opposition Lineup</p>
+                  <p className="text-[10px] font-black uppercase tracking-wider text-zinc-500 mb-3">{tr.misc.oppositionLineup}</p>
                   <div className="grid grid-cols-2 gap-2">
                     {matchForm.opponentSquad.map((name:string,i:number)=>(
                       <div key={i} className="flex items-center gap-2 bg-zinc-50 rounded-lg border border-zinc-100 px-3 py-2">
@@ -3465,7 +3465,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                                 <span className="w-4 text-center text-xs font-black text-zinc-800">{s.goals}</span>
                                 <span onClick={()=>editGoals(pl.id,1)} className="w-4 h-4 rounded flex items-center justify-center text-[11px] font-black cursor-pointer bg-[#7fd6a8]/25 text-[#7fd6a8]">+</span>
                               </div>
-                              <button onClick={()=>removeGoal(pl.id)} title="Close" className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
+                              <button onClick={()=>removeGoal(pl.id)} title={tr.common.close} className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
                               <div className="basis-full flex flex-wrap items-center gap-1.5">
                                 {Array.from({length:s.goals}).map((_,gi)=>(<MinuteBox key={gi} label={s.goals>1?`#${gi+1}`:"Min"} title="Minute of the goal" value={matchForm.eventMinutes?.[`g:${s.playerId}:${gi+1}`]} onChange={v=>setMinute(`g:${s.playerId}:${gi+1}`,v)}/>))}
                               </div>
@@ -3485,7 +3485,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                             <span key={"y"+pid} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#f6c744]/25 text-[12px] font-bold group">
                               <span className="w-3 h-4 rounded-[2px] bg-yellow-400"/> {pl.name.split(' ').slice(-1)}
                               <MinuteBox title="Minute of the yellow card" value={matchForm.eventMinutes?.[`y:${pid}`]} onChange={v=>setMinute(`y:${pid}`,v)}/>
-                              <button onClick={()=>toggleYellow(pid)} title="Close" className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
+                              <button onClick={()=>toggleYellow(pid)} title={tr.common.close} className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
                             </span>
                           )
                         })}
@@ -3496,7 +3496,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                             <span key={"r"+pid} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#e3062c]/30 text-[12px] font-bold group">
                               <span className="w-3 h-4 rounded-[2px] bg-red-600"/> {pl.name.split(' ').slice(-1)}
                               <MinuteBox title="Minute of the red card" value={matchForm.eventMinutes?.[`r:${pid}`]} onChange={v=>setMinute(`r:${pid}`,v)}/>
-                              <button onClick={()=>toggleRed(pid)} title="Close" className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
+                              <button onClick={()=>toggleRed(pid)} title={tr.common.close} className="opacity-0 group-hover:opacity-100 text-zinc-400 hover:text-red-500 transition-all"><X size={10}/></button>
                             </span>
                           )
                         })}
@@ -3525,7 +3525,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
 
                   {matchForm.scorers.length===0&&matchForm.yellowCards.length===0&&matchForm.redCards.length===0&&matchForm.subs.length===0&&(
                     <div className="flex flex-col items-center justify-center py-8 opacity-40">
-                      <p className="text-sm font-black text-zinc-400">No match events yet</p>
+                      <p className="text-sm font-black text-zinc-400">{tr.misc.noEvents}</p>
                       <p className="text-[12px] text-zinc-400 mt-1">Use the buttons above to add goals, cards, and subs</p>
                     </div>
                   )}
@@ -3542,8 +3542,8 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 {matchStep===3&&`${matchForm.scorers.reduce((a:number,s:any)=>a+s.goals,0)}⚽ ${matchForm.yellowCards.length}🟨 ${matchForm.redCards.length}🟥${matchForm.subs.length>0&&` ${matchForm.subs.length}↔`}`}
               </span>
               <div className="flex gap-2">
-                {matchStep>0&&<button onClick={()=>setMatchStep(matchStep-1)} className="px-4 py-2 rounded-lg border border-[rgba(var(--line-rgb),.25)] text-xs font-bold text-[var(--c-textBlue)] hover:bg-[var(--c-surface)] hover:border-[rgba(var(--line-rgb),.4)] transition-all">Back</button>}
-                {matchStep<3&&<button onClick={()=>setMatchStep(matchStep+1)} disabled={matchStep===0&&!matchForm.opponent.trim()} className="px-5 py-2 rounded-full bg-[#E30613] text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-[#E30613]/20 hover:bg-red-700 transition-all disabled:opacity-40">Next</button>}
+                {matchStep>0&&<button onClick={()=>setMatchStep(matchStep-1)} className="px-4 py-2 rounded-lg border border-[rgba(var(--line-rgb),.25)] text-xs font-bold text-[var(--c-textBlue)] hover:bg-[var(--c-surface)] hover:border-[rgba(var(--line-rgb),.4)] transition-all">{tr.common.back}</button>}
+                {matchStep<3&&<button onClick={()=>setMatchStep(matchStep+1)} disabled={matchStep===0&&!matchForm.opponent.trim()} className="px-5 py-2 rounded-full bg-[#E30613] text-white text-xs font-black uppercase tracking-wider shadow-lg shadow-[#E30613]/20 hover:bg-red-700 transition-all disabled:opacity-40">{tr.misc.next}</button>}
                 {matchStep===3&&<button onClick={()=>()=>{
                   // Editing keeps the match's own id, its status and who logged
                   // it; a new match keeps today's behaviour exactly.
@@ -3581,7 +3581,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 <div className="w-8 h-8 rounded-lg bg-[#f6c744]/12 border border-[#f6c744]/35 flex items-center justify-center">
                   <Users size={14} className="text-[#f6c744]"/>
                 </div>
-                <span className="pm-title">Load lineup</span>
+                <span className="pm-title">{tr.misc.loadLineup}</span>
               </div>
               <button onClick={()=>setLineupPicker(null)} className="pm-close"><X size={14}/></button>
             </div>
@@ -3601,7 +3601,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               )}
             </div>
             <div className="pm-foot">
-              <button onClick={()=>setLineupPicker(null)} className="pm-btn pm-btn-ghost">Cancel</button>
+              <button onClick={()=>setLineupPicker(null)} className="pm-btn pm-btn-ghost">{tr.common.cancel}</button>
             </div>
           </div>
         </div>
@@ -3615,8 +3615,8 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/80">
           <div className="w-full max-w-sm rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl p-5 space-y-3.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2 text-[var(--c-text)]"><Calendar size={16}/>Schedule Match</h2>
-              <button onClick={()=>setScheduleOpen(false)} title="Close" className="pm-close"><X size={18}/></button>
+              <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2 text-[var(--c-text)]"><Calendar size={16}/>{tr.misc.scheduleMatch}</h2>
+              <button onClick={()=>setScheduleOpen(false)} title={tr.common.close} className="pm-close"><X size={18}/></button>
             </div>
 
             <input placeholder="Opponent" value={scheduleForm.opponent} onChange={e=>setScheduleForm({...scheduleForm,opponent:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[14px] font-bold outline-none"/>
@@ -3624,7 +3624,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
             <DatePicker variant="zinc" value={scheduleForm.date} onChange={(v)=>setScheduleForm({...scheduleForm,date:v})} placeholder="Match date"/>
 
             <div>
-              <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400 mb-1.5">Competition</p>
+              <p className="text-[11px] font-black uppercase tracking-wider text-zinc-400 mb-1.5">{tr.misc.competition}</p>
               <div className="flex flex-wrap gap-1.5">
                 {COMPETITIONS.map(comp=>(
                   <button key={comp.label} onClick={()=>setScheduleForm({...scheduleForm,competition:comp.value})}
@@ -3650,7 +3650,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
             <input placeholder="Venue (optional)" value={scheduleForm.venue} onChange={e=>setScheduleForm({...scheduleForm,venue:e.target.value})} className="w-full p-2.5 bg-zinc-50 rounded-lg border border-zinc-200 text-[14px] font-bold outline-none"/>
 
             <div className="flex gap-2 pt-1">
-              <button onClick={()=>setScheduleOpen(false)} className="flex-1 py-2.5 rounded-full text-[11px] font-black uppercase tracking-wider border border-[rgba(var(--line-rgb),.25)] bg-[var(--c-surface)] text-[var(--c-textBlue)] hover:bg-[var(--c-panel2)] hover:border-[rgba(var(--line-rgb),.4)] transition-all">Cancel</button>
+              <button onClick={()=>setScheduleOpen(false)} className="flex-1 py-2.5 rounded-full text-[11px] font-black uppercase tracking-wider border border-[rgba(var(--line-rgb),.25)] bg-[var(--c-surface)] text-[var(--c-textBlue)] hover:bg-[var(--c-panel2)] hover:border-[rgba(var(--line-rgb),.4)] transition-all">{tr.common.cancel}</button>
               <button onClick={()=>{
                 if(!scheduleForm.opponent.trim()){alert("Enter an opponent");return}
                 if(!scheduleForm.date){alert("Pick a date");return}
@@ -3659,7 +3659,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 setMatches((p:any)=>[...p,nm])
                 if(canManageUsers)approveMatch(nm)
                 setScheduleOpen(false)
-              }} className="flex-[2] py-2.5 bg-[#E30613] text-white rounded-full text-[11px] font-black uppercase tracking-wider shadow-lg shadow-[#E30613]/25 hover:bg-red-700 hover:scale-[1.02] transition-all">Save Fixture</button>
+              }} className="flex-[2] py-2.5 bg-[#E30613] text-white rounded-full text-[11px] font-black uppercase tracking-wider shadow-lg shadow-[#E30613]/25 hover:bg-red-700 hover:scale-[1.02] transition-all">{tr.misc.saveFixture}</button>
             </div>
           </div>
         </div>
@@ -3756,7 +3756,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                       {/* Lineup */}
                       {Array.isArray(match.squad)&&<div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div className="bg-[var(--c-deep)] rounded-lg border border-[rgba(var(--line-rgb),.14)] p-3">
-                          <p className="text-[9px] font-black uppercase tracking-wider text-[#ff4f66] mb-2">STARTING XI</p>
+                          <p className="text-[9px] font-black uppercase tracking-wider text-[#ff4f66] mb-2">{tr.misc.startingXI}</p>
                           <div className="space-y-1">
                             {match.squad.slice(0,11).map((pid:number,i:number)=>{
                               const pl=members.find((m:any)=>m.id===pid)
@@ -3774,7 +3774,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                           </div>
                         </div>
                         <div className="bg-[var(--c-deep)] rounded-lg border border-[rgba(var(--line-rgb),.14)] p-3">
-                          <p className="text-[9px] font-black uppercase tracking-wider text-[#f6c744] mb-2">BENCH</p>
+                          <p className="text-[9px] font-black uppercase tracking-wider text-[#f6c744] mb-2">{tr.misc.bench}</p>
                           <div className="space-y-1">
                             {match.squad.slice(11).map((pid:number)=>{
                               const pl=members.find((m:any)=>m.id===pid)
@@ -3807,7 +3807,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
 
                       {/* Events */}
                       <div className="bg-[var(--c-deep)] rounded-lg border border-[rgba(var(--line-rgb),.14)] p-3">
-                        <p className="text-[9px] font-black uppercase tracking-wider text-zinc-500 mb-3 flex items-center gap-2"><span className="w-3 h-[2px] rounded bg-[#f6c744]"/>MATCH EVENTS</p>
+                        <p className="text-[9px] font-black uppercase tracking-wider text-zinc-500 mb-3 flex items-center gap-2"><span className="w-3 h-[2px] rounded bg-[#f6c744]"/>{tr.misc.matchEvents}</p>
                         <div className="space-y-1.5 relative before:absolute before:left-[9px] before:top-2 before:bottom-2 before:w-px before:bg-[rgba(var(--line-rgb),.15)]">
                           {(Array.isArray(match.scorers)?match.scorers:[]).map((s:any,si:number)=>{
                             const pl=members.find((m:any)=>m.id===s.playerId)
@@ -3816,7 +3816,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               <div key={`g-${s.playerId}-${gi}`} className="flex items-center gap-3 pl-0 relative">
                                 <div className="w-[19px] h-[19px] rounded-full bg-[#f6c744]/15 border-2 border-[#f6c744] flex items-center justify-center shrink-0 z-10 text-[11px]">⚽</div>
                                 <span className="font-bold text-xs text-zinc-800">{pl.name}</span>
-                                <span className="ml-auto flex items-center gap-1.5">{minuteChip(match,`g:${s.playerId}:${gi+1}`)}<span className="text-[9px] font-bold text-[#f6c744] uppercase tracking-wider">Goal</span></span>
+                                <span className="ml-auto flex items-center gap-1.5">{minuteChip(match,`g:${s.playerId}:${gi+1}`)}<span className="text-[9px] font-bold text-[#f6c744] uppercase tracking-wider">{tr.misc.goal}</span></span>
                               </div>
                             ))
                           }).flat()}
@@ -3827,7 +3827,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               <div key={`y-${pid}`} className="flex items-center gap-3 pl-0 relative">
                                 <div className="w-[19px] h-[19px] rounded-full bg-[#f6c744]/10 border-2 border-[#f6c744]/60 shrink-0 z-10"/>
                                 <span className="font-bold text-xs text-zinc-800">{pl.name}</span>
-                                <span className="ml-auto flex items-center gap-1.5">{minuteChip(match,`y:${pid}`)}<span className="text-[9px] font-bold text-[#f6c744] uppercase tracking-wider">Yellow</span></span>
+                                <span className="ml-auto flex items-center gap-1.5">{minuteChip(match,`y:${pid}`)}<span className="text-[9px] font-bold text-[#f6c744] uppercase tracking-wider">{tr.misc.yellow}</span></span>
                               </div>
                             )
                           })}
@@ -3838,7 +3838,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               <div key={`r-${pid}`} className="flex items-center gap-3 pl-0 relative">
                                 <div className="w-[19px] h-[19px] rounded-full bg-[#e3062c]/15 border-2 border-[#e3062c] shrink-0 z-10"/>
                                 <span className="font-bold text-xs text-zinc-800">{pl.name}</span>
-                                <span className="ml-auto flex items-center gap-1.5">{minuteChip(match,`r:${pid}`)}<span className="text-[9px] font-bold text-[#ff4f66] uppercase tracking-wider">Red</span></span>
+                                <span className="ml-auto flex items-center gap-1.5">{minuteChip(match,`r:${pid}`)}<span className="text-[9px] font-bold text-[#ff4f66] uppercase tracking-wider">{tr.misc.red}</span></span>
                               </div>
                             )
                           })}
@@ -3849,7 +3849,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                               <div key={`s-${i}`} className="flex items-center gap-3 pl-0 relative">
                                 <div className="w-[19px] h-[19px] rounded-full bg-[var(--c-blue)]/20 border-2 border-[var(--c-blue)] flex items-center justify-center shrink-0 z-10 text-[11px]">↔</div>
                                 <span className="font-bold text-xs text-zinc-800"><span className="text-[#ff4f66] line-through">{on}</span> → <span className="text-[#7fd6a8]">{inn}</span></span>
-                                <span className="ml-auto flex items-center gap-1.5">{minuteChip(match,`s:${s.out}:${s["in"]}`)}<span className="text-[9px] font-bold text-[var(--c-blueSoft)] uppercase tracking-wider">Sub</span></span>
+                                <span className="ml-auto flex items-center gap-1.5">{minuteChip(match,`s:${s.out}:${s["in"]}`)}<span className="text-[9px] font-bold text-[var(--c-blueSoft)] uppercase tracking-wider">{tr.misc.sub}</span></span>
                               </div>
                             )
                           })}
@@ -3882,20 +3882,20 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                             </div>
                           ))}
                           {(!match.scorers||match.scorers.length===0)&&(!match.yellowCards||match.yellowCards.length===0)&&(!match.redCards||match.redCards.length===0)&&(!match.subs||match.subs.length===0)&&(!match.opponentScorers||match.opponentScorers.length===0)&&(!match.opponentYellowCards||match.opponentYellowCards.length===0)&&(!match.opponentRedCards||match.opponentRedCards.length===0)&&(!match.opponentSubs||match.opponentSubs.length===0)&&(
-                            <div className="flex items-center justify-center py-6"><span className="text-[11px] text-zinc-400 font-semibold">No match events recorded</span></div>
+                            <div className="flex items-center justify-center py-6"><span className="text-[11px] text-zinc-400 font-semibold">{tr.misc.noEventsRecorded}</span></div>
                           )}
                       </div>
                     </div>
 
                       {/* Match Stats */}
                       {(match.tunisiaPossession||match.opponentPossession||match.tunisiaShots||match.opponentShots)&&<div className="bg-[var(--c-deep)] rounded-lg border border-[rgba(var(--line-rgb),.14)] p-3">
-                        <p className="text-[9px] font-black uppercase tracking-wider text-[var(--c-textMid)] mb-2 flex items-center gap-2"><span className="w-3 h-[2px] rounded bg-[#e3062c]"/>MATCH STATS</p>
+                        <p className="text-[9px] font-black uppercase tracking-wider text-[var(--c-textMid)] mb-2 flex items-center gap-2"><span className="w-3 h-[2px] rounded bg-[#e3062c]"/>{tr.misc.matchStatsShort}</p>
                         <div className="grid grid-cols-[1fr_auto_1fr] gap-x-3 gap-y-1 text-[12px] font-bold items-center">
-                          <span className="text-right text-zinc-700">{match.tunisiaPossession||"0"}%</span><span className="text-[9px] font-black text-zinc-400">Poss.</span><span className="text-zinc-500">{match.opponentPossession||"0"}%</span>
-                          <span className="text-right text-zinc-700">{match.tunisiaShots||"0"}</span><span className="text-[9px] font-black text-zinc-400">Shots</span><span className="text-zinc-500">{match.opponentShots||"0"}</span>
-                          <span className="text-right text-zinc-700">{match.tunisiaShotsOnTarget||"0"}</span><span className="text-[9px] font-black text-zinc-400">SOT</span><span className="text-zinc-500">{match.opponentShotsOnTarget||"0"}</span>
-                          <span className="text-right text-zinc-700">{match.tunisiaCorners||"0"}</span><span className="text-[9px] font-black text-zinc-400">Corn.</span><span className="text-zinc-500">{match.opponentCorners||"0"}</span>
-                          <span className="text-right text-zinc-700">{match.tunisiaFouls||"0"}</span><span className="text-[9px] font-black text-zinc-400">Fouls</span><span className="text-zinc-500">{match.opponentFouls||"0"}</span>
+                          <span className="text-right text-zinc-700">{match.tunisiaPossession||"0"}%</span><span className="text-[9px] font-black text-zinc-400">{tr.misc.poss}</span><span className="text-zinc-500">{match.opponentPossession||"0"}%</span>
+                          <span className="text-right text-zinc-700">{match.tunisiaShots||"0"}</span><span className="text-[9px] font-black text-zinc-400">{tr.misc.shots}</span><span className="text-zinc-500">{match.opponentShots||"0"}</span>
+                          <span className="text-right text-zinc-700">{match.tunisiaShotsOnTarget||"0"}</span><span className="text-[9px] font-black text-zinc-400">{tr.misc.sot}</span><span className="text-zinc-500">{match.opponentShotsOnTarget||"0"}</span>
+                          <span className="text-right text-zinc-700">{match.tunisiaCorners||"0"}</span><span className="text-[9px] font-black text-zinc-400">{tr.misc.corn}</span><span className="text-zinc-500">{match.opponentCorners||"0"}</span>
+                          <span className="text-right text-zinc-700">{match.tunisiaFouls||"0"}</span><span className="text-[9px] font-black text-zinc-400">{tr.misc.fouls}</span><span className="text-zinc-500">{match.opponentFouls||"0"}</span>
                         </div>
                       </div>}
 
@@ -3989,7 +3989,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
 
                       {/* Match Sheet + Modify + Delete */}
                       <div className="flex justify-end gap-2">
-                        <button onClick={()=>setMatchSheetTarget(match)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg pm-btn-soft text-[#ffbfca] text-[10px] font-black uppercase tracking-wider"><ClipboardCheck size={11}/> Match Sheet</button>
+                        <button onClick={()=>setMatchSheetTarget(match)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg pm-btn-soft text-[#ffbfca] text-[10px] font-black uppercase tracking-wider"><ClipboardCheck size={11}/> {tr.misc.matchSheet}</button>
                         {(p.addMatch||canManageUsers)&&<button onClick={()=>{setMatchForm({...initMatch,...match,eventMinutes:match.eventMinutes||{}});setMatchStep(0);setActionPick(null);setSubOutId(null);setIsMatchOpen(true)}} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[rgba(var(--line-rgb),.22)] text-[var(--c-textBlue)] text-[10px] font-black uppercase tracking-wider hover:bg-[var(--c-surface)] transition-all"><Edit3 size={11}/> {tr.common.edit}</button>}
                         {p.deleteMatch&&<button onClick={async()=>{if(await askConfirm(tr.history.delete+" this match?")){reverseMatchCards(match);setMatches(m=>m.filter((x:any)=>x.id!==match.id));setSelMatch(null)}}} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[rgba(255,79,102,.35)] bg-[#e3062c]/10 text-[#ff4f66] text-[10px] font-black uppercase tracking-wider hover:bg-[#e3062c] hover:text-white transition-all"><Trash2 size={11}/> {tr.history.delete}</button>}
                       </div>
@@ -4027,13 +4027,13 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
           <div className="w-full max-w-3xl bg-[var(--c-cream2)] text-zinc-900 rounded-2xl shadow-2xl flex flex-col max-h-[92vh]">
 
             <div className="match-sheet-print-btn flex items-center justify-between px-6 py-3 border-b border-zinc-100 bg-[var(--c-cream3)] rounded-t-2xl sticky top-0">
-              <span className="text-[12px] font-black uppercase tracking-widest text-zinc-500">Official Match Sheet</span>
+              <span className="text-[12px] font-black uppercase tracking-widest text-zinc-500">{tr.misc.officialMatchSheet}</span>
               <div className="flex gap-2">
                 <button onClick={()=>window.print()} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#E30613] text-white text-[11px] font-black uppercase tracking-wider hover:bg-red-700 transition-all">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
                   Print / Save PDF
                 </button>
-                <button onClick={()=>setMatchSheetTarget(null)} title="Close" className="w-8 h-8 rounded-lg bg-zinc-100 hover:bg-[#e3062c]/20 hover:text-[#ff4f66] flex items-center justify-center transition-all"><X size={15} className="text-zinc-400"/></button>
+                <button onClick={()=>setMatchSheetTarget(null)} title={tr.common.close} className="w-8 h-8 rounded-lg bg-zinc-100 hover:bg-[#e3062c]/20 hover:text-[#ff4f66] flex items-center justify-center transition-all"><X size={15} className="text-zinc-400"/></button>
               </div>
             </div>
 
@@ -4043,7 +4043,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 <img src="/ftf-logo.png" className="h-16 w-16 object-contain" alt=""/>
                 <div className="flex-1">
                   <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-zinc-500">Fédération Tunisienne de Football</p>
-                  <h1 className="text-xl font-black uppercase tracking-tight">Official Match Sheet</h1>
+                  <h1 className="text-xl font-black uppercase tracking-tight">{tr.misc.officialMatchSheet}</h1>
                   <p className="text-[12px] font-bold text-[#E30613] uppercase tracking-wider">{catLabel(match.teamCategory)} {match.competition&&`· ${match.competition}`}</p>
                 </div>
                 <div className="text-right text-[12px] font-bold text-zinc-500">
@@ -4091,7 +4091,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               {/* XI / Bench / Staff */}
               <div className="grid grid-cols-3 gap-4 mb-6">
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-wider text-[#E30613] mb-2 pb-1 border-b border-zinc-200">Starting XI</p>
+                  <p className="text-[11px] font-black uppercase tracking-wider text-[#E30613] mb-2 pb-1 border-b border-zinc-200">{tr.misc.startingXI}</p>
                   <div className="space-y-1">
                     {xi.map((pl:any,i:number)=>(
                       <div key={pl.id} className="flex items-center gap-2 text-[13px]">
@@ -4102,7 +4102,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   </div>
                 </div>
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-wider text-amber-600 mb-2 pb-1 border-b border-zinc-200">Substitutes</p>
+                  <p className="text-[11px] font-black uppercase tracking-wider text-amber-600 mb-2 pb-1 border-b border-zinc-200">{tr.misc.substitutes}</p>
                   <div className="space-y-1">
                     {bench.map((pl:any,i:number)=>(
                       <div key={pl.id} className="flex items-center gap-2 text-[13px]">
@@ -4110,11 +4110,11 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                         <span className="font-bold truncate">{pl.name}</span>
                       </div>
                     ))}
-                    {bench.length===0&&<p className="text-[12px] text-zinc-300 italic">None listed</p>}
+                    {bench.length===0&&<p className="text-[12px] text-zinc-300 italic">{tr.misc.noneListed}</p>}
                   </div>
                 </div>
                 <div>
-                  <p className="text-[11px] font-black uppercase tracking-wider text-zinc-500 mb-2 pb-1 border-b border-zinc-200">Coaching Staff</p>
+                  <p className="text-[11px] font-black uppercase tracking-wider text-zinc-500 mb-2 pb-1 border-b border-zinc-200">{tr.misc.coachingStaff}</p>
                   <div className="space-y-1">
                     {staff.map((pl:any)=>(
                       <div key={pl.id} className="text-[13px]">
@@ -4122,7 +4122,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                         <span className="text-[11px] text-zinc-400">{pl.position}</span>
                       </div>
                     ))}
-                    {staff.length===0&&<p className="text-[12px] text-zinc-300 italic">None listed</p>}
+                    {staff.length===0&&<p className="text-[12px] text-zinc-300 italic">{tr.misc.noneListed}</p>}
                   </div>
                 </div>
               </div>
@@ -4130,16 +4130,16 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               {/* Cards & scorers */}
               <div className="grid grid-cols-3 gap-4 mb-6 text-[13px]">
                 <div className="bg-zinc-50 rounded-lg p-3">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-zinc-500 mb-1.5">Scorers</p>
-                  {scorerNames.length>0?scorerNames.map((n:string,i:number)=><p key={i} className="font-bold">⚽ {n}</p>):<p className="text-zinc-300 italic text-[12px]">None</p>}
+                  <p className="text-[11px] font-black uppercase tracking-wider text-zinc-500 mb-1.5">{tr.misc.scorers}</p>
+                  {scorerNames.length>0?scorerNames.map((n:string,i:number)=><p key={i} className="font-bold">⚽ {n}</p>):<p className="text-zinc-300 italic text-[12px]">{tr.misc.none}</p>}
                 </div>
                 <div className="bg-zinc-50 rounded-lg p-3">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-yellow-600 mb-1.5">Yellow Cards</p>
-                  {(match.yellowCards||[]).length>0?(match.yellowCards||[]).map((pid:number)=>{const pl=members.find((m:any)=>m.id===pid);return pl&&<p key={pid} className="font-bold">🟨 {pl.name}</p>}):<p className="text-zinc-300 italic text-[12px]">None</p>}
+                  <p className="text-[11px] font-black uppercase tracking-wider text-yellow-600 mb-1.5">{tr.misc.yellowCards}</p>
+                  {(match.yellowCards||[]).length>0?(match.yellowCards||[]).map((pid:number)=>{const pl=members.find((m:any)=>m.id===pid);return pl&&<p key={pid} className="font-bold">🟨 {pl.name}</p>}):<p className="text-zinc-300 italic text-[12px]">{tr.misc.none}</p>}
                 </div>
                 <div className="bg-zinc-50 rounded-lg p-3">
-                  <p className="text-[11px] font-black uppercase tracking-wider text-red-600 mb-1.5">Red Cards</p>
-                  {(match.redCards||[]).length>0?(match.redCards||[]).map((pid:number)=>{const pl=members.find((m:any)=>m.id===pid);return pl&&<p key={pid} className="font-bold">🟥 {pl.name}</p>}):<p className="text-zinc-300 italic text-[12px]">None</p>}
+                  <p className="text-[11px] font-black uppercase tracking-wider text-red-600 mb-1.5">{tr.misc.redCards}</p>
+                  {(match.redCards||[]).length>0?(match.redCards||[]).map((pid:number)=>{const pl=members.find((m:any)=>m.id===pid);return pl&&<p key={pid} className="font-bold">🟥 {pl.name}</p>}):<p className="text-zinc-300 italic text-[12px]">{tr.misc.none}</p>}
                 </div>
               </div>
 
@@ -4147,11 +4147,11 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               <div className="grid grid-cols-2 gap-8 pt-8 mt-4 border-t border-zinc-200">
                 <div>
                   <div className="h-12 border-b border-zinc-300"/>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-1">Team Official Signature</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-1">{tr.misc.teamOfficialSig}</p>
                 </div>
                 <div>
                   <div className="h-12 border-b border-zinc-300"/>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-1">Match Referee Signature</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mt-1">{tr.misc.matchRefSig}</p>
                 </div>
               </div>
             </div>
@@ -4170,7 +4170,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 <div className="w-8 h-8 rounded-lg bg-[#e3062c]/12 border border-[#e3062c]/35 flex items-center justify-center">
                   <AlertTriangle size={14} className="text-[#ff5f72]"/>
                 </div>
-                <span className="pm-title">Confirmation</span>
+                <span className="pm-title">{tr.common.confirm}</span>
               </div>
               <button onClick={()=>{confirmState.resolve(false);setConfirmState(null)}} className="pm-close"><X size={14}/></button>
             </div>
@@ -4178,8 +4178,8 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               <p className="text-[14px] font-semibold text-[var(--c-text2)] leading-relaxed whitespace-pre-line">{confirmState.message}</p>
             </div>
             <div className="pm-foot">
-              <button onClick={()=>{confirmState.resolve(false);setConfirmState(null)}} className="pm-btn pm-btn-ghost">Cancel</button>
-              <button onClick={()=>{confirmState.resolve(true);setConfirmState(null)}} className="pm-btn pm-btn-red">Confirm</button>
+              <button onClick={()=>{confirmState.resolve(false);setConfirmState(null)}} className="pm-btn pm-btn-ghost">{tr.common.cancel}</button>
+              <button onClick={()=>{confirmState.resolve(true);setConfirmState(null)}} className="pm-btn pm-btn-red">{tr.common.confirm}</button>
             </div>
           </div>
         </div>

@@ -3,9 +3,15 @@
 // The `tesseract.js` WASM engine runs in-process; `sharp` prepares the image.
 // English only (the machine-readable zone is Latin). Traineddata is fetched
 // once per cold start (tesseract.js default) and cached in os.tmpdir().
+import { existsSync } from 'node:fs'
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 import sharp from 'sharp'
 import { PSM } from 'tesseract.js'
 import { bestMrz, printedBirthdate, looksLikeDocument, type MrzResult } from './mrz-extract'
+
+const TESSDATA_REMOTE = 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main'
 
 // tesseract.js PSM constants we need.
 const PSM_SINGLE_BLOCK = PSM.SINGLE_BLOCK
@@ -90,7 +96,12 @@ export async function readPassportBirthdate(buf: Buffer): Promise<PassportRead> 
   // Dynamically imported so the tesseract worker/core are not pulled into the
   // main route graph; `logger` is silenced. Same proven pattern as lib/ocr.ts.
   const { createWorker } = await import('tesseract.js')
-  const worker = await createWorker('eng', 1, { logger: () => {} })
+  // Vendored eng.traineddata (tessdata_fast) — no cold-start download; cache a
+  // writable copy in tmp; remote GitHub as a fallback if the bundle omits it.
+  const vendored = path.join(process.cwd(), 'public', 'tessdata')
+  const langPath = existsSync(path.join(vendored, 'eng.traineddata')) ? vendored : TESSDATA_REMOTE
+  const cachePath = await mkdtemp(path.join(tmpdir(), 'tess-'))
+  const worker = await createWorker('eng', 1, { logger: () => {}, langPath, cachePath, gzip: false })
   try {
     await worker.setParameters({ preserve_interword_spaces: '1' })
     const texts: string[] = []
