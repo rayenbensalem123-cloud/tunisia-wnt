@@ -225,8 +225,8 @@ const t = {
     },
     videos: {
       label: "Videos", addVideo: "Add video", none: "No videos added yet",
-      urlPh: "YouTube or Vimeo link", titlePh: "Title (e.g. Full match replay, Goals recap)",
-      invalidUrl: "That doesn't look like a YouTube or Vimeo link", confirmDelete: "Remove this video?",
+      urlPh: "YouTube, Vimeo or Facebook link", titlePh: "Title (e.g. Full match replay, Goals recap)",
+      invalidUrl: "That doesn't look like a playable link (YouTube, Vimeo, Facebook or .mp4)", confirmDelete: "Remove this video?",
     },
     library: {
       title: "Stream & Videos", subtitle: "Live streams, match replays and highlights",
@@ -666,8 +666,8 @@ const t = {
     },
     videos: {
       label: "Vidéos", addVideo: "Ajouter une vidéo", none: "Aucune vidéo ajoutée",
-      urlPh: "Lien YouTube ou Vimeo", titlePh: "Titre (ex. Match complet, Résumé des buts)",
-      invalidUrl: "Ceci ne semble pas être un lien YouTube ou Vimeo", confirmDelete: "Supprimer cette vidéo ?",
+      urlPh: "Lien YouTube, Vimeo ou Facebook", titlePh: "Titre (ex. Match complet, Résumé des buts)",
+      invalidUrl: "Ceci ne semble pas être un lien lisible (YouTube, Vimeo, Facebook ou .mp4)", confirmDelete: "Supprimer cette vidéo ?",
     },
     library: {
       title: "Stream et vidéos", subtitle: "Directs, replays de matchs et résumés",
@@ -1107,8 +1107,8 @@ const t = {
     },
     videos: {
       label: "الفيديوهات", addVideo: "إضافة فيديو", none: "لم تُضَف أي فيديوهات بعد",
-      urlPh: "رابط يوتيوب أو فيميو", titlePh: "العنوان (مثال: المباراة كاملة، ملخص الأهداف)",
-      invalidUrl: "هذا لا يبدو رابط يوتيوب أو فيميو", confirmDelete: "حذف هذا الفيديو؟",
+      urlPh: "رابط يوتيوب أو فيميو أو فيسبوك", titlePh: "العنوان (مثال: المباراة كاملة، ملخص الأهداف)",
+      invalidUrl: "هذا لا يبدو رابطاً قابلاً للتشغيل (يوتيوب، فيميو، فيسبوك أو mp4)", confirmDelete: "حذف هذا الفيديو؟",
     },
     library: {
       title: "البث والفيديو", subtitle: "البث المباشر وإعادة المباريات والملخصات",

@@ -6,7 +6,7 @@ import {
   LogOut, Goal, History, Trash2, Trophy,
   Star, ClipboardCheck, Award, ShieldCheck, Briefcase, BriefcaseBusiness,
   ChevronRight, AlertTriangle, Ban, BookOpen, Save,
-  Users, Calendar, ChevronUp, ChevronDown, ChevronLeft, Globe, MapPin, Bell, Key, Activity, Newspaper, IdCard, ListChecks, Download, View, CalendarRange, Minus, Gamepad2, Video, Mail, FileText, Upload
+  Users, Calendar, ChevronUp, ChevronDown, ChevronLeft, Globe, MapPin, Bell, Key, Activity, Newspaper, IdCard, ListChecks, Download, View, CalendarRange, Minus, Gamepad2, Video, Mail, FileText, Upload, Play
 } from "lucide-react"
 import { openStored } from "@/components/stored-file"
 import { useTranslate } from "@/lib/language-context"
@@ -22,6 +22,7 @@ import { FormationPitch, FORMATIONS } from "@/components/formation-pitch"
 import ThemeToggle from "@/components/theme-toggle"
 import LanguageToggle from "@/components/language-toggle"
 import { supabase } from "@/lib/supabase"
+import { videoPlayback, videoThumb } from "@/lib/video-embed"
 import { authHeaders } from "@/lib/auth-headers"
 import JSZip from "jszip"
 import {
@@ -626,7 +627,9 @@ export default function EliteSquadApp() {
   const [matchSheetTarget,setMatchSheetTarget]=useState<any>(null)
   // Post-match video library: which match's "add video" form is open, and its draft fields.
   const [addVideoFor,setAddVideoFor]=useState<number|null>(null)
-  const [videoDraft,setVideoDraft]=useState({title:"",url:""})
+  const [videoDraft,setVideoDraft]=useState({title:"",url:"",kind:"match"})
+  // Which history-modal clip is currently expanded into a player (key "matchId:videoId").
+  const [playVideo,setPlayVideo]=useState<string|null>(null)
   const [selMatch,setSelMatch]=useState<any>(null)
   const [usersOpen,setUsersOpen]=useState(false)
   const [activityLogOpen,setActivityLogOpen]=useState(false)
@@ -1551,7 +1554,7 @@ export default function EliteSquadApp() {
               <Search size={13} className="text-[var(--c-textDim)] shrink-0"/>
               <input placeholder={tr.header.search} value={search} onChange={e=>setSearch(e.target.value)} className="bg-transparent text-[12px] font-bold outline-none w-full uppercase text-[var(--c-text)] placeholder-[var(--c-textMid)]"/>
             </div>
-            <button onClick={()=>setIsHistoryOpen(true)} title="Match history" className={HEADER_BTN}>
+            <button onClick={()=>{setIsHistoryOpen(true);reloadVideos()}} title="Match history" className={HEADER_BTN}>
               <BookOpen size={14} className="text-[#f6c744]"/>
               <span className="hidden sm:inline">{tr.header.matches}</span>
               {canManageUsers&&pendingMatches.length>0&&<span className="bg-amber-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[9px] font-black">{pendingMatches.length}</span>}
@@ -3896,49 +3899,93 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                         </div>
                       </div>}
 
-                      {/* Post-match video library */}
-                      <div className="bg-[var(--c-deep)] rounded-lg border border-[rgba(var(--line-rgb),.14)] p-3">
+                      {/* Post-match video library — clips come from the shared
+                          library_videos store (the same source /match/[id] reads),
+                          filtered to this fixture by opponent + date stamp. */}
+                      {(()=>{
+                        const opp=String(match.opponent||"").toLowerCase()
+                        const date=String(match.date||"").slice(0,10)
+                        const vids=libraryVideos.filter(v=>{
+                          const hay=`${v.title||""} ${v.description||""}`.toLowerCase()
+                          if(opp&&!hay.includes(opp))return false
+                          // A clip stamped with a match date belongs to that fixture
+                          // alone — the two legs against the same opponent share a name.
+                          const stamp=hay.match(/\b\d{4}-\d{2}-\d{2}\b/)?.[0]
+                          return stamp?stamp===date:true
+                        })
+                        return(
+                        <div className="bg-[var(--c-deep)] rounded-lg border border-[rgba(var(--line-rgb),.14)] p-3">
                         <div className="flex items-center justify-between mb-2">
                           <p className="text-[9px] font-black uppercase tracking-wider text-zinc-500 flex items-center gap-2"><span className="w-3 h-[2px] rounded bg-[#7ec3ff]"/>{tr.videos.label}</p>
                           {(p.addMatch||canManageUsers)&&(
-                            <button onClick={()=>{setAddVideoFor(addVideoFor===match.id?null:match.id);setVideoDraft({title:"",url:""})}} className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-[#7ec3ff] hover:text-[#a9dcff] transition-all"><Plus size={10}/> {tr.videos.addVideo}</button>
+                            <button onClick={()=>{setAddVideoFor(addVideoFor===match.id?null:match.id);setVideoDraft({title:"",url:"",kind:"match"})}} className="flex items-center gap-1 text-[9px] font-black uppercase tracking-wider text-[#7ec3ff] hover:text-[#a9dcff] transition-all"><Plus size={10}/> {tr.videos.addVideo}</button>
                           )}
                         </div>
                         {addVideoFor===match.id&&(
                           <div className="mb-3 p-2.5 rounded-lg bg-[var(--c-surface)] border border-[rgba(var(--line-rgb),.14)] space-y-2">
                             <input value={videoDraft.title} onChange={e=>setVideoDraft({...videoDraft,title:e.target.value})} placeholder={tr.videos.titlePh} className="w-full px-2.5 py-2 rounded-lg bg-[var(--c-deep)] border border-[rgba(var(--line-rgb),.18)] text-[var(--c-text)] placeholder-[var(--c-textFaint)] text-[12px] font-bold outline-none focus:border-[#7ec3ff]/50"/>
                             <input value={videoDraft.url} onChange={e=>setVideoDraft({...videoDraft,url:e.target.value})} placeholder={tr.videos.urlPh} className="w-full px-2.5 py-2 rounded-lg bg-[var(--c-deep)] border border-[rgba(var(--line-rgb),.18)] text-[var(--c-text)] placeholder-[var(--c-textFaint)] text-[12px] font-bold outline-none focus:border-[#7ec3ff]/50"/>
+                            <Select variant="mini" value={videoDraft.kind} onChange={k=>setVideoDraft({...videoDraft,kind:k})}
+                              options={(["match","highlight","training","live"] as const).map(k=>({value:k,label:tr.library.kindOne[k]}))}/>
                             <div className="flex justify-end gap-2">
                               <button onClick={()=>setAddVideoFor(null)} className="px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider text-[var(--c-textDim)]">{tr.common.cancel}</button>
-                              <button onClick={()=>{
-                                const embed=toEmbedUrl(videoDraft.url)
-                                if(!embed){alert(tr.videos.invalidUrl);return}
-                                setMatches((ms:any[])=>ms.map((x:any)=>x.id===match.id?{...x,videos:[...(x.videos||[]),{title:videoDraft.title.trim()||tr.videos.label,url:videoDraft.url.trim(),embed}]}:x))
+                              <button onClick={async()=>{
+                                const url=videoDraft.url.trim()
+                                if(!videoPlayback(url)){alert(tr.videos.invalidUrl);return}
+                                // The description carries the fixture date + opponent so the
+                                // date-stamped filter binds the clip to this match only.
+                                const res=await addLibraryVideo({
+                                  title:videoDraft.title.trim()||tr.videos.label,
+                                  description:`${date} vs ${match.opponent||""}`.trim(),
+                                  kind:videoDraft.kind as "match"|"highlight"|"training"|"live",
+                                  teamCategory:match.teamCategory||teamCat,
+                                  source:"link",url,
+                                })
+                                if(res.error){alert(res.error);return}
+                                await reloadVideos()
                                 setAddVideoFor(null)
                               }} className="px-3 py-1.5 rounded-lg bg-[#7ec3ff] text-[#0c1f3d] text-[10px] font-black uppercase tracking-wider">{tr.common.save}</button>
                             </div>
                           </div>
                         )}
-                        {(!match.videos||match.videos.length===0)?(
+                        {vids.length===0?(
                           <p className="text-[11px] text-zinc-400 font-semibold text-center py-2">{tr.videos.none}</p>
                         ):(
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            {match.videos.map((v:any,vi:number)=>(
-                              <div key={vi} className="rounded-lg overflow-hidden border border-[rgba(var(--line-rgb),.14)] bg-black/20">
-                                <div className="aspect-video">
-                                  <iframe src={v.embed} title={v.title} className="w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/>
-                                </div>
+                            {vids.map((v:any)=>{
+                              const key=`${match.id}:${v.id}`
+                              const pb=v.source==="link"?videoPlayback(v.url||""):null
+                              const thumb=v.source==="link"?videoThumb(v.url||""):null
+                              const playing=playVideo===key
+                              return(
+                              <div key={v.id} className="rounded-lg overflow-hidden border border-[rgba(var(--line-rgb),.14)] bg-black/20">
+                                <button onClick={()=>{if(pb?.type==="iframe")setPlayVideo(playing?null:key)}} className="group relative block aspect-video w-full overflow-hidden bg-gradient-to-br from-[#0d1f3c] to-[#1a2f55]">
+                                  {playing&&pb?(
+                                    <iframe src={pb.src} title={v.title} className="absolute inset-0 w-full h-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/>
+                                  ):(
+                                    <>
+                                      {thumb&&<img src={thumb} alt="" loading="lazy" onError={e=>{e.currentTarget.style.display="none"}} className="absolute inset-0 w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"/>}
+                                      {pb?.type==="iframe"&&(
+                                        <span className="absolute inset-0 flex items-center justify-center">
+                                          <span className="w-10 h-10 rounded-full bg-black/55 border border-white/30 flex items-center justify-center text-white transition-transform group-hover:scale-110"><Play size={16} fill="currentColor"/></span>
+                                        </span>
+                                      )}
+                                    </>
+                                  )}
+                                </button>
                                 <div className="flex items-center justify-between gap-2 px-2.5 py-1.5">
                                   <span className="text-[11px] font-bold text-[var(--c-text)] truncate">{v.title}</span>
                                   {(p.deleteMatch||canManageUsers)&&(
-                                    <button onClick={async()=>{if(await askConfirm(tr.videos.confirmDelete))setMatches((ms:any[])=>ms.map((x:any)=>x.id===match.id?{...x,videos:(x.videos||[]).filter((_:any,j:number)=>j!==vi)}:x))}} className="shrink-0 text-[var(--c-textDim)] hover:text-[#ff4f66] transition-all"><Trash2 size={11}/></button>
+                                    <button onClick={async()=>{if(await askConfirm(tr.videos.confirmDelete)){const res=await deleteLibraryVideo(v);if(res.error)alert(res.error);await reloadVideos()}}} className="shrink-0 text-[var(--c-textDim)] hover:text-[#ff4f66] transition-all"><Trash2 size={11}/></button>
                                   )}
                                 </div>
                               </div>
-                            ))}
+                            )})}
                           </div>
                         )}
-                      </div>
+                        </div>
+                        )
+                      })()}
 
                       {/* Match Sheet + Modify + Delete */}
                       <div className="flex justify-end gap-2">
