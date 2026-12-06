@@ -66,7 +66,7 @@ export function CoachDialog({ open, onOpenChange, coach }: any) {
             <div className="flex gap-4 items-center">
               <div {...photoDrop.dropProps} className={`w-24 h-24 bg-zinc-100 rounded-3xl border-2 border-dashed flex items-center justify-center overflow-hidden transition-all ${photoDrop.isDragging ? 'border-[#f6c744] bg-[#f6c744]/10 scale-105' : 'border-zinc-200'}`}>
                 {formData.image ? (
-                  <img src={formData.image} className="w-full h-full object-cover" alt="Preview" />
+                  <img src={formData.image} className="w-full h-full object-cover" alt={tr.misc2.preview} />
                 ) : (
                   <Camera className="text-[#f6c744]" size={28} />
                 )}

@@ -542,6 +542,10 @@ const t = {
     switchToDark: "Switch to dark mode",
   },
   misc2: {
+    actTheMatchVs: "the match vs",
+    actClubReportVs: "a club match report vs",
+    actSquadTemplate: "squad template",
+    preview: "Preview",
     upcomingMatches: "Upcoming Matches",
     logInjury: "Log Injury",
     loadFromSquadLab: "Load from Squad Lab",
@@ -1141,6 +1145,10 @@ const t = {
     switchToDark: "Passer au mode sombre",
   },
   misc2: {
+    actTheMatchVs: "le match contre",
+    actClubReportVs: "un rapport de match de club contre",
+    actSquadTemplate: "modèle de sélection",
+    preview: "Aperçu",
     upcomingMatches: "Matchs à venir",
     logInjury: "Enregistrer une blessure",
     loadFromSquadLab: "Charger depuis Squad Lab",
@@ -1740,6 +1748,10 @@ const t = {
     switchToDark: "التبديل إلى الوضع الداكن",
   },
   misc2: {
+    actTheMatchVs: "المباراة ضد",
+    actClubReportVs: "تقرير مباراة نادي ضد",
+    actSquadTemplate: "قالب التشكيلة",
+    preview: "معاينة",
     upcomingMatches: "المباريات القادمة",
     logInjury: "تسجيل إصابة",
     loadFromSquadLab: "تحميل من المختبر",

@@ -2908,26 +2908,26 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 const buildSentence=()=>{
                   if(a.entity_type==="injuries"){
                     const playerName=(a.entity_label||"").split(" — ")[0]
-                    return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> <span className="font-bold text-zinc-800">{playerName}</span><span className="text-zinc-500">&apos;s injury record</span></>
+                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> <span className="font-bold text-zinc-800">{playerName}</span><span className="text-zinc-500">&apos;s injury record</span></>
                   }
                   if(a.entity_type==="members"){
-                    if(a.action==="insert")return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className="font-bold text-[#7fd6a8]">added a new player/staff</span>: <span className="font-bold text-zinc-800">{a.entity_label}</span></>
-                    if(a.action==="delete")return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className="font-bold text-[#ff4f66]">removed</span> <span className="font-bold text-zinc-800">{a.entity_label}</span></>
-                    return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className="font-bold text-[#7ec3ff]">updated</span> <span className="font-bold text-zinc-800">{a.entity_label}</span>&apos;s profile</>
+                    if(a.action==="insert")return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className="font-bold text-[#7fd6a8]">added a new player/staff</span>: <span className="font-bold text-zinc-800">{a.entity_label}</span></>
+                    if(a.action==="delete")return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className="font-bold text-[#ff4f66]">removed</span> <span className="font-bold text-zinc-800">{a.entity_label}</span></>
+                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className="font-bold text-[#7ec3ff]">updated</span> <span className="font-bold text-zinc-800">{a.entity_label}</span>&apos;s profile</>
                   }
                   if(a.entity_type==="matches"){
-                    return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> the match vs <span className="font-bold text-zinc-800">{a.entity_label}</span></>
+                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> {tr.misc2.actTheMatchVs} <span className="font-bold text-zinc-800">{a.entity_label}</span></>
                   }
                   if(a.entity_type==="club_match_reports"){
-                    return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> a club match report vs <span className="font-bold text-zinc-800">{a.entity_label||"an opponent"}</span></>
+                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> {tr.misc2.actClubReportVs} <span className="font-bold text-zinc-800">{a.entity_label||tr.misc.opponent}</span></>
                   }
                   if(a.entity_type==="camps"){
-                    return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> camp <span className="font-bold text-zinc-800">{a.entity_label}</span></>
+                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> camp <span className="font-bold text-zinc-800">{a.entity_label}</span></>
                   }
                   if(a.entity_type==="squad_templates"){
-                    return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> squad template <span className="font-bold text-zinc-800">{a.entity_label}</span></>
+                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> {tr.misc2.actSquadTemplate} <span className="font-bold text-zinc-800">{a.entity_label}</span></>
                   }
-                  return <><span className="font-black">{a.actor_username||"unknown user"}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> account <span className="font-bold text-zinc-800">{a.entity_label}</span></>
+                  return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> account <span className="font-bold text-zinc-800">{a.entity_label}</span></>
                 }
                 const hiddenFields=new Set(["id","image_url","image_path","image2_url","image2_path","history","details"])
                 const changeEntries=a.changes?Object.entries(a.changes).filter(([k]:any)=>!hiddenFields.has(k)):[]
