@@ -21,6 +21,7 @@ type Stage = {
 type Session = {
   id: number; date: string; time: string; title: string; description: string; pdfUrl: string; pdfName: string
   endTime?: string; place?: string; category?: string; intensity?: string; objectives?: string; material?: string
+  flow?: { time: string; label: string }[]
 }
 
 type Props = {
@@ -64,6 +65,7 @@ const S: Record<string, Record<string, string>> = {
     docsHeading: "PDF documents", docsSub: "Attach the session file: exercises, diagrams or preparation sheet.",
     docsDrop: "Attach your document here", docsBtn: "Add a PDF", docsAccepted: "Accepted format: PDF", docsNone: "No document added yet",
     practHeading: "In practice", practCategory: "Category", practIntensity: "Intensity", practPlace: "Place", practMaterial: "Material",
+    flowAdd: "Add step", flowRowLabel: "Step", flowRowLabelPh: "E.g. Warm-up", flowRowTimePh: "10:00",
     editSess: "Edit session", addSess: "Add session", saveSess: "Save session", cancelSess: "Cancel",
   },
   fr: {
@@ -93,6 +95,7 @@ const S: Record<string, Record<string, string>> = {
     docsHeading: "Documents PDF", docsSub: "Ajoutez le support de cette séance : exercices, schémas ou fiche de préparation.",
     docsDrop: "Déposez votre document ici", docsBtn: "Ajouter un PDF", docsAccepted: "Format accepté : PDF", docsNone: "Aucun document ajouté",
     practHeading: "En pratique", practCategory: "Catégorie", practIntensity: "Intensité", practPlace: "Lieu", practMaterial: "Matériel",
+    flowAdd: "Ajouter une étape", flowRowLabel: "Étape", flowRowLabelPh: "Ex. Échauffement", flowRowTimePh: "10h00",
     editSess: "Modifier la séance", addSess: "Ajouter une séance", saveSess: "Enregistrer", cancelSess: "Annuler",
   },
   ar: {
@@ -122,6 +125,7 @@ const S: Record<string, Record<string, string>> = {
     docsHeading: "ملفات PDF", docsSub: "أضف ملف هذه الجلسة: تمارين أو مخططات أو ورقة تحضيرية.",
     docsDrop: "أرفق المستند هنا", docsBtn: "إضافة ملف PDF", docsAccepted: "الصيغة المقبولة: PDF", docsNone: "لا يوجد مستند مضاف حتى الآن",
     practHeading: "في الممارسة", practCategory: "الفئة", practIntensity: "الشدة", practPlace: "المكان", practMaterial: "المواد",
+    flowAdd: "إضافة مرحلة", flowRowLabel: "مرحلة", flowRowLabelPh: "مثال. إحماء", flowRowTimePh: "10:00",
     editSess: "تعديل الحلقة", addSess: "إضافة حلقة", saveSess: "حفظ", cancelSess: "إلغاء",
   },
 }
@@ -359,8 +363,13 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     // rendered session detail
     const sessionDetail = (s: any) => {
       const flowRows: { time: string; label: string }[] = []
-      if (s.time) flowRows.push({ time: s.time, label: s.title || t("infoTitle") })
-      if (s.endTime) flowRows.push({ time: s.endTime, label: t("infoEnd") })
+      if (Array.isArray(s.flow)) {
+        for (const f of s.flow) { if ((f?.time || f?.label)) flowRows.push({ time: f.time || "", label: f.label || "" }) }
+      }
+      if (flowRows.length === 0) {
+        if (s.time) flowRows.push({ time: s.time, label: s.title || t("infoTitle") })
+        if (s.endTime) flowRows.push({ time: s.endTime, label: t("infoEnd") })
+      }
       return (
         <div className="space-y-5">
           <div className="flex items-center gap-3">
@@ -643,6 +652,25 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
                     <span className="text-[12px] font-semibold text-[var(--c-text)]">{t("objHeading")}</span>
                   </div>
                   <textarea className={textarea} value={sess.objectives || ""} placeholder={t("objLabel")} onChange={e => upd({ objectives: e.target.value })} />
+                </div>
+              </div>
+
+              {/* Session flow */}
+              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
+                <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)] mb-3">{t("flowHeading")}</h3>
+                <div className="space-y-2">
+                  {(Array.isArray(sess.flow) ? sess.flow : []).map((row: any, i: number) => (
+                    <div key={i} className="flex items-center gap-2">
+                      <span className="w-6 h-6 rounded-full bg-[#E30613] text-white text-[10px] font-black flex items-center justify-center shrink-0">{i + 1}</span>
+                      <input className={`${input} w-[110px] shrink-0`} type="time" value={row.time || ""}
+                        onChange={e => setEditingSession(prev => { if (!prev) return prev; const flow = [...(prev.flow || [])]; flow[i] = { ...flow[i], time: e.target.value }; return { ...prev, flow } })} />
+                      <input className={`${input} flex-1 min-w-0`} value={row.label || ""} placeholder={t("flowRowLabelPh")}
+                        onChange={e => setEditingSession(prev => { if (!prev) return prev; const flow = [...(prev.flow || [])]; flow[i] = { ...flow[i], label: e.target.value }; return { ...prev, flow } })} />
+                      <button type="button" aria-label={t("del")} onClick={() => setEditingSession(prev => prev ? { ...prev, flow: (prev.flow || []).filter((_: any, x: number) => x !== i) } : prev)} className="p-1.5 rounded-lg hover:bg-[var(--c-panel3)] text-[var(--acc-red)] shrink-0"><Trash2 size={13} /></button>
+                    </div>
+                  ))}
+                  {(!Array.isArray(sess.flow) || sess.flow.length === 0) && <p className="text-[12px] text-[var(--c-textDim)]">{t("empty")}</p>}
+                  <button type="button" onClick={() => setEditingSession(prev => prev ? { ...prev, flow: [...(prev.flow || []), { time: "", label: "" }] } : prev)} className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] text-[10px] font-black uppercase tracking-wider hover:bg-[var(--c-panel3)]"><Plus size={13} /> {t("flowAdd")}</button>
                 </div>
               </div>
             </div>
