@@ -148,6 +148,7 @@ const XT: Record<string, Record<string, string>> = {
     dropPdfs: "Drop your PDFs here", or: "or", browse: "Browse documents", noDocSel: "No document selected", essential: "Everything in one place",
     ess1: "The description explains the session. PDFs complete it with exercises and diagrams.", ess2: "You can edit the session and add more documents later.",
     fillRequired: "* Fill in the required fields to save the session.", select: "Select", placePh: "E.g. Main pitch", allSessionsBtn: "All sessions",
+    campFormSub: "Set the dates, the squad, the staff and the training sessions.", campInfo: "Camp information", staffSub: "Choose the staff members who join this camp and add their role.", staffRolePh: "Role (e.g. Head coach)", noStaffMembers: "No staff members found yet.", sessionsSub: "Add the training sessions now, or later from the camp page.", createCamp: "Create camp",
     totalMin: "{n} MIN", min: "min",
   },
   fr: {
@@ -163,6 +164,7 @@ const XT: Record<string, Record<string, string>> = {
     dropPdfs: "Glissez vos PDF ici", or: "ou", browse: "Parcourir les documents", noDocSel: "Aucun document sélectionné", essential: "L’essentiel, au même endroit",
     ess1: "La description explique la séance. Les PDF viennent la compléter avec les exercices et les schémas.", ess2: "Vous pourrez modifier la séance et ajouter d’autres documents plus tard.",
     fillRequired: "* Renseignez les champs obligatoires pour créer la séance.", select: "Sélectionner", placePh: "Ex. Terrain principal", allSessionsBtn: "Toutes les séances",
+    campFormSub: "Renseignez les dates, la liste des joueuses, le staff et les séances d’entraînement.", campInfo: "Informations du stage", staffSub: "Choisissez les membres du staff présents et ajoutez leur rôle.", staffRolePh: "Rôle (ex. Entraîneur principal)", noStaffMembers: "Aucun membre du staff pour le moment.", sessionsSub: "Ajoutez les séances maintenant, ou plus tard depuis la page du stage.", createCamp: "Créer le stage",
     totalMin: "{n} MIN", min: "min",
   },
   ar: {
@@ -178,6 +180,7 @@ const XT: Record<string, Record<string, string>> = {
     dropPdfs: "اسحب ملفات PDF هنا", or: "أو", browse: "استعراض المستندات", noDocSel: "لم يتم اختيار أي مستند", essential: "كل شيء في مكان واحد",
     ess1: "الوصف يشرح الحصة وملفات PDF تكمله بالتمارين والمخططات.", ess2: "يمكنك تعديل الحصة وإضافة مستندات أخرى لاحقاً.",
     fillRequired: "* املأ الحقول الإلزامية لحفظ الحصة.", select: "اختر", placePh: "مثال. الملعب الرئيسي", allSessionsBtn: "كل الحصص",
+    campFormSub: "حدد التواريخ والقائمة والطاقم وحصص التدريب.", campInfo: "معلومات المعسكر", staffSub: "اختر أعضاء الطاقم المشاركين وأضف دورهم.", staffRolePh: "الدور (مثال. المدرب الرئيسي)", noStaffMembers: "لا يوجد أعضاء في الطاقم بعد.", sessionsSub: "أضف حصص التدريب الآن أو لاحقاً من صفحة المعسكر.", createCamp: "إنشاء المعسكر",
     totalMin: "{n} د", min: "د",
   },
 }
@@ -337,6 +340,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   const [editingSession, setEditingSession] = useState<Session | null>(null)
   const [sessionBusy, setSessionBusy] = useState(false)
   const [isAddingSession, setIsAddingSession] = useState(false)
+  const [sessCtx, setSessCtx] = useState<"camp" | "draft">("camp")
   const [tab, setTab] = useState<"players" | "staff" | "sessions">("sessions")
   const [openSession, setOpenSession] = useState<Session | null>(null)
 
@@ -369,16 +373,22 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
 
   const pdfsOf = (s: any): { url: string; name: string }[] =>
     Array.isArray(s?.pdfs) ? s.pdfs.filter((f: any) => f?.url) : (s?.pdfUrl ? [{ url: s.pdfUrl, name: s.pdfName || "" }] : [])
-  const startAddSession = () => { setEditingSession({ id: Date.now(), date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "" }); setIsAddingSession(true); setView("edit") }
-  const startEditSession = (s: any) => { setEditingSession({ id: s.id, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "", ...s }); setIsAddingSession(false); setView("edit") }
-  const cancelSession = () => { setEditingSession(null); setIsAddingSession(false); setView(current ? "detail" : "list") }
+  const startAddSession = (ctx: "camp" | "draft" = "camp") => { setSessCtx(ctx); setEditingSession({ id: Date.now(), date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "" }); setIsAddingSession(true); setView("edit") }
+  const startEditSession = (s: any, ctx: "camp" | "draft" = "camp") => { setSessCtx(ctx); setEditingSession({ id: s.id, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "", ...s }); setIsAddingSession(false); setView("edit") }
+  const cancelSession = () => { setEditingSession(null); setIsAddingSession(false); setView(sessCtx === "draft" ? "campEdit" : current ? "detail" : "list") }
 
   const saveSession = async () => {
     const e = editingSession
-    if (!e || !current?.id) return
+    if (!e) return
     if (!e.title.trim() && !e.description.trim()) return flash(t("noSessions"))
     const list = pdfsOf(e)
     const session = { ...e, id: e.id, pdfs: list, pdfUrl: list[0]?.url || "", pdfName: list[0]?.name || "" }
+    if (sessCtx === "draft") {
+      setDraft(d => { const arr = [...(d.program || [])]; const k = arr.findIndex((z: any) => z.id === session.id); if (k >= 0) arr[k] = session; else arr.push(session); return { ...d, program: arr } })
+      setEditingSession(null); setIsAddingSession(false); setView("campEdit")
+      return true
+    }
+    if (!current?.id) return
     const updated = current.program ? [...current.program] : []
     const idx = updated.findIndex((s: any) => s.id === session.id)
     if (idx >= 0) updated[idx] = session
@@ -390,7 +400,12 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     return ok
   }
 
-  const deleteSession = async (id: number) => {
+  const deleteSession = async (id: number, ctx: "camp" | "draft" = "camp") => {
+    if (ctx === "draft") {
+      if (!window.confirm(t("confirmDel"))) return
+      setDraft(d => ({ ...d, program: (d.program || []).filter((z: any) => z.id !== id) }))
+      return
+    }
     if (!current?.id) return
     if (!window.confirm(t("confirmDel"))) return
     const updated = (current.program || []).filter((s: any) => s.id !== id)
@@ -736,7 +751,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
                 <h3 className="cd-disp">{t("tabSessions")}</h3>
                 <p>{x("progSub")}</p>
               </div>
-              {canManage && <button className="cd-red" onClick={startAddSession}>+  {t("addSession")}</button>}
+              {canManage && <button className="cd-red" onClick={() => startAddSession()}>+  {t("addSession")}</button>}
             </div>
             <div className="cd-filters">
               <span className="cd-btn sm" style={{ whiteSpace: "pre" }}>{x("allSessions")}  ·  {sessions.length}</span>
@@ -824,18 +839,19 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     const sess: any = editingSession || { id: 0, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "" }
     const upd = (patch: Partial<Session>) => setEditingSession(prev => prev ? { ...prev, ...patch } : null)
     const adding = isAddingSession || !sess.id
+    const campRef: Stage | null = sessCtx === "draft" ? draft : current
     const setFlow = (i: number, patch: any) => setEditingSession(prev => { if (!prev) return prev; const flow = [...(prev.flow || [])]; flow[i] = { ...flow[i], ...patch }; return { ...prev, flow } })
     return (
       <div className="cd">
         <style>{CD_CSS}</style>
         <div className="cd-bar" style={{ paddingBlock: 18 }}>
           <button className="cd-iconbtn" onClick={cancelSession} aria-label={t("back")}><span className="cd-ico"><ChevronLeft {...IC} className="flip" /></span></button>
-          <h1 className="cd-disp cd-ital">{current?.name || ""}</h1>
+          <h1 className="cd-disp cd-ital">{campRef?.name || ""}</h1>
           <span className="cd-tiny" style={{ textTransform: "uppercase" }}>{x("staffSpace")}</span>
           <ThemeToggle className="p-2" />
         </div>
         <div className="cd-wrap" style={{ paddingTop: 30, paddingBottom: 28, display: "flex", flexDirection: "column", gap: 12 }}>
-          <button className="cd-iconbtn" onClick={cancelSession} style={{ color: "var(--cd-dim)", fontSize: 12, whiteSpace: "pre" }}>←  {current?.name}  /  {t("tabSessions")}</button>
+          <button className="cd-iconbtn" onClick={cancelSession} style={{ color: "var(--cd-dim)", fontSize: 12, whiteSpace: "pre" }}>←  {campRef?.name}  /  {t("tabSessions")}</button>
           <h2 className="cd-disp cd-ital" style={{ margin: 0, fontSize: 44, lineHeight: 1.2, textTransform: "uppercase" }}>{adding ? t("addSession") : t("editSession")}</h2>
           <p style={{ margin: 0, fontSize: 14, color: "var(--cd-dim)" }}>{x("formSub")}</p>
         </div>
@@ -846,9 +862,9 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
               <div><label className="cd-lab">{t("infoTitle")} *</label><input className="cd-field" value={sess.title} placeholder={t("infoTitlePh")} onChange={e => upd({ title: e.target.value })} /></div>
               <div className="cd-fgrid">
                 <div><label className="cd-lab">{t("infoDate")} *</label><input className="cd-field" type="date" value={sess.date} onChange={e => upd({ date: e.target.value })} /></div>
-                <div><label className="cd-lab">{t("infoPlace")}</label><input className="cd-field" value={sess.place || ""} placeholder={current?.location || x("placePh")} onChange={e => upd({ place: e.target.value })} /></div>
+                <div><label className="cd-lab">{t("infoPlace")}</label><input className="cd-field" value={sess.place || ""} placeholder={campRef?.location || x("placePh")} onChange={e => upd({ place: e.target.value })} /></div>
               </div>
-              {current?.startDate && <p className="cd-hint">{x("period", { a: fmtCampRange(current) })}</p>}
+              {campRef?.startDate && <p className="cd-hint">{x("period", { a: fmtCampRange(campRef!) })}</p>}
               <div className="cd-fgrid">
                 <div><label className="cd-lab">{t("infoStart")} *</label><input className="cd-field" type="time" value={sess.time} onChange={e => upd({ time: e.target.value })} /></div>
                 <div><label className="cd-lab">{t("infoEnd")}</label><input className="cd-field" type="time" value={sess.endTime || ""} onChange={e => upd({ endTime: e.target.value })} /></div>
@@ -940,88 +956,149 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     )
   }
 
-  // ─── EDIT / NEW CAMP ───
+  // ─── EDIT / NEW CAMP (Figma style: info, players, staff, training sessions) ───
   if (view === "campEdit") {
     const clashWarnings = draft.players.flatMap(id => {
       const c = clashOf(id)
       const m = members.find(x => x.id === id)
       return c.length && m ? [t("clashWarn", { name: m.name, camps: c.map(x => x.name || "—").join(", ") })] : []
     })
+    const staffPool = members.filter(m => m.name && (m.role || "").toUpperCase() !== "PLAYERS")
+    const sq = pq.trim().toLowerCase()
+    const staffVisible = staffPool.filter(m => !sq || `${m.name} ${m.position || ""} ${m.role || ""}`.toLowerCase().includes(sq))
+    const toggleStaff = (id: number) => setDraft(d => ({
+      ...d,
+      staff: (d.staff || []).includes(id) ? d.staff.filter(v => v !== id) : [...(d.staff || []), id],
+      staffRoles: (d.staff || []).includes(id) ? (d.staffRoles || []).filter(r => r.memberId !== id) : (d.staffRoles || []),
+    }))
+    const setStaffRole = (id: number, role: string) => setDraft(d => {
+      const rest = (d.staffRoles || []).filter(r => r.memberId !== id)
+      return { ...d, staffRoles: role ? [...rest, { memberId: id, role }] : rest }
+    })
+    const dSessions = [...(draft.program || [])].sort((a: any, b: any) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`))
+    const back = () => setView(current ? "detail" : "list")
+    const checkbox = (on: boolean) => (
+      <span style={{ width: 20, height: 20, borderRadius: 5, border: `1px solid ${on ? "var(--cd-red)" : "var(--cd-fline)"}`, background: on ? "var(--cd-red)" : "transparent", color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{on && <Check size={13} />}</span>
+    )
+    const listBox: React.CSSProperties = { maxHeight: 300, overflowY: "auto", border: "1px solid var(--cd-line)", borderRadius: 8, background: "var(--cd-field)" }
+    const rowBtn: React.CSSProperties = { width: "100%", display: "flex", alignItems: "center", gap: 12, padding: "10px 12px", background: "none", border: 0, borderBottom: "1px solid var(--cd-line)", color: "var(--cd-text)", textAlign: "start" }
     return (
-    <div className="min-h-screen flex flex-col">
-      <Bar backLabel={t("back")} title={current ? t("edit") : t("newCamp")} onBack={() => setView(current ? "detail" : "list")} />
-      <div className="max-w-3xl w-full mx-auto px-4 sm:px-6 py-6 space-y-5">
-        <div>
-          <label className={label}>{t("name")}</label>
-          <input className={input} value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} />
+      <div className="cd">
+        <style>{CD_CSS}</style>
+        <CdBar title={current ? current.name || t("edit") : t("newCamp")} onBack={back} />
+        <div className="cd-wrap" style={{ paddingTop: 30, paddingBottom: 24, display: "flex", flexDirection: "column", gap: 10 }}>
+          <h2 className="cd-disp cd-ital" style={{ margin: 0, fontSize: 44, lineHeight: 1.2, textTransform: "uppercase" }}>{current ? t("edit") : t("newCamp")}</h2>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--cd-dim)" }}>{x("campFormSub")}</p>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div><label className={label}>{t("start")}</label><DatePicker variant="stage" value={draft.startDate} onChange={(v: string) => setDraft({ ...draft, startDate: v, endDate: draft.endDate && draft.endDate >= v ? draft.endDate : v })} /></div>
-          <div><label className={label}>{t("end")}</label><DatePicker variant="stage" value={draft.endDate} onChange={(v: string) => setDraft({ ...draft, endDate: v })} /></div>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div><label className={label}>{t("place")}</label><input className={input} value={draft.location} onChange={e => setDraft({ ...draft, location: e.target.value })} /></div>
-          <div><label className={label}>{t("country")}</label><input className={input} value={draft.country} onChange={e => setDraft({ ...draft, country: e.target.value })} /></div>
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-2">
-            <label className={`${label} mb-0`}>{t("squad")} · {t("selected", { n: draft.players.length })}</label>
-            <div className="flex gap-3 text-[10px] font-black uppercase tracking-wider">
-              <button onClick={() => setDraft(d => ({ ...d, players: Array.from(new Set([...d.players, ...visiblePlayers.map(m => m.id)])) }))} className="text-[var(--acc-gold)]">{t("all")}</button>
-              <button onClick={() => setDraft(d => ({ ...d, players: [] }))} className="text-[var(--c-textDim)]">{t("clear")}</button>
-            </div>
-          </div>
-          <div className="relative mb-2">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--c-textDim)]" />
-            <input value={pq} onChange={e => setPq(e.target.value)} placeholder={t("searchPlayers")} className={`${input} pl-9`} />
-          </div>
-          <div className="max-h-[360px] overflow-y-auto rounded-xl border border-[rgba(var(--line-rgb),.15)] divide-y divide-[rgba(var(--line-rgb),.08)]">
-            {visiblePlayers.map(m => {
-              const on = draft.players.includes(m.id)
-              const clash = on && clashOf(m.id).length > 0
-              return (
-                <button key={m.id} onClick={() => togglePlayer(m.id)} className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-[var(--c-panel3)]">
-                  <span className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${on ? "bg-[#E30613] border-[#E30613] text-white" : "border-[rgba(var(--line-rgb),.35)]"}`}>{on && <Check size={13} />}</span>
-                  <span className="text-[13px] font-bold text-[var(--c-text)] flex-1 truncate">{m.name}</span>
-                  {clash && <span className="text-[9px] font-black uppercase tracking-wider text-[var(--acc-red)]">!</span>}
-                  <span className="text-[10px] font-semibold text-[var(--c-textDim)] uppercase">{m.position || ""}</span>
-                </button>
-              )
-            })}
-          </div>
-          {clashWarnings.length > 0 && (
-            <div className="mt-2 p-3 rounded-xl bg-[#E30613]/10 border border-[#E30613]/30 space-y-1">
-              {clashWarnings.map(w => <p key={w} className="text-[11px] font-semibold text-[var(--acc-red)]">{w}</p>)}
-            </div>
-          )}
-        </div>
-
-        <div>
-          <button onClick={() => setMore(v => !v)} className="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-[var(--c-textDim)]">
-            <ChevronDown size={14} className={`transition-transform ${more ? "rotate-180" : ""}`} />{t("more")}
-          </button>
-          {more && (
-            <div className="mt-3 space-y-3">
-              <div><label className={label}>{t("hotel")}</label><input className={input} value={draft.hotel} onChange={e => setDraft({ ...draft, hotel: e.target.value })} /></div>
-              <div className="grid grid-cols-2 gap-3">
-                <div><label className={label}>{t("arrival")}</label><DatePicker variant="stage" value={draft.arrivalDate} onChange={(v: string) => setDraft({ ...draft, arrivalDate: v })} /></div>
-                <div><label className={label}>{t("departure")}</label><DatePicker variant="stage" value={draft.departureDate} onChange={(v: string) => setDraft({ ...draft, departureDate: v })} /></div>
+        <div className="cd-wrap cd-ws" style={{ paddingBottom: 40 }}>
+          <div className="main" style={{ flexBasis: 680 }}>
+            <div className="cd-card f">
+              <div className="cd-cardh"><h4 className="cd-disp">{x("campInfo")}</h4><span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{x("required")}</span></div>
+              <div><label className="cd-lab">{t("name")} *</label><input className="cd-field" value={draft.name} onChange={e => setDraft({ ...draft, name: e.target.value })} /></div>
+              <div className="cd-fgrid">
+                <div><label className="cd-lab">{t("start")} *</label><input className="cd-field" type="date" value={draft.startDate} onChange={e => setDraft({ ...draft, startDate: e.target.value, endDate: draft.endDate && draft.endDate >= e.target.value ? draft.endDate : e.target.value })} /></div>
+                <div><label className="cd-lab">{t("end")}</label><input className="cd-field" type="date" min={draft.startDate || undefined} value={draft.endDate} onChange={e => setDraft({ ...draft, endDate: e.target.value })} /></div>
               </div>
-              {current && <p className="text-[11px] text-[var(--c-textDim)]">{t("kept")}</p>}
+              <div className="cd-fgrid">
+                <div><label className="cd-lab">{t("place")}</label><input className="cd-field" value={draft.location} onChange={e => setDraft({ ...draft, location: e.target.value })} /></div>
+                <div><label className="cd-lab">{t("country")}</label><input className="cd-field" value={draft.country} onChange={e => setDraft({ ...draft, country: e.target.value })} /></div>
+              </div>
+              <button type="button" onClick={() => setMore(v => !v)} style={{ background: "none", border: 0, color: "var(--cd-dim)", fontSize: 12, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6, alignSelf: "flex-start" }}>
+                <ChevronDown size={14} style={{ transform: more ? "rotate(180deg)" : undefined }} />{t("more")}
+              </button>
+              {more && (
+                <>
+                  <div><label className="cd-lab">{t("hotel")}</label><input className="cd-field" value={draft.hotel} onChange={e => setDraft({ ...draft, hotel: e.target.value })} /></div>
+                  <div className="cd-fgrid">
+                    <div><label className="cd-lab">{t("arrival")}</label><input className="cd-field" type="date" value={draft.arrivalDate} onChange={e => setDraft({ ...draft, arrivalDate: e.target.value })} /></div>
+                    <div><label className="cd-lab">{t("departure")}</label><input className="cd-field" type="date" value={draft.departureDate} onChange={e => setDraft({ ...draft, departureDate: e.target.value })} /></div>
+                  </div>
+                  {current && <p className="cd-hint">{t("kept")}</p>}
+                </>
+              )}
             </div>
-          )}
-        </div>
 
-        <div className="flex gap-3 pt-2">
-          <button disabled={busy} onClick={save} className="flex-1 sm:flex-none px-6 py-3 rounded-xl bg-[#E30613] text-white text-[12px] font-black uppercase tracking-wider hover:brightness-110 disabled:opacity-50">{busy ? t("saving") : t("save")}</button>
-          <button onClick={() => setView(current ? "detail" : "list")} className="px-5 py-3 rounded-xl border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] text-[12px] font-black uppercase tracking-wider"><X size={14} className="inline -mt-0.5 mr-1" />{t("cancel")}</button>
-          {current?.id && onDelete && (
-            <button disabled={busy} onClick={remove} className="sm:ml-auto px-5 py-3 rounded-xl border border-[rgba(var(--line-rgb),.25)] text-[var(--acc-red)] text-[12px] font-black uppercase tracking-wider hover:bg-[var(--c-panel3)] disabled:opacity-50"><Trash2 size={14} className="inline -mt-0.5 mr-1" />{t("del")}</button>
-          )}
+            <div className="cd-card f">
+              <div className="cd-cardh"><h4 className="cd-disp">{t("squad")}</h4><span style={{ fontSize: 11, fontWeight: 600, color: "var(--cd-dim)" }}>{t("selected", { n: draft.players.length })}</span></div>
+              <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                <input className="cd-field" style={{ flex: 1 }} value={pq} onChange={e => setPq(e.target.value)} placeholder={t("searchPlayers")} />
+                <button type="button" className="cd-btn sm" onClick={() => setDraft(d => ({ ...d, players: Array.from(new Set([...d.players, ...visiblePlayers.map(m => m.id)])) }))}>{t("all")}</button>
+                <button type="button" className="cd-btn sm" onClick={() => setDraft(d => ({ ...d, players: [] }))}>{t("clear")}</button>
+              </div>
+              <div style={listBox}>
+                {visiblePlayers.map(m => {
+                  const on = draft.players.includes(m.id)
+                  const clash = on && clashOf(m.id).length > 0
+                  return (
+                    <button key={m.id} type="button" onClick={() => togglePlayer(m.id)} style={rowBtn}>
+                      {checkbox(on)}
+                      <span style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</span>
+                      {clash && <span style={{ fontSize: 11, fontWeight: 700, color: "var(--cd-pink)" }}>!</span>}
+                      <span style={{ fontSize: 10, color: "var(--cd-dim)", textTransform: "uppercase" }}>{m.position || ""}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              {clashWarnings.length > 0 && (
+                <div style={{ padding: 12, borderRadius: 8, background: "var(--cd-act)", border: "1px solid var(--cd-red)", display: "flex", flexDirection: "column", gap: 4 }}>
+                  {clashWarnings.map(w => <p key={w} style={{ margin: 0, fontSize: 11, fontWeight: 600, color: "var(--cd-pink)" }}>{w}</p>)}
+                </div>
+              )}
+            </div>
+
+            <div className="cd-card f">
+              <div className="cd-cardh"><h4 className="cd-disp">{t("tabStaff")}</h4><span style={{ fontSize: 11, fontWeight: 600, color: "var(--cd-dim)" }}>{t("selected", { n: (draft.staff || []).length })}</span></div>
+              <p style={{ margin: 0, fontSize: 12, color: "var(--cd-dim)", lineHeight: 1.45 }}>{x("staffSub")}</p>
+              {staffPool.length === 0 ? <p style={{ margin: 0, fontSize: 12, color: "var(--cd-dim)" }}>{x("noStaffMembers")}</p> : (
+                <div style={listBox}>
+                  {staffVisible.map(m => {
+                    const on = (draft.staff || []).includes(m.id)
+                    const role = (draft.staffRoles || []).find(r => r.memberId === m.id)?.role || ""
+                    return (
+                      <div key={m.id} style={{ ...rowBtn, cursor: "default" }}>
+                        <button type="button" onClick={() => toggleStaff(m.id)} style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0, background: "none", border: 0, color: "var(--cd-text)", textAlign: "start", padding: 0 }}>
+                          {checkbox(on)}
+                          <span style={{ minWidth: 0 }}>
+                            <span style={{ display: "block", fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{m.name}</span>
+                            <span style={{ display: "block", fontSize: 10, color: "var(--cd-dim)" }}>{m.position || m.role || ""}</span>
+                          </span>
+                        </button>
+                        {on && <input className="cd-field" style={{ width: 170, padding: 8, fontSize: 12 }} value={role} placeholder={x("staffRolePh")} onChange={e => setStaffRole(m.id, e.target.value)} />}
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div className="cd-card f">
+              <div className="cd-cardh"><h4 className="cd-disp">{t("tabSessions")}</h4><span style={{ fontSize: 11, fontWeight: 600, color: "var(--cd-dim)" }}>{dSessions.length}</span></div>
+              <p style={{ margin: 0, fontSize: 12, color: "var(--cd-dim)", lineHeight: 1.45 }}>{x("sessionsSub")}</p>
+              {dSessions.map((s: any, i: number) => {
+                const dp = dayParts(s.date)
+                return (
+                  <div key={s.id} className="cd-sess" style={{ padding: 14, gap: 14 }}>
+                    <div className="cd-date" style={{ width: 52, padding: 8 }}><b className="cd-disp" style={{ fontSize: 22 }}>{dp.d}</b><span>{dp.m}</span></div>
+                    <div className="cd-sum" style={{ gap: 2 }}>
+                      <div className="h"><span className="n cd-disp" style={{ fontSize: 19 }}>{s.title || "—"}</span><span className="k">/ {String(i + 1).padStart(2, "0")}</span></div>
+                      <div className="m">{[s.time ? `${s.time}${s.endTime ? ` – ${s.endTime}` : ""}` : "", s.place].filter(Boolean).join("  ·  ")}</div>
+                    </div>
+                    <button type="button" className="cd-btn sm" onClick={() => startEditSession(s, "draft")}><Pencil size={14} /></button>
+                    <button type="button" className="cd-btn sm" style={{ color: "var(--cd-pink)" }} onClick={() => deleteSession(s.id, "draft")}><Trash2 size={14} /></button>
+                  </div>
+                )
+              })}
+              <div><button type="button" className="cd-red" onClick={() => startAddSession("draft")}>+  {t("addSession")}</button></div>
+            </div>
+          </div>
+        </div>
+        <div className="cd-wrap cd-formbar">
+          <p>{x("required")}</p>
+          {current?.id && onDelete && <button type="button" className="cd-btn sm" style={{ color: "var(--cd-pink)", padding: 13 }} disabled={busy} onClick={remove}>{t("del")}</button>}
+          <button type="button" className="cd-btn sm" style={{ padding: 13 }} onClick={back}>{t("cancel")}</button>
+          <button type="button" className="cd-red" style={{ padding: 13 }} disabled={busy} onClick={save}>{busy ? t("saving") : current ? t("save") : x("createCamp")}</button>
         </div>
         {Toast}
-      </div>
       </div>
     )
   }
