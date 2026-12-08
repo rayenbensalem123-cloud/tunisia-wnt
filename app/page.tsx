@@ -2251,7 +2251,7 @@ export default function EliteSquadApp() {
                   {injuries.length===0&&<p className="text-[14px] text-[var(--c-textDim)] py-6 text-center">{tr.misc.noMedicalHistory}</p>}
                   {injuries.map((inj:any)=>{
                     const colors=inj.status==="active"?{bg:"bg-[#e3062c]/5",border:"border-[#e3062c]/40",text:"text-[#ff4f66]",pill:"bg-[#e3062c] text-white"}
-                      :inj.status==="recovering"?{bg:"bg-[#f6c744]/5",border:"border-[#f6c744]/40",text:"text-[#f6c744]",pill:"bg-[#f6c744] text-[var(--c-bg)]"}
+                      :inj.status==="recovering"?{bg:"bg-[#f6c744]/5",border:"border-[#f6c744]/40",text:"text-[#f6c744]",pill:"bg-[#f6c744] text-[#0c1f3d]"}
                       :{bg:"bg-[var(--c-deep)]",border:"border-[rgba(var(--line-rgb),.14)]",text:"text-[var(--c-textMid)]",pill:"bg-[var(--c-surface)] text-[var(--c-textDim)] border border-[rgba(var(--line-rgb),.18)]"}
                     return(
                       <div key={inj.id} className={`rounded-lg border ${colors.border} ${colors.bg} p-3 ${inj.status==="recovered"?'opacity-70':''}`}>
@@ -3783,7 +3783,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   </div>
                 <div className="flex items-center gap-3 shrink-0">
                   {h2h&&<div className="flex items-center gap-1">
-                    <span className="w-9 h-7 rounded-lg bg-[#f6c744] text-[var(--c-bg)] text-[12px] font-black flex items-center justify-center">{h2h.w}W</span>
+                    <span className="w-9 h-7 rounded-lg bg-[#f6c744] text-[#0c1f3d] text-[12px] font-black flex items-center justify-center">{h2h.w}W</span>
                     <span className="w-9 h-7 rounded-lg bg-[rgba(var(--line-rgb),.1)] border border-[rgba(var(--line-rgb),.2)] text-[var(--c-textBlue)] text-[12px] font-black flex items-center justify-center">{h2h.d}D</span>
                     <span className="w-9 h-7 rounded-lg bg-[#e3062c] text-white text-[12px] font-black flex items-center justify-center">{h2h.l}L</span>
                   </div>}
@@ -3798,7 +3798,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               {filteredMatches.length===0&&(
                 <div className="flex flex-col items-center justify-center py-20 gap-4">
                   <div className="w-16 h-16 rounded-2xl bg-[#e3062c]/10 border border-[#e3062c]/25 flex items-center justify-center"><Calendar size={26} className="text-[#ff4f66]/70"/></div>
-                  <p className="text-[12px] font-black uppercase tracking-[0.3em] text-zinc-400 opacity-40">{tr.history.noMatches}</p>
+                  <p className="text-[12px] font-black uppercase tracking-[0.3em] text-zinc-400">{tr.history.noMatches}</p>
                 </div>
               )}
               {filteredMatches.map(match=>{
@@ -3808,14 +3808,14 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 const isWin=!isNaN(a)&&!isNaN(b)&&a>b
                 const isDraw=!isNaN(a)&&!isNaN(b)&&a===b
                 const isLoss=!isNaN(a)&&!isNaN(b)&&a<b
-                const scoreBg=isWin?'bg-[#f6c744] text-[var(--c-bg)]':isDraw?'bg-[var(--c-surface)] border border-[rgba(var(--line-rgb),.22)] text-[var(--c-textBlue)]':isLoss?'bg-[#e3062c] text-white':'bg-[var(--c-surface)] text-[var(--c-textDim)]'
+                const scoreBg=isWin?'bg-[#f6c744] text-[#0c1f3d]':isDraw?'bg-[var(--c-surface)] border border-[rgba(var(--line-rgb),.22)] text-[var(--c-textBlue)]':isLoss?'bg-[#e3062c] text-white':'bg-[var(--c-surface)] text-[var(--c-textDim)]'
                 return(
                 <div key={match.id} className={`rounded-xl bg-[var(--c-deep)] overflow-hidden shadow-md border ${isWin?'border-[rgba(246,199,68,.28)]':isLoss?'border-[rgba(227,6,44,.35)]':'border-[rgba(var(--line-rgb),.14)]'}`}>
                   <button onClick={()=>setSelMatch(selMatch?.id===match.id?null:match)} className="w-full text-left transition-all hover:bg-[var(--c-surface)]">
                     {/* Scoreboard bar */}
                     <div className="flex items-center px-4 py-2.5 border-b border-[rgba(var(--line-rgb),.1)]">
                       <div className="flex items-center gap-2.5 flex-1 min-w-0">
-                        <span className={`text-[10px] font-black tracking-wider px-2 py-0.5 rounded-md shrink-0 ${isWin?'bg-[#f6c744] text-[var(--c-bg)]':isLoss?'bg-[#e3062c] text-white':isDraw?'bg-[rgba(var(--line-rgb),.15)] text-[var(--c-textBlue)]':'bg-[rgba(var(--line-rgb),.1)] text-[var(--c-textDim)]'}`}>{isWin?'WIN':isLoss?'LOSS':isDraw?'DRAW':'—'}</span>
+                        <span className={`text-[10px] font-black tracking-wider px-2 py-0.5 rounded-md shrink-0 ${isWin?'bg-[#f6c744] text-[#0c1f3d]':isLoss?'bg-[#e3062c] text-white':isDraw?'bg-[rgba(var(--line-rgb),.15)] text-[var(--c-textBlue)]':'bg-[rgba(var(--line-rgb),.1)] text-[var(--c-textDim)]'}`}>{isWin?'WIN':isLoss?'LOSS':isDraw?'DRAW':'—'}</span>
                         <div className="flex items-center gap-1.5 text-xs font-bold">
                           <span className="text-[var(--c-textBlue)]">{fmtDateWords(match.date)}</span>
                           {match.competition&&<><span className="text-[#3a4a63]">·</span><span className="text-[var(--c-textMid)]">{match.competition}</span></>}

@@ -434,11 +434,16 @@ html[data-theme="light"] .ftf-portal button[class*="hover:bg-zinc"]:hover {
   color: #0f172a !important;
 }
 
-/* Modals — light panels */
-html[data-theme="light"] .ftf-portal .fixed.inset-0 > div:not(.absolute):not(.pointer-events-none) {
+/* Modals — light panels: white surface, slate border, layered elevation and a
+   crisp red hairline at the top edge. The veil drops from near-black to a soft
+   slate scrim so the page behind reads as dimmed, not pitch-dark. */
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none):not(.match-sheet-print)[class*="bg-black"] {
+  background: rgba(15,23,42,.46) !important;
+}
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.match-sheet-print) > div:not(.absolute):not(.pointer-events-none) {
   background: #ffffff !important;
   border-color: #e2e8f0 !important;
-  box-shadow: 0 28px 80px rgba(15,23,42,.18) !important;
+  box-shadow: inset 0 2px 0 0 #e3062c, 0 32px 80px rgba(15,23,42,.18), 0 4px 14px rgba(15,23,42,.08) !important;
 }
 html[data-theme="light"] .ftf-portal .fixed.inset-0 input,
 html[data-theme="light"] .ftf-portal .fixed.inset-0 select,
@@ -459,13 +464,16 @@ html[data-theme="light"] .player-squad-card:hover {
 }
 
 /* ── PM (profile modal) system — light overrides ── */
-html[data-theme="light"] .pm-backdrop { background: rgba(15,23,42,.45); }
-html[data-theme="light"] .pm-panel { background: #ffffff; border-color: #e2e8f0; box-shadow: 0 28px 60px rgba(15,23,42,.12); }
-html[data-theme="light"] .pm-head { border-bottom-color: #e2e8f0; }
+html[data-theme="light"] .pm-backdrop { background: rgba(15,23,42,.46); backdrop-filter: blur(6px); }
+html[data-theme="light"] .pm-panel {
+  background: #ffffff; border-color: #e2e8f0;
+  box-shadow: inset 0 2px 0 0 #e3062c, 0 32px 80px rgba(15,23,42,.18), 0 4px 14px rgba(15,23,42,.08);
+}
+html[data-theme="light"] .pm-head { border-bottom-color: #e8edf4; background: linear-gradient(180deg, #fbfcff, #ffffff); }
 html[data-theme="light"] .pm-title { color: #0f172a; }
 html[data-theme="light"] .pm-sub { color: #64748b; }
-html[data-theme="light"] .pm-close { color: #94a3b8; }
-html[data-theme="light"] .pm-close:hover { color: #0f172a; background: #f1f5f9; border-color: #e2e8f0; }
+html[data-theme="light"] .pm-close { color: #64748b; background: #f8fafc; border-color: #e2e8f0; }
+html[data-theme="light"] .pm-close:hover { color: #0f172a; background: #f1f5f9; border-color: #cbd5e1; }
 html[data-theme="light"] .pm-body { color: #334155; }
 html[data-theme="light"] .pm-foot { border-top-color: #e2e8f0; background: #f8fafc; }
 html[data-theme="light"] .pm-label { color: #64748b; }
@@ -486,6 +494,52 @@ html[data-theme="light"] .pm-tile-lbl { color: #64748b; }
 html[data-theme="light"] .pm-dim { color: #94a3b8; }
 html[data-theme="light"] .pm-hr { background: #e2e8f0; }
 html[data-theme="light"] .pm-note { color: #64748b; }
+html[data-theme="light"] .pm-chip-on { background: #e3062c; border-color: #e3062c; color: #ffffff; }
+html[data-theme="light"] .pm-chip-on:hover { color: #ffffff; border-color: #c2253c; }
+html[data-theme="light"] .pm-btn-soft { background: rgba(227,6,44,.08); color: #c2253c; border-color: rgba(227,6,44,.32); }
+html[data-theme="light"] .pm-btn-soft:hover { background: rgba(227,6,44,.14); color: #9f1239; border-color: rgba(227,6,44,.45); }
+html[data-theme="light"] .pm-ok { color: #15803d; }
+html[data-theme="light"] .pm-warn { color: #a16207; }
+html[data-theme="light"] .pm-err { color: #dc2626; }
+html[data-theme="light"] .pm-dim { color: #64748b; }
+html[data-theme="light"] .pm-tile { box-shadow: 0 1px 2px rgba(15,23,42,.05); }
+html[data-theme="light"] .pm-scroll { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+html[data-theme="light"] .pm-scroll::-webkit-scrollbar { width: 8px; }
+html[data-theme="light"] .pm-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
+html[data-theme="light"] .pm-scroll::-webkit-scrollbar-track { background: transparent; }
+
+/* ── Light theme: readable text inside popups & modals ──
+   Modal panels are white in light mode, where the dark-theme neon accents
+   (mint / amber / sky / salmon) and the zinc grays wash out. Swap them for
+   their accessible light-theme counterparts — scoped to modal subtrees only,
+   so the main screens are untouched. `bg-*` classes are never matched. */
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-zinc-400,
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-zinc-400 { color: #54667c !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-zinc-500,
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-zinc-500 { color: #475569 !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-zinc-600,
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-zinc-600 { color: #334155 !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[var\(--c-textMid\)\],
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[var\(--c-textMid\)\] { color: #54667c !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[var\(--c-textFaint\)\],
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[var\(--c-textFaint\)\] { color: #54667c !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[var\(--c-textDim\)\],
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[var\(--c-textDim\)\] { color: #54667c !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#ff4f66\],
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#ff4f66\]\/70,
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#ff5f72\],
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#ff6b7a\],
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[\#ff4f66\],
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[\#ff4f66\]\/70,
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[\#ff5f72\] { color: #e3062c !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#7fd6a8\],
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#7fd6a8\]\/30,
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[\#7fd6a8\] { color: #15803d !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#f6c744\],
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[\#f6c744\] { color: #a16207 !important; }
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#7ec3ff\],
+html[data-theme="light"] .ftf-portal .fixed.inset-0:not(.pointer-events-none) .text-\[\#2d8cff\],
+html[data-theme="light"] .ftf-portal .pm-backdrop .text-\[\#7ec3ff\] { color: #1d4ed8 !important; }
 
 /* ── FED entry screens — lighter in light mode ── */
 html[data-theme="light"] .fed-screen {
