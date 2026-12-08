@@ -1757,7 +1757,7 @@ export default function EliteSquadApp() {
         {(()=>{const numCounters: Record<string, number> = { GOALKEEPER: 0, DEFENDER: 0, MIDFIELDER: 0, FORWARD: 0, STAFF: 0 }
         return filtered.map((m,i)=>{
           const cs=getCardStatus(m)
-          const counterKey=m.role==="PLAYERS" ? ((m.position||"FORWARD") in numCounters ? m.position : "FORWARD") : "STAFF"
+          const counterKey=m.role==="PLAYERS" ? ((m.position||"FORWARD") in numCounters ? (m.position||"FORWARD") : "FORWARD") : "STAFF"
           const autoN = ++numCounters[counterKey]
           const n = m.jerseyNumber != null && m.jerseyNumber !== "" ? Number(m.jerseyNumber) : autoN
           return(
