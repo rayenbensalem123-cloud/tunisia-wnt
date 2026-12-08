@@ -1257,6 +1257,12 @@ export default function EliteSquadApp() {
     return n+sc.reduce((a:number,s:any)=>a+(s&&s.playerId===id?(Number(s.goals)||1):0),0)
   },0)
   const goalsFor=(m:any)=>Math.max(matchGoalsFor(m.id),Number(m.goals)||0)
+  // Per-match goal log: every goal she scored in this category's tracked
+  // matches, with the opponent it was scored against.
+  const goalsLogFor=(id:number)=>catMatches.map((m:any)=>{
+    const sc=(Array.isArray(m.scorers)?m.scorers:[]).find((s:any)=>s&&s.playerId===id)
+    return sc?{matchId:m.id,date:m.date||"",opponent:m.opponent||"—",competition:m.competition||"",goals:Number(sc.goals)||1}:null
+  }).filter((e:any)=>e!=null).sort((a:any,b:any)=>String(a.date).localeCompare(String(b.date)))
 
   // ── STATS DASHBOARD ──
   const StatsView = () => {
@@ -1266,6 +1272,10 @@ export default function EliteSquadApp() {
     const topScorers = squad.map(p=>({...p,goals:goalsFor(p)})).filter(p=>p.goals>0).sort((a,b)=>b.goals-a.goals).slice(0,5)
     const topAssists = [...squad].sort((a,b)=>(b.assists||0)-(a.assists||0)).slice(0,5)
     const topCaps = [...squad].sort((a,b)=>capsFor(b)-capsFor(a)).slice(0,5)
+    // Scorers with the opponents they scored against, most prolific first.
+    const goalsLog = squad.map(p=>({p,entries:goalsLogFor(p.id)})).filter(x=>x.entries.length>0)
+      .map(x=>({...x,total:x.entries.reduce((n:number,e:any)=>n+e.goals,0)}))
+      .sort((a,b)=>b.total-a.total||String(a.p.name).localeCompare(String(b.p.name)))
     const recent = s.series.slice(-5).map(p=>p.outcome)
     const posCount = {GOALKEEPER:0,DEFENDER:0,MIDFIELDER:0,FORWARD:0}
     squad.forEach(p=>{if(p.position in posCount)posCount[p.position as keyof typeof posCount]++})
@@ -1363,6 +1373,26 @@ export default function EliteSquadApp() {
                   <span className={`text-[13px] font-black tabular-nums ${i===0?gGold:"text-zinc-500"}`}>{String((p as any)[board.key]||0)}</span>
                 </div>
               ))}
+            </div>
+          ))}
+        </div>
+
+        {/* ── BAND 3b: goals scored, and against whom ── */}
+        <div className={`${CARD} p-3.5`}>
+          <div className={STRIP}/>
+          <p className="text-[10.5px] font-black uppercase tracking-[.2em] text-zinc-600 flex items-center gap-2 mb-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#7fd6a8]"/>{tr.misc.goalsByOpponent}</p>
+          {goalsLog.length===0&&<p className="text-[12px] text-zinc-400 py-4 text-center">{tr.misc.noDataYet}</p>}
+          {goalsLog.map(({p,entries,total})=>(
+            <div key={p.id} onClick={()=>setSelMember(p)} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2 border-t border-zinc-100 first:border-t-0 cursor-pointer group">
+              <span className="text-[13px] font-bold text-zinc-800 truncate w-44 group-hover:text-[#E30613] transition-colors">{p.name}</span>
+              <span className="text-[13px] font-black tabular-nums text-[#E30613] w-6 text-center">{total}</span>
+              <div className="flex flex-wrap gap-1.5 flex-1">
+                {entries.map((e:any)=>(
+                  <span key={e.matchId} className="text-[10px] font-bold px-2 py-1 rounded-md bg-zinc-100 text-zinc-600 tabular-nums">
+                    {fmtDateWords(e.date)} {tr.misc.versus} {e.opponent} · {e.goals}⚽
+                  </span>
+                ))}
+              </div>
             </div>
           ))}
         </div>
@@ -1944,6 +1974,21 @@ export default function EliteSquadApp() {
                     {cs==="suspended"?<Ban size={14}/>:<AlertTriangle size={14}/>}
                     {cs==="suspended"?tr.profile.suspended:tr.profile.oneMoreSuspended}
                   </div>
+                )}
+
+                {/* Goals scored, and against whom */}
+                {isPlayer&&goalsLogFor(selMember.id).length>0&&(
+                  <section>
+                    <p className="pm-label mb-1.5">{tr.misc.goalsByOpponent}</p>
+                    <div className="rounded-lg border border-[rgba(var(--line-rgb),.14)] bg-[var(--c-deep)] divide-y divide-[rgba(var(--line-rgb),.1)]">
+                      {goalsLogFor(selMember.id).map((e:any)=>(
+                        <div key={e.matchId} className="flex items-center justify-between gap-3 px-3 py-2">
+                          <span className="text-[12.5px] font-bold text-[var(--c-text)] truncate">{fmtDateWords(e.date)} <span className="font-black uppercase tracking-[.14em] text-[10px] text-[var(--c-textDim)]">{tr.misc.versus}</span> {e.opponent}</span>
+                          <span className="text-[12px] font-black tabular-nums text-[#e3062c] shrink-0">{e.goals}⚽</span>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
                 )}
 
                 {isPlayer&&(
