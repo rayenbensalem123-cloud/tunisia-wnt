@@ -9,7 +9,7 @@ import { authHeaders } from "@/lib/auth-headers"
 import { openStored } from "@/components/stored-file"
 import { useTranslate } from "@/lib/language-context"
 import { clashingCamps } from "@/lib/clash"
-import { buildConvocationPdf, buildConvocationText, groupPlayers, toConvLang } from "@/lib/convocation"
+import { buildConvocationPdf, groupPlayers, toConvLang } from "@/lib/convocation"
 
 type Stage = {
   id?: number; name: string; location: string; country: string; state: string; hotel: string
@@ -548,10 +548,6 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
       setTimeout(() => URL.revokeObjectURL(url), 2000)
     } catch { flash(t("pdfFail")) }
   }
-  const copyConvocation = async () => {
-    if (!current) return
-    try { await navigator.clipboard.writeText(buildConvocationText(current as any, convMembers, toConvLang(lang))); flash(t("copied")) } catch { flash(t("pdfFail")) }
-  }
 
   if (view === "detail" && current) {
     const sessions = programSessions
@@ -699,7 +695,6 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
           </div>
           <div className="cd-actions">
             <button className="cd-btn" onClick={downloadConvocation}><span className="cd-ico"><Download {...IC} /></span>{t("pdf")}</button>
-            <button className="cd-btn" onClick={copyConvocation}><span className="cd-ico"><Copy {...IC} /></span>{t("copy")}</button>
           </div>
         </div>
 
