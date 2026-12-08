@@ -574,6 +574,8 @@ export default function EliteSquadApp() {
   const reloadProfiles=async()=>{const data=await fetchAllProfiles();setRawProfiles(data)}
   const syncUsers=()=>{reloadProfiles()}
   const [selMember,setSelMember]=useState<any>(null)
+  // Stats → Top Scorers: click a scorer to pop up who she scored against, and when.
+  const [scorerId,setScorerId]=useState<number|null>(null)
   const [profileTab,setProfileTab]=useState<"profile"|"medical"|"passport"|"club">("profile")
   const [injuries,setInjuries]=useState<any[]>([])
   const [medFiles,setMedFiles]=useState<any[]>([])
@@ -1272,10 +1274,6 @@ export default function EliteSquadApp() {
     const topScorers = squad.map(p=>({...p,goals:goalsFor(p)})).filter(p=>p.goals>0).sort((a,b)=>b.goals-a.goals).slice(0,5)
     const topAssists = [...squad].sort((a,b)=>(b.assists||0)-(a.assists||0)).slice(0,5)
     const topCaps = [...squad].sort((a,b)=>capsFor(b)-capsFor(a)).slice(0,5)
-    // Scorers with the opponents they scored against, most prolific first.
-    const goalsLog = squad.map(p=>({p,entries:goalsLogFor(p.id)})).filter(x=>x.entries.length>0)
-      .map(x=>({...x,total:x.entries.reduce((n:number,e:any)=>n+e.goals,0)}))
-      .sort((a,b)=>b.total-a.total||String(a.p.name).localeCompare(String(b.p.name)))
     const recent = s.series.slice(-5).map(p=>p.outcome)
     const posCount = {GOALKEEPER:0,DEFENDER:0,MIDFIELDER:0,FORWARD:0}
     squad.forEach(p=>{if(p.position in posCount)posCount[p.position as keyof typeof posCount]++})
@@ -1366,33 +1364,14 @@ export default function EliteSquadApp() {
               <p className="text-[10.5px] font-black uppercase tracking-[.2em] text-zinc-600 flex items-center gap-2 mb-1.5"><span className={`w-1.5 h-1.5 rounded-full ${board.color}`}/>{board.title}</p>
               {board.data.length===0&&<p className="text-[12px] text-zinc-400 py-4 text-center">{tr.misc.noDataYet}</p>}
               {board.data.map((p,i)=>(
-                <div key={p.id} className="flex items-center gap-2.5 py-1.5 border-t border-zinc-100 first:border-t-0">
+                <div key={p.id} onClick={board.key==="goals"?()=>setScorerId(p.id):undefined} className={`flex items-center gap-2.5 py-1.5 border-t border-zinc-100 first:border-t-0 ${board.key==="goals"?"cursor-pointer group hover:bg-[#E30613]/[.05]":""}`}>
                   <span className={`w-5.5 h-5.5 min-w-[22px] min-h-[22px] rounded-md flex items-center justify-center text-[11px] font-black ${medals[i]||"bg-zinc-100 text-zinc-400"}`}>{i+1}</span>
                   <span className="text-[8px] font-black px-1 py-0.5 rounded bg-[#E30613]/10 text-[#E30613] shrink-0">{(p.position||"").slice(0,3)}</span>
-                  <span className="text-[13px] font-bold truncate text-zinc-800 flex-1">{p.name}</span>
+                  <span className="text-[13px] font-bold truncate text-zinc-800 flex-1 group-hover:text-[#E30613] transition-colors">{p.name}</span>
                   <span className={`text-[13px] font-black tabular-nums ${i===0?gGold:"text-zinc-500"}`}>{String((p as any)[board.key]||0)}</span>
+                  {board.key==="goals"&&<span className="text-[13px] font-black text-zinc-300 group-hover:text-[#E30613] transition-colors">›</span>}
                 </div>
               ))}
-            </div>
-          ))}
-        </div>
-
-        {/* ── BAND 3b: goals scored, and against whom ── */}
-        <div className={`${CARD} p-3.5`}>
-          <div className={STRIP}/>
-          <p className="text-[10.5px] font-black uppercase tracking-[.2em] text-zinc-600 flex items-center gap-2 mb-1.5"><span className="w-1.5 h-1.5 rounded-full bg-[#7fd6a8]"/>{tr.misc.goalsByOpponent}</p>
-          {goalsLog.length===0&&<p className="text-[12px] text-zinc-400 py-4 text-center">{tr.misc.noDataYet}</p>}
-          {goalsLog.map(({p,entries,total})=>(
-            <div key={p.id} onClick={()=>setSelMember(p)} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2 border-t border-zinc-100 first:border-t-0 cursor-pointer group">
-              <span className="text-[13px] font-bold text-zinc-800 truncate w-44 group-hover:text-[#E30613] transition-colors">{p.name}</span>
-              <span className="text-[13px] font-black tabular-nums text-[#E30613] w-6 text-center">{total}</span>
-              <div className="flex flex-wrap gap-1.5 flex-1">
-                {entries.map((e:any)=>(
-                  <span key={e.matchId} className="text-[10px] font-bold px-2 py-1 rounded-md bg-zinc-100 text-zinc-600 tabular-nums">
-                    {fmtDateWords(e.date)} {tr.misc.versus} {e.opponent} · {e.goals}⚽
-                  </span>
-                ))}
-              </div>
             </div>
           ))}
         </div>
@@ -1431,6 +1410,36 @@ export default function EliteSquadApp() {
           <BirthdaysEligibilityCard people={squad.map((m:any)=>({id:m.id,name:m.name,birthdate:m.birthdate}))} category={teamCat||""}/>
           {canSeeExpiries&&<TravelAlertsCard people={squad.map((m:any)=>({id:m.id,name:m.name}))} expiries={passportExpiries}/>}
         </div>
+
+        {/* ── Scorer popup: the teams she scored against, and the dates ── */}
+        {scorerId!==null&&(()=>{const sp=members.find((m:any)=>m.id===scorerId);const entries=goalsLogFor(scorerId);const total=entries.reduce((n:number,e:any)=>n+e.goals,0);return(
+          <div className="pm-backdrop" onClick={()=>setScorerId(null)}>
+            <div className="pm-panel" onClick={e=>e.stopPropagation()}>
+              <div className="pm-head">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--c-textMid)]">{tr.misc.goalsByOpponent}</p>
+                  <h2 className="mt-0.5 text-[20px] font-black uppercase tracking-tight truncate text-[var(--c-text)]">{titleCase(sp?.name||"")}</h2>
+                  <p className="mt-1 text-[11px] font-black uppercase tracking-[.18em] text-[#e3062c]">{total} {tr.profile.goals}</p>
+                </div>
+                <button onClick={()=>setScorerId(null)} title={tr.common.close} className="pm-close"><X size={14}/></button>
+              </div>
+              <div className="pm-body pm-scroll">
+                <div className="rounded-lg border border-[rgba(var(--line-rgb),.14)] bg-[var(--c-deep)] divide-y divide-[rgba(var(--line-rgb),.1)]">
+                  {entries.map((e:any)=>(
+                    <div key={e.matchId} className="flex items-center gap-3 px-3 py-2.5">
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13.5px] font-black text-[var(--c-text)] truncate">{e.opponent}</p>
+                        <p className="mt-0.5 text-[11px] font-bold text-[var(--c-textDim)] truncate">{fmtDateWords(e.date)}{e.competition?` · ${e.competition}`:""}</p>
+                      </div>
+                      <span className="shrink-0 px-2 py-1 rounded-md bg-[#E30613]/10 text-[#e3062c] text-[12px] font-black tabular-nums">{e.goals}⚽</span>
+                    </div>
+                  ))}
+                  {entries.length===0&&<p className="text-[12px] text-zinc-400 py-5 text-center">{tr.misc.noDataYet}</p>}
+                </div>
+              </div>
+            </div>
+          </div>
+        )})()}
       </div>
     )
   }
