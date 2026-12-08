@@ -330,7 +330,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   const [busy, setBusy] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
-  const flash = (m: string) => { setToast(m); setTimeout(() => setToast(null), 2500) }
+  const flash = (m: string) => { setToast(m); setTimeout(() => setToast(null), 1800) }
 
   const [editingSession, setEditingSession] = useState<Session | null>(null)
   const [sessionFile, setSessionFile] = useState<File | null>(null)
@@ -453,7 +453,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     if (ok) { setCurrent(null); setView("list") }
   }
 
-  const Toast = toast ? <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[600] px-4 py-2.5 rounded-xl bg-[var(--c-text)] text-[var(--c-bg)] text-[12px] font-bold shadow-lg">{toast}</div> : null
+  const Toast = toast ? <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[600] w-max max-w-[220px] px-3 py-1.5 rounded-lg bg-[var(--c-text)] text-[var(--c-bg)] text-[11px] leading-tight font-semibold text-center shadow-md">{toast}</div> : null
 
   // ─── LIST ───
   if (view === "list") {
