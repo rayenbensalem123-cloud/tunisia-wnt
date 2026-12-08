@@ -21,6 +21,9 @@ Nouveau Document texte.txt
 eng.traineddata
 *.log
 final-audit.mjs
+# One-off scratch scripts run from the repo root during data work.
+# Real test scripts live in scripts/ and stay tracked.
+/*.mjs
 .od-skills/
 launch*.log
 tsconfig.tsbuildinfo
