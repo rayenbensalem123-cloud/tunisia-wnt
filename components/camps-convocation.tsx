@@ -19,7 +19,7 @@ type Stage = {
 }
 
 type Session = {
-  id: number; date: string; time: string; title: string; description: string; pdfUrl: string; pdfName: string
+  id: number; date: string; time: string; title: string; description: string; pdfUrl: string; pdfName: string; pdfs?: { url: string; name: string }[]
   endTime?: string; place?: string; category?: string; intensity?: string; objectives?: string; material?: string
   flow?: { time: string; label: string }[]
 }
@@ -273,6 +273,8 @@ textarea.cd-field{resize:vertical}
 .cd-hint{font-size:11px;color:var(--cd-dim);line-height:1.45;margin:0}
 .cd-formbar{position:sticky;bottom:0;background:var(--cd-bg);border-top:1px solid var(--cd-line);display:flex;align-items:center;gap:12px;padding-top:28px;padding-bottom:28px;z-index:50}
 .cd-formbar p{flex:1;margin:0;font-size:11px;color:var(--cd-dim)}
+.cd-pdfrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:1px solid var(--cd-line);border-radius:8px;background:var(--cd-field);color:var(--cd-text)}
+.cd-pdfrow:hover{border-color:var(--cd-dim)}
 .cd-pcard{padding:14px;border:1px solid var(--cd-line);background:var(--cd-card);border-radius:9px}
 @media (max-width:1000px){
 .cd-bar{padding:16px 20px}.cd-wrap{padding-inline:20px}.cd-title h2{font-size:34px}
@@ -333,7 +335,6 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   const flash = (m: string) => { setToast(m); setTimeout(() => setToast(null), 1800) }
 
   const [editingSession, setEditingSession] = useState<Session | null>(null)
-  const [sessionFile, setSessionFile] = useState<File | null>(null)
   const [sessionBusy, setSessionBusy] = useState(false)
   const [isAddingSession, setIsAddingSession] = useState(false)
   const [tab, setTab] = useState<"players" | "staff" | "sessions">("sessions")
@@ -366,15 +367,18 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     return [...sessions].sort((a, b) => `${a.date || ""} ${a.time || ""}`.localeCompare(`${b.date || ""} ${b.time || ""}`))
   }, [current])
 
-  const startAddSession = () => { setEditingSession({ id: Date.now(), date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "" }); setIsAddingSession(true); setSessionFile(null); setView("edit") }
-  const startEditSession = (s: any) => { setEditingSession({ id: s.id, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "", ...s }); setIsAddingSession(false); setSessionFile(null); setView("edit") }
-  const cancelSession = () => { setEditingSession(null); setSessionFile(null); setIsAddingSession(false); setView(current ? "detail" : "list") }
+  const pdfsOf = (s: any): { url: string; name: string }[] =>
+    Array.isArray(s?.pdfs) ? s.pdfs.filter((f: any) => f?.url) : (s?.pdfUrl ? [{ url: s.pdfUrl, name: s.pdfName || "" }] : [])
+  const startAddSession = () => { setEditingSession({ id: Date.now(), date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "" }); setIsAddingSession(true); setView("edit") }
+  const startEditSession = (s: any) => { setEditingSession({ id: s.id, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "", ...s }); setIsAddingSession(false); setView("edit") }
+  const cancelSession = () => { setEditingSession(null); setIsAddingSession(false); setView(current ? "detail" : "list") }
 
   const saveSession = async () => {
     const e = editingSession
     if (!e || !current?.id) return
     if (!e.title.trim() && !e.description.trim()) return flash(t("noSessions"))
-    const session = { ...e, id: e.id, pdfUrl: e.pdfUrl || "", pdfName: e.pdfName || "" }
+    const list = pdfsOf(e)
+    const session = { ...e, id: e.id, pdfs: list, pdfUrl: list[0]?.url || "", pdfName: list[0]?.name || "" }
     const updated = current.program ? [...current.program] : []
     const idx = updated.findIndex((s: any) => s.id === session.id)
     if (idx >= 0) updated[idx] = session
@@ -382,7 +386,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     setBusy(true)
     const ok = await onSave({ ...current, program: updated })
     setBusy(false)
-    if (ok) { setEditingSession(null); setSessionFile(null); setIsAddingSession(false); setCurrent(prev => prev ? { ...prev, program: updated } : prev); setOpenSession(session); setView("detail") }
+    if (ok) { setEditingSession(null); setIsAddingSession(false); setCurrent(prev => prev ? { ...prev, program: updated } : prev); setOpenSession(session); setView("detail") }
     return ok
   }
 
@@ -396,19 +400,23 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     if (ok) { setEditingSession(null); setCurrent(prev => prev ? { ...prev, program: updated } : prev); if (openSession?.id === id) setOpenSession(null); setView("detail") }
   }
 
-  const uploadSessionPdf = async () => {
-    if (!sessionFile || !editingSession?.id) return
+  const uploadSessionPdfs = async (files: File[]) => {
+    const pdfFiles = files.filter(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name))
+    if (pdfFiles.length === 0 || !editingSession?.id) return
     setSessionBusy(true)
     try {
-      const fd = new FormData()
-      fd.append("file", sessionFile)
-      fd.append("folder", "camps-reports")
-      const r = await fetch("/api/upload", { method: "POST", headers: await authHeaders(), body: fd })
-      const d = await r.json()
-      if (!d?.path) throw new Error(d.error || "upload failed")
-      setEditingSession(prev => prev ? { ...prev, pdfUrl: `/api/image?path=${encodeURIComponent(d.path)}`, pdfName: sessionFile.name } : prev)
+      for (const f of pdfFiles) {
+        const fd = new FormData()
+        fd.append("file", f)
+        fd.append("folder", "camps-reports")
+        const r = await fetch("/api/upload", { method: "POST", headers: await authHeaders(), body: fd })
+        const d = await r.json()
+        if (!d?.path) throw new Error(d.error || "upload failed")
+        const item = { url: `/api/image?path=${encodeURIComponent(d.path)}`, name: f.name }
+        setEditingSession(prev => prev ? { ...prev, pdfs: [...pdfsOf(prev), item] } : prev)
+      }
     } catch { flash(t("pdfUploadFailed")) }
-    finally { setSessionBusy(false); setSessionFile(null) }
+    finally { setSessionBusy(false) }
   }
 
   const label = "block text-[10px] font-black uppercase tracking-widest text-[var(--c-textDim)] mb-1.5"
@@ -632,22 +640,30 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
               <div className="cd-card">
                 <div className="cd-cardh">
                   <h4 className="cd-disp">{t("docsHeading")}</h4>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--cd-dim)" }}>{s.pdfUrl ? 1 : 0}</span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--cd-dim)" }}>{pdfsOf(s).length}</span>
                 </div>
                 <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: "var(--cd-dim)" }}>{t("docsSub")}</p>
-                <div className="cd-drop">
-                  <span className="cd-pdfb cd-disp">PDF  +</span>
-                  {s.pdfUrl ? (
-                    <button onClick={() => openStored(s.pdfUrl)} style={{ background: "none", border: 0, color: "var(--cd-text)", fontSize: 13, fontWeight: 600, textDecoration: "underline", wordBreak: "break-all" }}>{s.pdfName || t("sessPdf")}</button>
-                  ) : (
-                    <>
-                      <span style={{ fontSize: 13, fontWeight: 600 }}>{t("docsNone")}</span>
-                      <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{t("docsDrop")}</span>
-                    </>
-                  )}
-                  {canManage && !s.pdfUrl && <button className="cd-red" onClick={() => startEditSession(s)}>+  {t("docsBtn")}</button>}
-                  <span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{t("docsAccepted")}</span>
-                </div>
+                {pdfsOf(s).length > 0 && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {pdfsOf(s).map((f, i) => (
+                      <button key={i} onClick={() => openStored(f.url)} className="cd-pdfrow">
+                        <span className="cd-pdfb cd-disp" style={{ fontSize: 12, padding: 8 }}>PDF</span>
+                        <span style={{ flex: 1, minWidth: 0, textAlign: "start", fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name || t("sessPdf")}</span>
+                        <Download size={16} />
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {pdfsOf(s).length === 0 && (
+                  <div className="cd-drop">
+                    <span className="cd-pdfb cd-disp">PDF  +</span>
+                    <span style={{ fontSize: 13, fontWeight: 600 }}>{t("docsNone")}</span>
+                    <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{t("docsDrop")}</span>
+                    {canManage && <button className="cd-red" onClick={() => startEditSession(s)}>+  {t("docsBtn")}</button>}
+                    <span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{t("docsAccepted")}</span>
+                  </div>
+                )}
+                {canManage && pdfsOf(s).length > 0 && <div><button className="cd-red" onClick={() => startEditSession(s)}>+  {t("docsBtn")}</button></div>}
                 <p style={{ margin: 0, fontSize: 11, lineHeight: 1.55, color: "var(--cd-dim)" }}>{x("docsHint")}</p>
               </div>
               <div className="cd-card">
@@ -734,7 +750,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
                   const dp = dayParts(s.date)
                   const dur = minutesBetween(s.time, s.endTime)
                   const meta = [s.time ? `${s.time}${s.endTime ? ` – ${s.endTime}` : ""}` : "", dur > 0 ? `${dur} ${x("min")}` : "", s.place || current.location].filter(Boolean).join("  ·  ")
-                  const tags = [s.intensity && intensityKey(s.intensity) ? `${t("practIntensity")} ${t(intensityKey(s.intensity)).toLowerCase()}` : "", s.pdfUrl ? x("pdfAdded") : x("pdfToAdd")].filter(Boolean).join("    ·    ")
+                  const tags = [s.intensity && intensityKey(s.intensity) ? `${t("practIntensity")} ${t(intensityKey(s.intensity)).toLowerCase()}` : "", pdfsOf(s).length > 0 ? (pdfsOf(s).length > 1 ? `${pdfsOf(s).length} PDF` : x("pdfAdded")) : x("pdfToAdd")].filter(Boolean).join("    ·    ")
                   return (
                     <div key={s.id} className={`cd-sess ${i === nextIdx ? "hot" : ""}`}>
                       <div className="cd-date"><b className="cd-disp">{dp.d}</b><span>{dp.m}</span></div>
@@ -880,34 +896,32 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
             <div className="cd-card f">
               <div className="cd-cardh"><h4 className="cd-disp">{t("docsHeading")}</h4><span style={{ fontSize: 9, fontWeight: 600, color: "var(--cd-dim)", textTransform: "uppercase" }}>{x("optional")}</span></div>
               <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: "var(--cd-dim)" }}>{t("docsSub")}</p>
-              <div className="cd-drop" style={{ padding: 25 }}>
-                <span className="cd-pdfb cd-disp" style={{ fontSize: 17 }}>PDF  +</span>
-                {sess.pdfUrl ? (
-                  <>
-                    <button onClick={() => openStored(sess.pdfUrl)} style={{ background: "none", border: 0, color: "var(--cd-text)", fontSize: 13, fontWeight: 600, textDecoration: "underline", wordBreak: "break-all" }}>{sess.pdfName || t("sessPdf")}</button>
-                    {canManage && <button onClick={() => upd({ pdfUrl: "", pdfName: "" })} style={{ background: "none", border: 0, color: "var(--cd-pink)", fontSize: 11 }}>{t("removePdf")}</button>}
-                  </>
-                ) : (
-                  <>
-                    <span style={{ fontSize: 14, fontWeight: 600 }}>{x("dropPdfs")}</span>
-                    <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{x("or")}</span>
-                    {canManage && (
-                      <label className="cd-btn sm" style={{ cursor: "pointer", padding: 14 }}>
-                        {x("browse")}
-                        <input type="file" accept="application/pdf" style={{ display: "none" }} onChange={e => { if (e.target.files?.[0]) setSessionFile(e.target.files[0]) }} />
-                      </label>
-                    )}
-                    {sessionFile && (
-                      <>
-                        <span style={{ fontSize: 11, color: "var(--cd-text)", wordBreak: "break-all" }}>{sessionFile.name}</span>
-                        <button className="cd-red" disabled={sessionBusy} onClick={uploadSessionPdf}>{sessionBusy ? t("saving") : t("uploadPdf")}</button>
-                      </>
-                    )}
-                    <span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{t("docsAccepted")}</span>
-                  </>
-                )}
-              </div>
-              <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{sess.pdfUrl ? sess.pdfName : (sessionFile ? sessionFile.name : x("noDocSel"))}</span>
+              {pdfsOf(sess).length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {pdfsOf(sess).map((f, i) => (
+                    <div key={i} className="cd-pdfrow" style={{ cursor: "default" }}>
+                      <span className="cd-pdfb cd-disp" style={{ fontSize: 12, padding: 8 }}>PDF</span>
+                      <button type="button" onClick={() => openStored(f.url)} style={{ flex: 1, minWidth: 0, background: "none", border: 0, color: "var(--cd-text)", textAlign: "start", fontSize: 13, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{f.name || t("sessPdf")}</button>
+                      {canManage && <button type="button" aria-label={t("removePdf")} onClick={() => setEditingSession(prev => prev ? { ...prev, pdfs: pdfsOf(prev).filter((_, k) => k !== i) } : prev)} style={{ background: "none", border: 0, color: "var(--cd-pink)", display: "inline-flex" }}><X size={16} /></button>}
+                    </div>
+                  ))}
+                </div>
+              )}
+              {canManage && (
+                <div className="cd-drop" style={{ padding: 25 }}
+                  onDragOver={e => e.preventDefault()}
+                  onDrop={e => { e.preventDefault(); uploadSessionPdfs(Array.from(e.dataTransfer.files)) }}>
+                  <span className="cd-pdfb cd-disp" style={{ fontSize: 17 }}>PDF  +</span>
+                  <span style={{ fontSize: 14, fontWeight: 600 }}>{x("dropPdfs")}</span>
+                  <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{x("or")}</span>
+                  <label className="cd-btn sm" style={{ cursor: sessionBusy ? "default" : "pointer", padding: 14, opacity: sessionBusy ? .6 : 1 }}>
+                    {sessionBusy ? t("saving") : x("browse")}
+                    <input type="file" multiple accept="application/pdf" disabled={sessionBusy} style={{ display: "none" }} onChange={e => { const fl = Array.from(e.target.files || []); e.target.value = ""; uploadSessionPdfs(fl) }} />
+                  </label>
+                  <span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{t("docsAccepted")}</span>
+                </div>
+              )}
+              {pdfsOf(sess).length === 0 && <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{x("noDocSel")}</span>}
             </div>
             <div className="cd-card f">
               <h4 className="cd-disp" style={{ fontSize: 18 }}>{x("essential")}</h4>
