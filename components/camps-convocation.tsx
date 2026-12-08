@@ -439,7 +439,6 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     const ok = await onSave(draft)
     setBusy(false)
     if (ok) {
-      flash(t("saved"))
       setCurrent(draft); setView("detail")
     }
   }
