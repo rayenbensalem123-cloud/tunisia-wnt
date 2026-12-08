@@ -1248,12 +1248,22 @@ export default function EliteSquadApp() {
     if(activeTab==="STATS"&&canSeeWelfare) fetchAllInjuries().then(setAllInjuries)
   },[activeTab,canSeeWelfare])
 
+  // Goals scored in this category's tracked matches. The members.goals column
+  // is a manually maintained figure and is empty for most players, so reading
+  // it alone left the Stats leaderboard frozen while new matches kept their
+  // scorers. The manual value still counts when it is the higher of the two.
+  const matchGoalsFor=(id:number)=>catMatches.reduce((n,x)=>{
+    const sc=Array.isArray(x.scorers)?x.scorers:[]
+    return n+sc.reduce((a:number,s:any)=>a+(s&&s.playerId===id?(Number(s.goals)||1):0),0)
+  },0)
+  const goalsFor=(m:any)=>Math.max(matchGoalsFor(m.id),Number(m.goals)||0)
+
   // ── STATS DASHBOARD ──
   const StatsView = () => {
     const squad = catPlayers.filter(p=>p.role==="PLAYERS")
     const squadIds = new Set(squad.map((p:any)=>p.id))
     const s = summarize(catMatches)
-    const topScorers = [...squad].sort((a,b)=>(b.goals||0)-(a.goals||0)).slice(0,5)
+    const topScorers = squad.map(p=>({...p,goals:goalsFor(p)})).filter(p=>p.goals>0).sort((a,b)=>b.goals-a.goals).slice(0,5)
     const topAssists = [...squad].sort((a,b)=>(b.assists||0)-(a.assists||0)).slice(0,5)
     const topCaps = [...squad].sort((a,b)=>capsFor(b)-capsFor(a)).slice(0,5)
     const recent = s.series.slice(-5).map(p=>p.outcome)
@@ -1790,7 +1800,7 @@ export default function EliteSquadApp() {
                 position={m.position||"PLAYER"}
                 age={calculateAge(m.birthdate)}
                 caps={m.role==="PLAYERS"?capsFor(m):undefined}
-                goals={m.role==="PLAYERS"?Number(m.goals)||0:undefined}
+                goals={m.role==="PLAYERS"?goalsFor(m):undefined}
                 imageSrc={getCardImages(m,imgUrls).main}
                 image2Src={getCardImages(m,imgUrls).alt}
                 fullPosition={m.role!=="PLAYERS"}
@@ -1881,7 +1891,7 @@ export default function EliteSquadApp() {
                   <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.profile.caps}</p>
                 </div>}
                 {isPlayer&&<div className="py-3 px-1 text-center">
-                  <p className="text-lg font-black text-[#e3062c]">{selMember.goals||0}</p>
+                  <p className="text-lg font-black text-[#e3062c]">{goalsFor(selMember)}</p>
                   <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.profile.goals}</p>
                 </div>}
                 {isPlayer&&<div className="py-3 px-1 text-center">
