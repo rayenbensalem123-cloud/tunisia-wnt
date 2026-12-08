@@ -2,14 +2,14 @@
 // Camps / training-sessions manager matching the "Séances d'entraînement" designs.
 // A camp/session = name, dates, place, squad + a `program` of training sessions.
 import React, { useMemo, useState } from "react"
-import { ChevronLeft, Plus, Search, Calendar, MapPin, Users, Download, Copy, Pencil, Trash2, Check, X, ChevronDown, FileText, Upload, Clock, Play, Edit2, File, Target, Activity, ShieldCheck } from "lucide-react"
+import { ChevronLeft, Plus, Search, Calendar, MapPin, Users, Download, Copy, Pencil, Trash2, Check, X, ChevronDown, FileText, Upload, Clock, Play, Edit2, File, Target, Activity, ShieldCheck, ArrowRight, Briefcase } from "lucide-react"
 import ThemeToggle from "@/components/theme-toggle"
 import { DatePicker } from "@/components/pickers"
 import { authHeaders } from "@/lib/auth-headers"
 import { openStored } from "@/components/stored-file"
 import { useTranslate } from "@/lib/language-context"
 import { clashingCamps } from "@/lib/clash"
-import { buildConvocationPdf, buildConvocationText, groupPlayers } from "@/lib/convocation"
+import { buildConvocationPdf, buildConvocationText, groupPlayers, toConvLang } from "@/lib/convocation"
 
 type Stage = {
   id?: number; name: string; location: string; country: string; state: string; hotel: string
@@ -129,6 +129,157 @@ const S: Record<string, Record<string, string>> = {
     editSess: "تعديل الحلقة", addSess: "إضافة حلقة", saveSess: "حفظ", cancelSess: "إلغاء",
   },
 }
+
+import "@fontsource/barlow-condensed/700.css"
+import "@fontsource/barlow-condensed/700-italic.css"
+
+// Extra strings for the Figma camp screens (en / fr / ar)
+const XT: Record<string, Record<string, string>> = {
+  en: {
+    staffSpace: "STAFF AREA", editCamp: "Edit camp", crumbCamps: "Camps", navActive: "Active section",
+    navSessionsSub: "Programme, details and documents", navPlayers: "Called-up players", navPlayersSub: "View the call-ups",
+    navStaffSub: "See the camp staff", progSub: "Prepare each session, share the objectives and keep every PDF in one place.",
+    allSessions: "All sessions", sortAsc: "Oldest first", viewSession: "View session", pdfToAdd: "PDF to add", pdfAdded: "PDF attached",
+    guide: "Each session has its description, its flow and its documents.", sessionN: "Session",
+    sDone: "Done", sToday: "Today", sUpcoming: "Upcoming", pdfBadge: "PDF", docsHint: "Documents stay attached to this session so they are easy to find.",
+    formSub: "Describe your session and add the documents that help prepare it.", required: "* Required", period: "Camp period: {a}.",
+    descHint: "This description will be visible in the session detail.", descObj: "Description & objectives", material: "Material needed",
+    materialPh: "E.g. Balls, bibs, cones", optional: "Optional", flowSub: "Add the exercises and their duration to structure the session.",
+    dropPdfs: "Drop your PDFs here", or: "or", browse: "Browse documents", noDocSel: "No document selected", essential: "Everything in one place",
+    ess1: "The description explains the session. PDFs complete it with exercises and diagrams.", ess2: "You can edit the session and add more documents later.",
+    fillRequired: "* Fill in the required fields to save the session.", select: "Select", placePh: "E.g. Main pitch", allSessionsBtn: "All sessions",
+    totalMin: "{n} MIN", min: "min",
+  },
+  fr: {
+    staffSpace: "ESPACE STAFF", editCamp: "Modifier le stage", crumbCamps: "Stages", navActive: "Section active",
+    navSessionsSub: "Programme, détails et documents", navPlayers: "Joueuses convoquées", navPlayersSub: "Consulter les convocations",
+    navStaffSub: "Voir l’encadrement du stage", progSub: "Préparez chaque séance, partagez les objectifs et centralisez les PDF.",
+    allSessions: "Toutes les séances", sortAsc: "Date croissante", viewSession: "Voir la séance", pdfToAdd: "PDF à ajouter", pdfAdded: "PDF joint",
+    guide: "Chaque séance dispose de sa description, de son déroulé et de ses documents.", sessionN: "Séance",
+    sDone: "Terminée", sToday: "Aujourd’hui", sUpcoming: "À venir", pdfBadge: "PDF", docsHint: "Les documents restent rattachés à cette séance pour les retrouver facilement.",
+    formSub: "Décrivez votre séance et ajoutez les documents utiles à sa préparation.", required: "* Obligatoire", period: "Période du stage : {a}.",
+    descHint: "Cette description sera visible dans le détail de la séance.", descObj: "Description & objectifs", material: "Matériel nécessaire",
+    materialPh: "Ex. Ballons, chasubles, coupelles", optional: "Facultatif", flowSub: "Ajoutez les exercices et leur durée pour structurer la séance.",
+    dropPdfs: "Glissez vos PDF ici", or: "ou", browse: "Parcourir les documents", noDocSel: "Aucun document sélectionné", essential: "L’essentiel, au même endroit",
+    ess1: "La description explique la séance. Les PDF viennent la compléter avec les exercices et les schémas.", ess2: "Vous pourrez modifier la séance et ajouter d’autres documents plus tard.",
+    fillRequired: "* Renseignez les champs obligatoires pour créer la séance.", select: "Sélectionner", placePh: "Ex. Terrain principal", allSessionsBtn: "Toutes les séances",
+    totalMin: "{n} MIN", min: "min",
+  },
+  ar: {
+    staffSpace: "فضاء الطاقم", editCamp: "تعديل المعسكر", crumbCamps: "المعسكرات", navActive: "القسم الحالي",
+    navSessionsSub: "البرنامج والتفاصيل والمستندات", navPlayers: "اللاعبات المستدعيات", navPlayersSub: "عرض الاستدعاءات",
+    navStaffSub: "عرض الطاقم الفني للمعسكر", progSub: "حضّر كل حصة وشارك الأهداف وجمّع ملفات PDF في مكان واحد.",
+    allSessions: "كل الحصص", sortAsc: "الأقدم أولاً", viewSession: "عرض الحصة", pdfToAdd: "ملف PDF للإضافة", pdfAdded: "ملف PDF مرفق",
+    guide: "لكل حصة وصفها وتنظيمها ومستنداتها.", sessionN: "حصة",
+    sDone: "منتهية", sToday: "اليوم", sUpcoming: "قادمة", pdfBadge: "PDF", docsHint: "تبقى المستندات مرتبطة بهذه الحصة لتسهيل إيجادها.",
+    formSub: "صف حصتك وأضف المستندات المفيدة لتحضيرها.", required: "* إلزامي", period: "فترة المعسكر: {a}.",
+    descHint: "سيظهر هذا الوصف في تفاصيل الحصة.", descObj: "الوصف والأهداف", material: "المعدات اللازمة",
+    materialPh: "مثال. كرات، صدريات، أقماع", optional: "اختياري", flowSub: "أضف التمارين ومدتها لتنظيم الحصة.",
+    dropPdfs: "اسحب ملفات PDF هنا", or: "أو", browse: "استعراض المستندات", noDocSel: "لم يتم اختيار أي مستند", essential: "كل شيء في مكان واحد",
+    ess1: "الوصف يشرح الحصة وملفات PDF تكمله بالتمارين والمخططات.", ess2: "يمكنك تعديل الحصة وإضافة مستندات أخرى لاحقاً.",
+    fillRequired: "* املأ الحقول الإلزامية لحفظ الحصة.", select: "اختر", placePh: "مثال. الملعب الرئيسي", allSessionsBtn: "كل الحصص",
+    totalMin: "{n} د", min: "د",
+  },
+}
+
+const CD_CSS = `
+.cd{--cd-bg:#091324;--cd-bar:#0d203b;--cd-card:#10233d;--cd-line:#293d58;--cd-text:#f5f7fc;--cd-dim:#a5b4ca;--cd-red:#f20b3d;--cd-pink:#ff6a8b;--cd-pink2:#ff7190;--cd-act:#331a30;--cd-inset:#192d49;--cd-field:#0c1b30;--cd-fline:#304660;--cd-dash:#456080;--cd-chip:#1f3049;--cd-num:#1b304c;--cd-tag:#bfcde0;--cd-guide:#101f35;--cd-sel:#8c2b49;--cd-onred:#f5f7fc;
+background:var(--cd-bg);color:var(--cd-text);min-height:100vh;display:flex;flex-direction:column;font-family:Inter,system-ui,sans-serif}
+html[data-theme="light"] .cd{--cd-bg:#f2f5fa;--cd-bar:#ffffff;--cd-card:#ffffff;--cd-line:#d3dce9;--cd-text:#0d203b;--cd-dim:#5b6c85;--cd-red:#e0093a;--cd-pink:#d4234d;--cd-pink2:#d4234d;--cd-act:#fde8ee;--cd-inset:#eef3f9;--cd-field:#f7f9fc;--cd-fline:#c4cfdf;--cd-dash:#9fb0c7;--cd-chip:#e5ecf5;--cd-num:#e8eef6;--cd-tag:#3f5170;--cd-guide:#e9eff7;--cd-sel:#e58aa3}
+.cd *{box-sizing:border-box}
+.cd button{font-family:inherit;cursor:pointer}
+.cd-disp{font-family:'Barlow Condensed',Inter,sans-serif;font-weight:700}
+.cd-ital{font-style:italic}
+.cd-bar{background:var(--cd-bar);display:flex;align-items:center;gap:14px;padding:20px 48px;position:sticky;top:0;z-index:100}
+.cd-bar h1{text-transform:uppercase;flex:1;min-width:0;margin:0;font-size:22px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd-ico{display:inline-flex;width:20px;height:20px;flex:none;color:var(--cd-text)}
+.cd-iconbtn{background:none;border:0;padding:0;display:inline-flex;color:var(--cd-text)}
+.cd-tiny{font-size:10px;font-weight:600;color:var(--cd-dim);white-space:nowrap}
+.cd-btn{display:inline-flex;align-items:center;gap:9px;padding:13px;border:1px solid var(--cd-line);border-radius:7px;background:transparent;color:var(--cd-text);font-size:12px;font-weight:600;line-height:1.4;white-space:nowrap}
+.cd-btn.sm{padding:12px;border-radius:6px;gap:6px;line-height:1.45}
+.cd-btn:hover{border-color:var(--cd-dim)}
+.cd-btn:disabled{opacity:.5;cursor:default}
+.cd-red{background:var(--cd-red);border-color:var(--cd-red);color:var(--cd-onred);border-radius:6px;padding:12px;font-size:12px;font-weight:600;line-height:1.45;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.cd-red:hover{filter:brightness(1.08)}
+.cd-red:disabled{opacity:.5;cursor:default}
+.cd-wrap{width:100%;padding-inline:72px}
+.cd-head{padding-top:36px;padding-bottom:28px;display:flex;flex-direction:column;gap:16px}
+.cd-crumb{font-size:11px;font-weight:600;color:var(--cd-dim);white-space:pre}
+.cd-title{display:flex;align-items:center;gap:12px}
+.cd-title h2{flex:1;min-width:0;margin:0;font-size:44px;line-height:1.4}
+.cd-chipb{background:var(--cd-chip);color:var(--cd-dim);padding:6px;border-radius:5px;font-size:10px;font-weight:600;line-height:1.4;white-space:nowrap;text-transform:uppercase}
+.cd-chipb.live{background:var(--cd-red);color:#fff}
+.cd-dates{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:14px;color:var(--cd-dim);line-height:1.4}
+.cd-actions{display:flex;flex-wrap:wrap;gap:12px}
+.cd-nav{display:flex;gap:16px;padding-bottom:34px}
+.cd-navc{flex:1 1 0;min-width:0;text-align:start;display:flex;flex-direction:column;gap:15px;padding:20px;border-radius:10px;background:var(--cd-card);border:1px solid var(--cd-line);color:var(--cd-text)}
+.cd-navc.on{background:var(--cd-act);border:1.5px solid var(--cd-red);padding:19.5px}
+.cd-navc .top{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+.cd-navc .lbl{flex:1;font-size:9px;font-weight:600;color:#ff8aa3;text-transform:uppercase;white-space:nowrap}
+.cd-navc .t{font-size:21px;line-height:1.4}
+.cd-navc .s{font-size:11px;color:var(--cd-dim);line-height:1.4;margin-top:3px}
+.cd-navc.on .ico{color:var(--cd-pink)}
+[dir="rtl"] .cd .flip{transform:scaleX(-1)}
+.cd-prog{display:flex;flex-direction:column;gap:24px;padding-bottom:36px}
+.cd-ph{display:flex;align-items:center;gap:12px}
+.cd-ph .l{flex:1;min-width:0}
+.cd-ph h3{margin:0;font-size:28px;line-height:1.45;text-transform:uppercase}
+.cd-ph p{margin:4px 0 0;font-size:13px;color:var(--cd-dim);line-height:1.45}
+.cd-filters{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.cd-list{display:flex;flex-direction:column;gap:14px}
+.cd-sess{display:flex;align-items:center;gap:22px;padding:22px;border-radius:9px;background:var(--cd-card);border:1px solid var(--cd-line);width:100%}
+.cd-sess.hot{border-color:var(--cd-sel)}
+.cd-date{width:64px;flex:none;background:var(--cd-inset);border-radius:7px;padding:12px;display:flex;flex-direction:column;align-items:center;line-height:1.45}
+.cd-date b{font-size:29px;font-weight:700}
+.cd-date span{font-size:10px;font-weight:600;color:var(--cd-dim)}
+.cd-sum{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cd-sum .h{display:flex;align-items:center;gap:12px;line-height:1.45}
+.cd-sum .h .n{font-size:21px}
+.cd-sum .h .k{font-size:11px;color:var(--cd-dim)}
+.cd-sum .m{font-size:11px;color:var(--cd-dim);line-height:1.45}
+.cd-sum .d{font-size:12px;color:var(--cd-dim);line-height:1.45}
+.cd-sum .g{font-size:10px;color:var(--cd-tag);line-height:1.45}
+.cd-guide{display:flex;align-items:center;gap:12px;padding:16px;border-radius:8px;background:var(--cd-guide);font-size:12px;line-height:1.45;color:var(--cd-dim)}
+.cd-guide b{font-size:11px;font-weight:600;color:var(--cd-pink)}
+.cd-foot{margin-top:auto;border-top:1px solid var(--cd-line);display:flex;align-items:flex-start;justify-content:space-between;padding-top:20px;padding-bottom:24px;color:var(--cd-dim);line-height:1.45}
+.cd-card{background:var(--cd-card);border:1px solid var(--cd-line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:18px;width:100%}
+.cd-card.f{gap:20px}
+.cd-card h4{margin:0;font-size:23px;line-height:1.45;text-transform:uppercase}
+.cd-cardh{display:flex;align-items:center;gap:12px}
+.cd-cardh h4{flex:1}
+.cd-ws{display:flex;gap:24px;align-items:flex-start;padding-bottom:34px}
+.cd-ws .main{flex:0 0 680px;max-width:100%;display:flex;flex-direction:column;gap:20px;min-width:0}
+.cd-ws .side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:20px}
+.cd-sub{padding-top:32px;padding-bottom:28px;display:flex;flex-direction:column;gap:17px}
+.cd-eyebrow{font-size:10px;font-weight:600;color:var(--cd-pink);text-transform:uppercase;line-height:1.4}
+.cd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:13px;color:var(--cd-dim);line-height:1.4}
+.cd-obj{background:var(--cd-inset);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:9px;font-size:12px;line-height:1.55}
+.cd-obj p{margin:0;color:var(--cd-dim);white-space:pre-wrap}
+.cd-phase{display:flex;align-items:center;gap:14px}
+.cd-phase .no{background:var(--cd-num);border-radius:6px;padding:9px;font-size:13px;font-weight:600;color:var(--cd-pink2);line-height:1.55;width:38px;flex:none;text-align:center}
+.cd-phase .nm{flex:1;min-width:0;font-size:13px;font-weight:600;line-height:1.55}
+.cd-phase .du{font-size:11px;color:var(--cd-dim)}
+.cd-drop{background:var(--cd-field);border:1px dashed var(--cd-dash);border-radius:8px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;line-height:1.55}
+.cd-pdfb{background:var(--cd-act);color:var(--cd-pink);border-radius:7px;padding:11px;font-size:15px;white-space:pre}
+.cd-pr dt{font-size:10px;font-weight:600;color:var(--cd-dim);line-height:1.55}
+.cd-pr dd{margin:4px 0 0;font-size:12px;line-height:1.55}
+.cd-field{width:100%;background:var(--cd-field);border:1px solid var(--cd-fline);border-radius:6px;padding:13px;font:400 13px/1.45 Inter,system-ui,sans-serif;color:var(--cd-text);outline:none;color-scheme:dark}
+html[data-theme="light"] .cd .cd-field{color-scheme:light}
+.cd-field::placeholder{color:var(--cd-dim)}
+.cd-field:focus{border-color:var(--cd-red)}
+textarea.cd-field{resize:vertical}
+.cd-lab{font-size:12px;font-weight:600;line-height:1.45;color:var(--cd-text);display:block;margin-bottom:8px}
+.cd-fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cd-hint{font-size:11px;color:var(--cd-dim);line-height:1.45;margin:0}
+.cd-formbar{position:sticky;bottom:0;background:var(--cd-bg);border-top:1px solid var(--cd-line);display:flex;align-items:center;gap:12px;padding-top:28px;padding-bottom:28px;z-index:50}
+.cd-formbar p{flex:1;margin:0;font-size:11px;color:var(--cd-dim)}
+.cd-pcard{padding:14px;border:1px solid var(--cd-line);background:var(--cd-card);border-radius:9px}
+@media (max-width:1000px){
+.cd-bar{padding:16px 20px}.cd-wrap{padding-inline:20px}.cd-title h2{font-size:34px}
+.cd-nav{flex-direction:column}.cd-ws{flex-direction:column}.cd-ws .main{flex:1 1 auto;width:100%}.cd-ws .side{width:100%}
+.cd-sess{flex-wrap:wrap;gap:14px;padding:16px}.cd-sess>.cd-btn{width:100%;justify-content:center}.cd-ph .l{flex:1 1 100%}.cd-bar .cd-tiny{display:none}.cd-ph{flex-wrap:wrap}.cd-fgrid{grid-template-columns:1fr}.cd-formbar{flex-wrap:wrap}
+}
+`
 
 const localToday = () => {
   const d = new Date()
@@ -347,368 +498,434 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     )
   }
 
-  // ─── CAMP DETAIL: Players / Staff / Sessions ───
+  // ─── CAMP DETAIL: Figma design (nav cards = Sessions / Players / Staff) ───
+  const x = (k: string, v?: Record<string, string | number>) => {
+    let s = (XT[lang] || XT.en)[k] ?? XT.en[k] ?? k
+    if (v) for (const key of Object.keys(v)) s = s.split("{" + key + "}").join(String(v[key]))
+    return s
+  }
+  const IC = { size: 20, strokeWidth: 1.75 }
+  const CdBar = ({ title, onBack, right }: { title: string; onBack: () => void; right?: React.ReactNode }) => (
+    <div className="cd-bar">
+      <button className="cd-iconbtn" onClick={onBack} aria-label={t("back")}><span className="cd-ico"><ChevronLeft {...IC} className="flip" /></span></button>
+      <h1 className="cd-disp cd-ital">{title}</h1>
+      <span className="cd-tiny" style={{ textTransform: "uppercase" }}>{x("staffSpace")}</span>
+      {right}
+      <ThemeToggle className="p-2" />
+    </div>
+  )
+  const minutesBetween = (a?: string, b?: string) => {
+    if (!a || !b) return 0
+    const [h1, m1] = a.split(":").map(Number), [h2, m2] = b.split(":").map(Number)
+    const d = h2 * 60 + m2 - (h1 * 60 + m1)
+    return d > 0 ? d : 0
+  }
+  const dayParts = (iso?: string) => {
+    if (!iso) return { d: "—", m: "" }
+    const [y, m, d] = iso.split("-").map(Number)
+    const dt = new Date(Date.UTC(y, m - 1, d))
+    return { d: String(d).padStart(2, "0"), m: dt.toLocaleDateString(LOCALES[lang] || "fr-FR", { month: "short", timeZone: "UTC" }).replace(".", "").toUpperCase() + (lang === "fr" ? "." : "") }
+  }
+  const longDate = (iso?: string) => {
+    if (!iso) return ""
+    const [y, m, d] = iso.split("-").map(Number)
+    const s = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(LOCALES[lang] || "fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+    return s.charAt(0).toUpperCase() + s.slice(1)
+  }
+  const sessState = (s: any) => (s.date && s.date < today ? "sDone" : s.date === today ? "sToday" : "sUpcoming")
+  const intensityKey = (v?: string) => v === "low" ? "intensityLow" : v === "high" ? "intensityHigh" : v === "moderate" ? "intensityModerate" : ""
+  const categoryKey = (v?: string) => v ? "category" + v.charAt(0).toUpperCase() + v.slice(1) : ""
+
+  const downloadConvocation = async () => {
+    if (!current) return
+    try {
+      const bytes = await buildConvocationPdf(current as any, convMembers, toConvLang(lang))
+      const blob = new Blob([bytes as BlobPart], { type: "application/pdf" })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement("a")
+      a.href = url; a.download = `convocation-${(current.name || "camp").replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.pdf`
+      document.body.appendChild(a); a.click(); a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 2000)
+    } catch { flash(t("pdfFail")) }
+  }
+  const copyConvocation = async () => {
+    if (!current) return
+    try { await navigator.clipboard.writeText(buildConvocationText(current as any, convMembers, toConvLang(lang))); flash(t("copied")) } catch { flash(t("pdfFail")) }
+  }
+
   if (view === "detail" && current) {
     const sessions = programSessions
-    const calledPlayers = ((current.players || []) as number[])
-      .map(id => members.find(m => m.id === id)).filter(Boolean)
-    const calledStaff = ((current.staff || []) as number[])
-      .map(id => members.find(m => m.id === id)).filter(Boolean)
+    const calledPlayers = ((current.players || []) as number[]).map(id => members.find(m => m.id === id)).filter(Boolean)
+    const calledStaff = ((current.staff || []) as number[]).map(id => members.find(m => m.id === id)).filter(Boolean)
     const staffRole = (id: number) => ((current.staffRoles || []).find(r => r.memberId === id)?.role || "")
     const st = status(current)
+    const nextIdx = sessions.findIndex(s => s.date && s.date >= today)
+    const place = [current.location, current.country].filter(Boolean).join(", ")
+    const crumbName = current.name || ""
 
-    const intensityKey = (v?: string) => v === "low" ? "intensityLow" : v === "high" ? "intensityHigh" : v === "moderate" ? "intensityModerate" : ""
-    const categoryKey = (v?: string) => v ? "category" + v.charAt(0).toUpperCase() + v.slice(1) : ""
-
-    // rendered session detail
+    // ── session detail ──
     const sessionDetail = (s: any) => {
+      const dur = minutesBetween(s.time, s.endTime)
       const flowRows: { time: string; label: string }[] = []
-      if (Array.isArray(s.flow)) {
-        for (const f of s.flow) { if ((f?.time || f?.label)) flowRows.push({ time: f.time || "", label: f.label || "" }) }
-      }
-      if (flowRows.length === 0) {
-        if (s.time) flowRows.push({ time: s.time, label: s.title || t("infoTitle") })
-        if (s.endTime) flowRows.push({ time: s.endTime, label: t("infoEnd") })
-      }
+      if (Array.isArray(s.flow)) for (const f of s.flow) { if (f?.time || f?.label) flowRows.push({ time: f.time || "", label: f.label || "" }) }
+      const idx = sessions.findIndex(z => z.id === s.id)
+      const objLines = String(s.objectives || "").split("\n").map(l => l.trim()).filter(Boolean)
+      const descParts = String(s.description || "").split(/\n+/).filter(Boolean)
+      const catLabel = s.category && S.en[categoryKey(s.category)] ? t(categoryKey(s.category)) : (s.category || "")
+      const intLabel = s.intensity && intensityKey(s.intensity) ? t(intensityKey(s.intensity)) : ""
+      const metaPlace = s.place || current.location
       return (
-        <div className="space-y-5">
-          <div className="flex items-center gap-3">
-            <button onClick={() => setOpenSession(null)} aria-label={t("back")} className="p-2 rounded-lg hover:bg-[var(--c-panel3)] text-[var(--c-text)]"><ChevronLeft size={18} /></button>
-            <h3 className="text-[22px] font-black tracking-tight text-[var(--c-text)]">{s.title}</h3>
-            {canManage && (
-              <div className="ml-auto flex gap-2">
-                <button onClick={() => startEditSession(s)} className="px-3 py-1.5 rounded-lg border border-[rgba(var(--line-rgb),.25)] text-[10px] font-black uppercase tracking-wider hover:bg-[var(--c-panel3)]">{t("editSession")}</button>
-                <button onClick={() => deleteSession(s.id)} className="px-3 py-1.5 rounded-lg border border-[rgba(var(--line-rgb),.25)] text-[10px] font-black uppercase tracking-wider text-[var(--acc-red)] hover:bg-[var(--c-panel3)]">{t("delSession")}</button>
+        <div className="cd">
+          <style>{CD_CSS}</style>
+          <CdBar title={current.name} onBack={() => setOpenSession(null)} right={canManage ? (
+            <button className="cd-btn" onClick={startEdit}><span className="cd-ico"><Pencil {...IC} /></span>{x("editCamp")}</button>) : undefined} />
+          <div className="cd-wrap cd-sub">
+            <button className="cd-iconbtn" onClick={() => setOpenSession(null)} style={{ gap: 12, alignItems: "center", color: "var(--cd-dim)", fontSize: 12 }}>
+              <span className="cd-ico" style={{ color: "var(--cd-dim)" }}><ChevronLeft {...IC} className="flip" /></span>
+              <span style={{ whiteSpace: "pre" }}>{crumbName}  /  {t("tabSessions")}</span>
+            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 7 }}>
+                <span className="cd-eyebrow" style={{ whiteSpace: "pre" }}>{x("sessionN")} {String(idx + 1).padStart(2, "0")}</span>
+                <h2 className="cd-disp cd-ital" style={{ margin: 0, fontSize: 36, lineHeight: 1.4, textTransform: "uppercase" }}>{s.title}</h2>
               </div>
-            )}
+              {canManage && (
+                <div style={{ display: "flex", gap: 10 }}>
+                  <button className="cd-btn" onClick={() => startEditSession(s)}><span className="cd-ico"><Pencil {...IC} /></span>{t("editSession")}</button>
+                  <button className="cd-btn" onClick={() => deleteSession(s.id)} style={{ color: "var(--cd-pink)" }}><span className="cd-ico" style={{ color: "var(--cd-pink)" }}><Trash2 {...IC} /></span>{t("delSession")}</button>
+                </div>
+              )}
+            </div>
+            <div className="cd-meta">
+              <span className="cd-chipb">{x(sessState(s))}</span>
+              {s.date && <span>{longDate(s.date)}</span>}
+              {s.time && <span>•  {s.time}{s.endTime ? ` – ${s.endTime}` : ""}</span>}
+              {dur > 0 && <span>•  {dur} {x("min")}</span>}
+              {metaPlace && <span>•  {metaPlace}</span>}
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4 text-[12px] font-semibold text-[var(--c-textDim)]">
-            {s.date && <span className="flex items-center gap-1"><Calendar size={12} /> {s.date}</span>}
-            {s.time && <span className="flex items-center gap-1"><Clock size={12} /> {s.time}{s.endTime ? ` – ${s.endTime}` : ""}</span>}
-            {(s.place || current.location) && <span className="flex items-center gap-1"><MapPin size={12} /> {s.place || current.location}</span>}
-          </div>
 
-          <div className="grid gap-5 lg:grid-cols-12">
-            {/* Left: description + objectives + flow (8 cols) */}
-            <div className="lg:col-span-8 space-y-5">
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)] mb-3">{t("descHeading")}</h3>
-                {s.description ? <p className="text-[13px] text-[var(--c-textDim)] leading-relaxed whitespace-pre-line">{s.description}</p> : <p className="text-[13px] text-[var(--c-textDim)]">{t("empty")}</p>}
-              </div>
-
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)] mb-3">{t("objHeading")}</h3>
-                {s.objectives ? <p className="text-[13px] text-[var(--c-textDim)] leading-relaxed whitespace-pre-line">{s.objectives}</p> : <p className="text-[13px] text-[var(--c-textDim)]">{t("empty")}</p>}
-              </div>
-
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)] mb-3">{t("flowHeading")}</h3>
-                {flowRows.length === 0 ? (
-                  <p className="text-[13px] text-[var(--c-textDim)] py-4 text-center">{t("empty")}</p>
-                ) : (
-                  <div className="space-y-2">
-                    {flowRows.map((f, i) => (
-                      <div key={i} className="flex items-center gap-3 p-3 rounded-lg bg-[var(--c-panel3)] border border-transparent hover:border-[rgba(var(--line-rgb),.2)] transition-colors">
-                        <span className="w-6 h-6 rounded-full bg-[#E30613] text-white text-[10px] font-black flex items-center justify-center shrink-0">{i + 1}</span>
-                        <span className="text-[12px] font-bold text-[var(--c-text)] truncate">{f.label}</span>
-                        <div className="flex-1"></div>
-                        <span className="text-[11px] font-semibold text-[var(--c-textDim)]">{f.time}</span>
-                      </div>
-                    ))}
+          <div className="cd-wrap cd-ws">
+            <div className="main">
+              <div className="cd-card">
+                <h4 className="cd-disp">{t("descHeading")}</h4>
+                {descParts.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: "var(--cd-dim)" }}>{t("empty")}</p> : descParts.map((p, i) => (
+                  <p key={i} style={{ margin: 0, fontSize: i === 0 ? 14 : 13, lineHeight: 1.55, color: i === 0 ? "var(--cd-text)" : "var(--cd-dim)" }}>{p}</p>
+                ))}
+                {objLines.length > 0 && (
+                  <div className="cd-obj">
+                    <p style={{ color: "var(--cd-text)", fontWeight: 600 }}>{t("objHeading")}</p>
+                    {objLines.map((l, i) => <p key={i}>{String(i + 1).padStart(2, "0")}   {l}</p>)}
                   </div>
                 )}
               </div>
-            </div>
-
-            {/* Right: PDF documents + en pratique (4 cols) */}
-            <div className="lg:col-span-4 space-y-5">
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)]">{t("docsHeading")}</h3>
-                  <span className="text-[11px] font-black text-[var(--c-textDim)]">{s.pdfUrl ? 1 : 0}</span>
+              <div className="cd-card">
+                <div className="cd-cardh">
+                  <h4 className="cd-disp">{t("flowHeading")}</h4>
+                  {dur > 0 && <span style={{ fontSize: 10, fontWeight: 600, color: "var(--cd-pink)" }}>{x("totalMin", { n: dur })}</span>}
                 </div>
-                <div className="rounded-lg border-2 border-dashed border-[rgba(var(--line-rgb),.3)] bg-[rgba(var(--c-text),.03)] p-6 text-center">
-                  <File size={26} className="text-[var(--c-textDim)] mb-2" />
-                  {s.pdfUrl ? (
-                    <button onClick={() => openStored(s.pdfUrl)} className="text-[12px] text-[var(--c-textBlue)] font-semibold underline break-all">{s.pdfName || t("sessPdf")}</button>
-                  ) : (
-                    <p className="text-[12px] text-[var(--c-textDim)]">{t("docsNone")}</p>
-                  )}
-                  {canManage && !s.pdfUrl && (
-                    <button onClick={() => startEditSession(s)} className="mt-3 px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-[#E30613] text-white hover:opacity-90">{t("docsBtn")}</button>
-                  )}
-                </div>
+                {flowRows.length === 0 ? <p style={{ margin: 0, fontSize: 13, color: "var(--cd-dim)" }}>{t("empty")}</p> : flowRows.map((f, i) => (
+                  <div key={i} className="cd-phase">
+                    <span className="no">{String(i + 1).padStart(2, "0")}</span>
+                    <span className="nm">{f.label}</span>
+                    <span className="du">{f.time}</span>
+                  </div>
+                ))}
               </div>
-
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)] mb-3">{t("practHeading")}</h3>
-                <div className="space-y-3">
-                  <div className="flex items-start gap-2">
-                    <Target size={14} className="text-[var(--c-textDim)] shrink-0" />
-                    <span className="text-[13px] text-[var(--c-text)]">{t("practCategory")}: {s.category && categoryKey(s.category) && S.en[categoryKey(s.category)] ? t(categoryKey(s.category)) : (s.category || current.teamCategory || "—")}</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <ShieldCheck size={14} className="text-[var(--c-textDim)] shrink-0" />
-                    <span className="text-[13px] text-[var(--c-text)]">{t("practIntensity")}: {s.intensity && intensityKey(s.intensity) ? t(intensityKey(s.intensity)) : "—"}</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <MapPin size={14} className="text-[var(--c-textDim)] shrink-0" />
-                    <span className="text-[13px] text-[var(--c-text)]">{t("practPlace")}: {s.place || current.location || "—"}</span>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <ShieldCheck size={14} className="text-[var(--c-textDim)] shrink-0" />
-                    <span className="text-[13px] text-[var(--c-text)]">{t("practMaterial")}: {s.material || "—"}</span>
-                  </div>
+            </div>
+            <div className="side">
+              <div className="cd-card">
+                <div className="cd-cardh">
+                  <h4 className="cd-disp">{t("docsHeading")}</h4>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: "var(--cd-dim)" }}>{s.pdfUrl ? 1 : 0}</span>
                 </div>
+                <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: "var(--cd-dim)" }}>{t("docsSub")}</p>
+                <div className="cd-drop">
+                  <span className="cd-pdfb cd-disp">PDF  +</span>
+                  {s.pdfUrl ? (
+                    <button onClick={() => openStored(s.pdfUrl)} style={{ background: "none", border: 0, color: "var(--cd-text)", fontSize: 13, fontWeight: 600, textDecoration: "underline", wordBreak: "break-all" }}>{s.pdfName || t("sessPdf")}</button>
+                  ) : (
+                    <>
+                      <span style={{ fontSize: 13, fontWeight: 600 }}>{t("docsNone")}</span>
+                      <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{t("docsDrop")}</span>
+                    </>
+                  )}
+                  {canManage && !s.pdfUrl && <button className="cd-red" onClick={() => startEditSession(s)}>+  {t("docsBtn")}</button>}
+                  <span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{t("docsAccepted")}</span>
+                </div>
+                <p style={{ margin: 0, fontSize: 11, lineHeight: 1.55, color: "var(--cd-dim)" }}>{x("docsHint")}</p>
+              </div>
+              <div className="cd-card">
+                <h4 className="cd-disp">{t("practHeading")}</h4>
+                <dl className="cd-pr" style={{ margin: 0, display: "flex", flexDirection: "column", gap: 18 }}>
+                  <div><dt>{t("practCategory")}</dt><dd>{catLabel || current.teamCategory || "—"}</dd></div>
+                  <div><dt>{t("practIntensity")}</dt><dd>{intLabel || "—"}</dd></div>
+                  <div><dt>{t("practPlace")}</dt><dd>{metaPlace || "—"}</dd></div>
+                  <div><dt>{t("practMaterial")}</dt><dd>{s.material || "—"}</dd></div>
+                </dl>
               </div>
             </div>
           </div>
+          <div className="cd-wrap" style={{ display: "flex", justifyContent: "flex-end", paddingTop: 20, paddingBottom: 24 }}>
+            <button className="cd-btn sm" onClick={() => setOpenSession(null)}>{x("allSessionsBtn")}  <ArrowRight size={14} className="flip" /></button>
+          </div>
+          {Toast}
         </div>
       )
     }
 
-    const tabs: [("players" | "staff" | "sessions"), string, number][] = [
-      ["players", t("tabPlayers"), calledPlayers.length],
-      ["staff", t("tabStaff"), calledStaff.length],
-      ["sessions", t("tabSessions"), sessions.length],
+    if (tab === "sessions" && openSession) return sessionDetail(openSession)
+
+    const navCards: { key: "sessions" | "players" | "staff"; title: string; sub: string; icon: React.ReactNode }[] = [
+      { key: "sessions", title: t("tabSessions"), sub: x("navSessionsSub"), icon: <Calendar {...IC} /> },
+      { key: "players", title: x("navPlayers"), sub: x("navPlayersSub"), icon: <Users {...IC} /> },
+      { key: "staff", title: t("tabStaff"), sub: x("navStaffSub"), icon: <Briefcase {...IC} /> },
     ]
 
     return (
-      <div className="min-h-screen flex flex-col">
-        <Bar backLabel={t("back")} title={current.name} onBack={() => { setOpenSession(null); setView("list"); setCurrent(null) }} right={canManage ? (
-          <div className="flex items-center gap-2">
-            <button onClick={startEdit} className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] text-[11px] font-black uppercase tracking-wider hover:bg-[var(--c-panel3)]">
-              <Pencil size={13} /> <span className="hidden sm:inline">{t("edit")}</span>
-            </button>
-          </div>) : undefined} />
-        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
-          <div className="flex items-center gap-3 mb-1">
-            <h2 className="text-[28px] font-black tracking-tight text-[var(--c-text)]">{current.name}</h2>
-            <span className={`shrink-0 px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest ${pill(st.key)}`}>{st.line}</span>
+      <div className="cd">
+        <style>{CD_CSS}</style>
+        <CdBar title={current.name} onBack={() => { setOpenSession(null); setView("list"); setCurrent(null) }} right={canManage ? (
+          <button className="cd-btn" onClick={startEdit}><span className="cd-ico"><Pencil {...IC} /></span>{x("editCamp")}</button>) : undefined} />
+        <div className="cd-wrap cd-head">
+          <div className="cd-crumb" style={{ textTransform: "uppercase" }}>{x("crumbCamps")}  /  {current.location || current.name}</div>
+          <div className="cd-title">
+            <h2 className="cd-disp cd-ital" style={{ textTransform: "uppercase" }}>{current.name}</h2>
+            <span className={`cd-chipb ${st.key === "live" ? "live" : ""}`}>{st.line}</span>
           </div>
-          <div className="flex items-center gap-4 text-[12px] font-semibold text-[var(--c-textDim)] mb-6">
-            <span className="flex items-center gap-1"><Calendar size={12} /> {fmtCampRange(current) || current.startDate}</span>
-            <span className="w-px h-4 bg-[var(--c-textDim)] mx-2"></span>
-            <span className="flex items-center gap-1"><MapPin size={12} /> {[current.location, current.country].filter(Boolean).join(", ") || "—"}</span>
+          <div className="cd-dates">
+            <span>{fmtCampRange(current) || current.startDate}</span>
+            {place && <><span>•</span><span>{place}</span></>}
           </div>
-
-          {/* ─── Three tabs ─── */}
-          <div className="flex gap-1 border-b border-[rgba(var(--line-rgb),.12)] mb-5">
-            {tabs.map(([key, lbl, n]) => (
-              <button key={key} onClick={() => { setTab(key); if (key !== "sessions") setOpenSession(null) }}
-                className={`px-4 py-2.5 text-[11px] font-black uppercase tracking-wider border-b-2 -mb-px transition-colors ${tab === key ? "border-[#E30613] text-[var(--c-text)]" : "border-transparent text-[var(--c-textDim)] hover:text-[var(--c-text)]"}`}>
-                {lbl} <span className="ml-1 text-[10px] opacity-60">{n}</span>
-              </button>
-            ))}
+          <div className="cd-actions">
+            <button className="cd-btn" onClick={downloadConvocation}><span className="cd-ico"><Download {...IC} /></span>{t("pdf")}</button>
+            <button className="cd-btn" onClick={copyConvocation}><span className="cd-ico"><Copy {...IC} /></span>{t("copy")}</button>
           </div>
+        </div>
 
-          {tab === "players" && (
-            <div>
-              {calledPlayers.length === 0 ? (
-                <p className="text-[13px] text-[var(--c-textDim)] py-8 text-center">{t("noSquad")}</p>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {calledPlayers.map((m: any) => (
-                    <div key={m.id} className="p-3 rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)]">
-                      <p className="text-[13px] font-black text-[var(--c-text)] truncate">{m.name}</p>
-                      <p className="mt-1 text-[11px] text-[var(--c-textDim)] truncate">{[m.position, m.club].filter(Boolean).join(" · ") || "—"}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {canManage && calledPlayers.length > 0 && <button onClick={startEdit} className="mt-4 px-4 py-2 rounded-xl border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] text-[10px] font-black uppercase tracking-wider hover:bg-[var(--c-panel3)]">{t("edit")}</button>}
-            </div>
-          )}
-
-          {tab === "staff" && (
-            <div>
-              {calledStaff.length === 0 ? (
-                <p className="text-[13px] text-[var(--c-textDim)] py-8 text-center">{t("empty")}</p>
-              ) : (
-                <div className="space-y-2">
-                  {calledStaff.map((m: any) => (
-                    <div key={m.id} className="flex items-center gap-3 p-3 rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)]">
-                      <span className="w-9 h-9 rounded-full bg-[var(--c-panel3)] flex items-center justify-center text-[11px] font-black text-[var(--c-text)] shrink-0">{(m.name || "?").charAt(0)}</span>
-                      <span className="flex-1 min-w-0">
-                        <span className="text-[13px] font-bold text-[var(--c-text)] truncate block">{m.name}</span>
-                        <span className="text-[11px] text-[var(--c-textDim)] truncate block">{staffRole(m.id) || m.position || m.role || ""}</span>
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {canManage && <button onClick={startEdit} className="mt-4 px-4 py-2 rounded-xl border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] text-[10px] font-black uppercase tracking-wider hover:bg-[var(--c-panel3)]">{t("edit")}</button>}
-            </div>
-          )}
-
-          {tab === "sessions" && (
-            openSession ? sessionDetail(openSession) : (
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <p className="text-[13px] font-bold text-[var(--c-text)]">{sessions.length} {t("tabSessions")}</p>
-                  {canManage && (
-                    <button onClick={startAddSession} className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#E30613] text-white text-[10px] font-black uppercase tracking-wider hover:brightness-110"><Plus size={13} /> {t("addSession")}</button>
-                  )}
-                </div>
-                {sessions.length === 0 ? (
-                  <p className="text-[13px] text-[var(--c-textDim)] py-8 text-center">{t("noSessions")}</p>
-                ) : (
-                  <div className="space-y-2">
-                    {sessions.map((s, i) => (
-                      <div key={s.id} className="flex items-center gap-3 p-3 rounded-lg bg-[var(--c-panel3)] border border-transparent hover:border-[rgba(var(--line-rgb),.2)] transition-colors">
-                        <span className="w-6 h-6 rounded-full bg-[#E30613] text-white text-[10px] font-black flex items-center justify-center shrink-0">{i + 1}</span>
-                        <button onClick={() => setOpenSession(s)} className="flex-1 min-w-0 text-left">
-                          <span className="text-[12px] font-bold text-[var(--c-text)] truncate block">{s.title}</span>
-                          <span className="text-[11px] text-[var(--c-textDim)] block truncate">{[s.date, s.time].filter(Boolean).join(" · ")}</span>
-                        </button>
-                        {s.pdfUrl && <FileText size={13} className="text-[var(--c-textDim)] shrink-0" />}
-                        {canManage && (
-                          <span className="flex gap-1 shrink-0">
-                            <button onClick={() => startEditSession(s)} aria-label={t("editSession")} className="p-1.5 rounded-lg hover:bg-[var(--c-panel2)] text-[var(--c-text)]"><Pencil size={13} /></button>
-                            <button onClick={() => deleteSession(s.id)} aria-label={t("delSession")} className="p-1.5 rounded-lg hover:bg-[var(--c-panel2)] text-[var(--acc-red)]"><Trash2 size={13} /></button>
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
+        <div className="cd-wrap cd-nav">
+          {navCards.map(c => (
+            <button key={c.key} className={`cd-navc ${tab === c.key ? "on" : ""}`} onClick={() => { setTab(c.key); setOpenSession(null) }}>
+              <div className="top">
+                <span className="cd-ico ico" style={tab === c.key ? undefined : { color: "var(--cd-dim)" }}>{c.icon}</span>
+                {tab === c.key && <span className="lbl">{x("navActive")}</span>}
+                <span className="cd-ico" style={{ color: tab === c.key ? "var(--cd-pink)" : "var(--cd-dim)" }}><ArrowRight {...IC} className="flip" /></span>
               </div>
-            )
-          )}
+              <div>
+                <div className="t cd-disp">{c.title}</div>
+                <div className="s">{c.sub}</div>
+              </div>
+            </button>
+          ))}
+        </div>
+
+        {tab === "sessions" && (
+          <div className="cd-wrap cd-prog">
+            <div className="cd-ph">
+              <div className="l">
+                <h3 className="cd-disp">{t("tabSessions")}</h3>
+                <p>{x("progSub")}</p>
+              </div>
+              {canManage && <button className="cd-red" onClick={startAddSession}>+  {t("addSession")}</button>}
+            </div>
+            <div className="cd-filters">
+              <span className="cd-btn sm" style={{ whiteSpace: "pre" }}>{x("allSessions")}  ·  {sessions.length}</span>
+              <span style={{ fontSize: 12, color: "var(--cd-dim)", whiteSpace: "pre" }}>{x("sortAsc")}  ↓</span>
+            </div>
+            {sessions.length === 0 ? (
+              <p style={{ margin: 0, textAlign: "center", padding: "32px 0", fontSize: 13, color: "var(--cd-dim)" }}>{t("noSessions")}</p>
+            ) : (
+              <div className="cd-list">
+                {sessions.map((s, i) => {
+                  const dp = dayParts(s.date)
+                  const dur = minutesBetween(s.time, s.endTime)
+                  const meta = [s.time ? `${s.time}${s.endTime ? ` – ${s.endTime}` : ""}` : "", dur > 0 ? `${dur} ${x("min")}` : "", s.place || current.location].filter(Boolean).join("  ·  ")
+                  const tags = [s.intensity && intensityKey(s.intensity) ? `${t("practIntensity")} ${t(intensityKey(s.intensity)).toLowerCase()}` : "", s.pdfUrl ? x("pdfAdded") : x("pdfToAdd")].filter(Boolean).join("    ·    ")
+                  return (
+                    <div key={s.id} className={`cd-sess ${i === nextIdx ? "hot" : ""}`}>
+                      <div className="cd-date"><b className="cd-disp">{dp.d}</b><span>{dp.m}</span></div>
+                      <div className="cd-sum">
+                        <div className="h"><span className="n cd-disp">{s.title}</span><span className="k">/ {String(i + 1).padStart(2, "0")}</span></div>
+                        {meta && <div className="m" style={{ whiteSpace: "pre-wrap" }}>{meta}</div>}
+                        {s.description && <div className="d" style={{ display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{String(s.description).split("\n")[0]}</div>}
+                        <div className="g" style={{ whiteSpace: "pre-wrap" }}>{tags}</div>
+                      </div>
+                      <button className="cd-btn sm" onClick={() => setOpenSession(s)}>{x("viewSession")}  <ArrowRight size={14} className="flip" /></button>
+                    </div>
+                  )
+                })}
+              </div>
+            )}
+            <div className="cd-guide"><b>PDF</b><span>{x("guide")}</span></div>
+          </div>
+        )}
+
+        {tab === "players" && (
+          <div className="cd-wrap cd-prog">
+            <div className="cd-ph"><div className="l"><h3 className="cd-disp">{x("navPlayers")}</h3><p>{calledPlayers.length} {t("players")}</p></div>
+              {canManage && <button className="cd-btn sm" onClick={startEdit}><Pencil size={14} /> {t("edit")}</button>}</div>
+            {calledPlayers.length === 0 ? <p style={{ margin: 0, textAlign: "center", padding: "32px 0", fontSize: 13, color: "var(--cd-dim)" }}>{t("noSquad")}</p> : (
+              <div style={{ display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))" }}>
+                {calledPlayers.map((m: any, i: number) => (
+                  <div key={m.id} className="cd-sess" style={{ padding: 16, gap: 14 }}>
+                    <div className="cd-date" style={{ width: 48, padding: 8 }}><b className="cd-disp" style={{ fontSize: 20 }}>{String(i + 1).padStart(2, "0")}</b></div>
+                    <div className="cd-sum" style={{ gap: 2 }}>
+                      <span className="cd-disp" style={{ fontSize: 19, lineHeight: 1.3 }}>{m.name}</span>
+                      <span className="m" style={{ fontSize: 11, color: "var(--cd-dim)" }}>{[m.position, m.club].filter(Boolean).join("  ·  ") || "—"}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "staff" && (
+          <div className="cd-wrap cd-prog">
+            <div className="cd-ph"><div className="l"><h3 className="cd-disp">{t("tabStaff")}</h3><p>{calledStaff.length}</p></div>
+              {canManage && <button className="cd-btn sm" onClick={startEdit}><Pencil size={14} /> {t("edit")}</button>}</div>
+            {calledStaff.length === 0 ? <p style={{ margin: 0, textAlign: "center", padding: "32px 0", fontSize: 13, color: "var(--cd-dim)" }}>{t("empty")}</p> : (
+              <div className="cd-list">
+                {calledStaff.map((m: any) => (
+                  <div key={m.id} className="cd-sess" style={{ padding: 16 }}>
+                    <div className="cd-date" style={{ width: 48, padding: 8 }}><b className="cd-disp" style={{ fontSize: 20 }}>{(m.name || "?").charAt(0).toUpperCase()}</b></div>
+                    <div className="cd-sum" style={{ gap: 2 }}>
+                      <span className="cd-disp" style={{ fontSize: 19, lineHeight: 1.3 }}>{m.name}</span>
+                      <span className="m" style={{ fontSize: 11, color: "var(--cd-dim)" }}>{staffRole(m.id) || m.position || m.role || ""}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="cd-wrap cd-foot">
+          <span className="cd-disp" style={{ fontSize: 12, textTransform: "uppercase" }}>{current.name}</span>
+          <span style={{ fontSize: 10, fontWeight: 600, textTransform: "uppercase" }}>{fmtCampRange(current)}</span>
         </div>
         {Toast}
       </div>
     )
   }
 
-  // ─── SESSION EDIT / ADD (matches design) ───
+  // ─── SESSION ADD / EDIT (Figma design) ───
   if (view === "edit") {
     const sess: any = editingSession || { id: 0, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "" }
     const upd = (patch: Partial<Session>) => setEditingSession(prev => prev ? { ...prev, ...patch } : null)
+    const adding = isAddingSession || !sess.id
+    const setFlow = (i: number, patch: any) => setEditingSession(prev => { if (!prev) return prev; const flow = [...(prev.flow || [])]; flow[i] = { ...flow[i], ...patch }; return { ...prev, flow } })
     return (
-      <div className="min-h-screen flex flex-col">
-        <Bar backLabel={t("back")} title={sess.id && !isAddingSession ? t("editSession") : t("addSession")} onBack={cancelSession} />
-        <div className="max-w-5xl w-full mx-auto px-4 sm:px-6 py-6">
-          <div className="grid gap-6 lg:grid-cols-12">
-            {/* Left column */}
-            <div className="lg:col-span-7 space-y-6">
-              {/* General info */}
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)] mb-4">{t("infoHeading")}</h3>
-                <div className="space-y-4">
-                  <div>
-                    <label className={label}>{t("infoTitle")} <span className="text-[var(--c-textDim)] text-[10px]">*</span></label>
-                    <input className={input} value={sess.title} placeholder={t("infoTitlePh")} onChange={e => upd({ title: e.target.value })} />
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className={label}>{t("infoDate")} <span className="text-[var(--c-textDim)] text-[10px]">*</span></label>
-                      <input className={input} type="date" value={sess.date} onChange={e => upd({ date: e.target.value })} />
-                    </div>
-                    <div>
-                      <label className={label}>{t("infoPlace")}</label>
-                      <input className={input} value={sess.place || ""} placeholder={current?.location || ""} onChange={e => upd({ place: e.target.value })} />
-                    </div>
-                    <div>
-                      <label className={label}>{t("infoStart")} <span className="text-[var(--c-textDim)] text-[10px]">*</span></label>
-                      <input className={input} type="time" value={sess.time} onChange={e => upd({ time: e.target.value })} />
-                    </div>
-                    <div>
-                      <label className={label}>{t("infoEnd")}</label>
-                      <input className={input} type="time" value={sess.endTime || ""} onChange={e => upd({ endTime: e.target.value })} />
-                    </div>
-                    <div>
-                      <label className={label}>{t("infoCategory")}</label>
-                      <select className={input} value={sess.category || ""} onChange={e => upd({ category: e.target.value })}>
-                        <option value="">—</option>
-                        <option value="tactical">{t("categoryTactical")}</option>
-                        <option value="technical">{t("categoryTechnical")}</option>
-                        <option value="physical">{t("categoryPhysical")}</option>
-                        <option value="transition">{t("categoryTransition")}</option>
-                        <option value="setPiece">{t("categorySetPiece")}</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label className={label}>{t("infoIntensity")}</label>
-                      <select className={input} value={sess.intensity || ""} onChange={e => upd({ intensity: e.target.value })}>
-                        <option value="">—</option>
-                        <option value="low">{t("intensityLow")}</option>
-                        <option value="moderate">{t("intensityModerate")}</option>
-                        <option value="high">{t("intensityHigh")}</option>
-                      </select>
-                    </div>
-                  </div>
-                </div>
+      <div className="cd">
+        <style>{CD_CSS}</style>
+        <div className="cd-bar" style={{ paddingBlock: 18 }}>
+          <button className="cd-iconbtn" onClick={cancelSession} aria-label={t("back")}><span className="cd-ico"><ChevronLeft {...IC} className="flip" /></span></button>
+          <h1 className="cd-disp cd-ital">{current?.name || ""}</h1>
+          <span className="cd-tiny" style={{ textTransform: "uppercase" }}>{x("staffSpace")}</span>
+          <ThemeToggle className="p-2" />
+        </div>
+        <div className="cd-wrap" style={{ paddingTop: 30, paddingBottom: 28, display: "flex", flexDirection: "column", gap: 12 }}>
+          <button className="cd-iconbtn" onClick={cancelSession} style={{ color: "var(--cd-dim)", fontSize: 12, whiteSpace: "pre" }}>←  {current?.name}  /  {t("tabSessions")}</button>
+          <h2 className="cd-disp cd-ital" style={{ margin: 0, fontSize: 44, lineHeight: 1.2, textTransform: "uppercase" }}>{adding ? t("addSession") : t("editSession")}</h2>
+          <p style={{ margin: 0, fontSize: 14, color: "var(--cd-dim)" }}>{x("formSub")}</p>
+        </div>
+        <div className="cd-wrap cd-ws" style={{ paddingBottom: 40 }}>
+          <div className="main" style={{ flexBasis: 680 }}>
+            <div className="cd-card f">
+              <div className="cd-cardh"><h4 className="cd-disp">{t("infoHeading")}</h4><span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{x("required")}</span></div>
+              <div><label className="cd-lab">{t("infoTitle")} *</label><input className="cd-field" value={sess.title} placeholder={t("infoTitlePh")} onChange={e => upd({ title: e.target.value })} /></div>
+              <div className="cd-fgrid">
+                <div><label className="cd-lab">{t("infoDate")} *</label><input className="cd-field" type="date" value={sess.date} onChange={e => upd({ date: e.target.value })} /></div>
+                <div><label className="cd-lab">{t("infoPlace")}</label><input className="cd-field" value={sess.place || ""} placeholder={current?.location || x("placePh")} onChange={e => upd({ place: e.target.value })} /></div>
               </div>
-
-              {/* Description & objectives */}
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)] mb-3">{t("descHeading")}</h3>
-                <label className={label}>{t("descLabel")}</label>
-                <textarea className={textarea} value={sess.description} onChange={e => upd({ description: e.target.value })} />
-                <div className="mt-4 rounded-lg border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel3)] p-4">
-                  <div className="flex items-start gap-2 mb-1">
-                    <span className="text-[10px] font-black text-[var(--acc-red)]">1</span>
-                    <span className="text-[12px] font-semibold text-[var(--c-text)]">{t("objHeading")}</span>
-                  </div>
-                  <textarea className={textarea} value={sess.objectives || ""} placeholder={t("objLabel")} onChange={e => upd({ objectives: e.target.value })} />
-                </div>
+              {current?.startDate && <p className="cd-hint">{x("period", { a: fmtCampRange(current) })}</p>}
+              <div className="cd-fgrid">
+                <div><label className="cd-lab">{t("infoStart")} *</label><input className="cd-field" type="time" value={sess.time} onChange={e => upd({ time: e.target.value })} /></div>
+                <div><label className="cd-lab">{t("infoEnd")}</label><input className="cd-field" type="time" value={sess.endTime || ""} onChange={e => upd({ endTime: e.target.value })} /></div>
               </div>
-
-              {/* Session flow */}
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)] mb-3">{t("flowHeading")}</h3>
-                <div className="space-y-2">
-                  {(Array.isArray(sess.flow) ? sess.flow : []).map((row: any, i: number) => (
-                    <div key={i} className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-full bg-[#E30613] text-white text-[10px] font-black flex items-center justify-center shrink-0">{i + 1}</span>
-                      <input className={`${input} w-[110px] shrink-0`} type="time" value={row.time || ""}
-                        onChange={e => setEditingSession(prev => { if (!prev) return prev; const flow = [...(prev.flow || [])]; flow[i] = { ...flow[i], time: e.target.value }; return { ...prev, flow } })} />
-                      <input className={`${input} flex-1 min-w-0`} value={row.label || ""} placeholder={t("flowRowLabelPh")}
-                        onChange={e => setEditingSession(prev => { if (!prev) return prev; const flow = [...(prev.flow || [])]; flow[i] = { ...flow[i], label: e.target.value }; return { ...prev, flow } })} />
-                      <button type="button" aria-label={t("del")} onClick={() => setEditingSession(prev => prev ? { ...prev, flow: (prev.flow || []).filter((_: any, x: number) => x !== i) } : prev)} className="p-1.5 rounded-lg hover:bg-[var(--c-panel3)] text-[var(--acc-red)] shrink-0"><Trash2 size={13} /></button>
-                    </div>
-                  ))}
-                  {(!Array.isArray(sess.flow) || sess.flow.length === 0) && <p className="text-[12px] text-[var(--c-textDim)]">{t("empty")}</p>}
-                  <button type="button" onClick={() => setEditingSession(prev => prev ? { ...prev, flow: [...(prev.flow || []), { time: "", label: "" }] } : prev)} className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] text-[10px] font-black uppercase tracking-wider hover:bg-[var(--c-panel3)]"><Plus size={13} /> {t("flowAdd")}</button>
-                </div>
+              <div className="cd-fgrid">
+                <div><label className="cd-lab">{t("infoCategory")}</label>
+                  <select className="cd-field" value={sess.category || ""} onChange={e => upd({ category: e.target.value })}>
+                    <option value="">{x("select")}</option>
+                    <option value="tactical">{t("categoryTactical")}</option><option value="technical">{t("categoryTechnical")}</option>
+                    <option value="physical">{t("categoryPhysical")}</option><option value="transition">{t("categoryTransition")}</option>
+                    <option value="setPiece">{t("categorySetPiece")}</option>
+                  </select></div>
+                <div><label className="cd-lab">{t("infoIntensity")}</label>
+                  <select className="cd-field" value={sess.intensity || ""} onChange={e => upd({ intensity: e.target.value })}>
+                    <option value="">{x("select")}</option>
+                    <option value="low">{t("intensityLow")}</option><option value="moderate">{t("intensityModerate")}</option><option value="high">{t("intensityHigh")}</option>
+                  </select></div>
               </div>
             </div>
 
-            {/* Right column */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="rounded-xl border border-[rgba(var(--line-rgb),.15)] bg-[var(--c-panel2)] p-5">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-[13px] font-black uppercase tracking-wider text-[var(--c-text)]">{t("docsHeading")}</h3>
-                  <span className="text-[11px] font-black text-[var(--c-textDim)] uppercase">{t("docsAccepted")}</span>
+            <div className="cd-card f">
+              <h4 className="cd-disp">{x("descObj")}</h4>
+              <div><label className="cd-lab">{t("sessDescription")} *</label><textarea className="cd-field" style={{ minHeight: 125 }} value={sess.description} placeholder={t("descLabel")} onChange={e => upd({ description: e.target.value })} /></div>
+              <p className="cd-hint">{x("descHint")}</p>
+              <div><label className="cd-lab">{t("objHeading")}</label><textarea className="cd-field" style={{ minHeight: 85 }} value={sess.objectives || ""} placeholder={t("objLabel")} onChange={e => upd({ objectives: e.target.value })} /></div>
+              <div><label className="cd-lab">{x("material")}</label><input className="cd-field" value={sess.material || ""} placeholder={x("materialPh")} onChange={e => upd({ material: e.target.value })} /></div>
+            </div>
+
+            <div className="cd-card f">
+              <div className="cd-cardh"><h4 className="cd-disp">{t("flowHeading")}</h4><span style={{ fontSize: 9, fontWeight: 600, color: "var(--cd-dim)", textTransform: "uppercase" }}>{x("optional")}</span></div>
+              <p style={{ margin: 0, fontSize: 12, color: "var(--cd-dim)", lineHeight: 1.45 }}>{x("flowSub")}</p>
+              {(Array.isArray(sess.flow) ? sess.flow : []).map((row: any, i: number) => (
+                <div key={i} className="cd-phase">
+                  <span className="no">{String(i + 1).padStart(2, "0")}</span>
+                  <input className="cd-field" style={{ width: 120, flex: "none" }} type="time" value={row.time || ""} onChange={e => setFlow(i, { time: e.target.value })} />
+                  <input className="cd-field" style={{ flex: 1, minWidth: 0 }} value={row.label || ""} placeholder={t("flowRowLabelPh")} onChange={e => setFlow(i, { label: e.target.value })} />
+                  <button type="button" aria-label={t("del")} className="cd-iconbtn" style={{ color: "var(--cd-pink)" }} onClick={() => setEditingSession(prev => prev ? { ...prev, flow: (prev.flow || []).filter((_: any, k: number) => k !== i) } : prev)}><Trash2 size={16} /></button>
                 </div>
-                <p className="text-[11px] text-[var(--c-textDim)] mb-3">{t("docsSub")}</p>
-                <div className="rounded-lg border-2 border-dashed border-[rgba(var(--line-rgb),.3)] bg-[rgba(var(--c-text),.03)] p-6 text-center">
-                  <Upload size={26} className="text-[var(--c-textDim)] mb-2" />
-                  {sess.pdfUrl ? (
-                    <p className="text-[12px] text-[var(--c-textBlue)] font-semibold"><button onClick={() => openStored(sess.pdfUrl)} className="underline">{sess.pdfName || t("sessPdf")}</button></p>
-                  ) : (
-                    <p className="text-[12px] text-[var(--c-textDim)]">{t("docsDrop")}</p>
-                  )}
-                  {canManage && sess.pdfUrl ? (
-                    <button onClick={() => upd({ pdfUrl: "", pdfName: "" })} className="mt-2 text-[10px] font-black text-[var(--c-textDim)] hover:text-[#E30613]">{t("removePdf")}</button>
-                  ) : null}
-                  {canManage && !sess.pdfUrl ? (
-                    <div className="relative mt-3">
-                      <input className={input} type="file" accept="application/pdf" onChange={e => { if (e.target.files?.[0]) setSessionFile(e.target.files[0]) }} />
-                      {sessionFile && <span className="mt-1 text-[11px] text-[var(--c-textBlue)]">{sessionFile.name}</span>}
-                      <button disabled={!sessionFile || sessionBusy} onClick={uploadSessionPdf} className="mt-2 px-4 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-[#E30613] text-white disabled:opacity-50">{sessionBusy ? t("saving") : t("uploadPdf")}</button>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
+              ))}
+              <div><button type="button" className="cd-btn sm" style={{ borderColor: "var(--cd-fline)", padding: 13 }} onClick={() => setEditingSession(prev => prev ? { ...prev, flow: [...(prev.flow || []), { time: "", label: "" }] } : prev)}>+  {t("flowAdd")}</button></div>
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 mt-8">
-            <button onClick={cancelSession} className="px-5 py-2.5 rounded-lg border border-[rgba(var(--line-rgb),.25)] text-[var(--c-text)] text-[12px] font-black uppercase tracking-wider">{t("cancelSess")}</button>
-            <button disabled={sessionBusy || !sess.title.trim()} onClick={saveSession} className="px-5 py-2.5 rounded-lg bg-[#E30613] text-white text-[12px] font-black uppercase tracking-wider hover:brightness-110 disabled:opacity-50">{sessionBusy ? t("saving") : t("saveSess")}</button>
+          <div className="side">
+            <div className="cd-card f">
+              <div className="cd-cardh"><h4 className="cd-disp">{t("docsHeading")}</h4><span style={{ fontSize: 9, fontWeight: 600, color: "var(--cd-dim)", textTransform: "uppercase" }}>{x("optional")}</span></div>
+              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: "var(--cd-dim)" }}>{t("docsSub")}</p>
+              <div className="cd-drop" style={{ padding: 25 }}>
+                <span className="cd-pdfb cd-disp" style={{ fontSize: 17 }}>PDF  +</span>
+                {sess.pdfUrl ? (
+                  <>
+                    <button onClick={() => openStored(sess.pdfUrl)} style={{ background: "none", border: 0, color: "var(--cd-text)", fontSize: 13, fontWeight: 600, textDecoration: "underline", wordBreak: "break-all" }}>{sess.pdfName || t("sessPdf")}</button>
+                    {canManage && <button onClick={() => upd({ pdfUrl: "", pdfName: "" })} style={{ background: "none", border: 0, color: "var(--cd-pink)", fontSize: 11 }}>{t("removePdf")}</button>}
+                  </>
+                ) : (
+                  <>
+                    <span style={{ fontSize: 14, fontWeight: 600 }}>{x("dropPdfs")}</span>
+                    <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{x("or")}</span>
+                    {canManage && (
+                      <label className="cd-btn sm" style={{ cursor: "pointer", padding: 14 }}>
+                        {x("browse")}
+                        <input type="file" accept="application/pdf" style={{ display: "none" }} onChange={e => { if (e.target.files?.[0]) setSessionFile(e.target.files[0]) }} />
+                      </label>
+                    )}
+                    {sessionFile && (
+                      <>
+                        <span style={{ fontSize: 11, color: "var(--cd-text)", wordBreak: "break-all" }}>{sessionFile.name}</span>
+                        <button className="cd-red" disabled={sessionBusy} onClick={uploadSessionPdf}>{sessionBusy ? t("saving") : t("uploadPdf")}</button>
+                      </>
+                    )}
+                    <span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{t("docsAccepted")}</span>
+                  </>
+                )}
+              </div>
+              <span style={{ fontSize: 11, color: "var(--cd-dim)" }}>{sess.pdfUrl ? sess.pdfName : (sessionFile ? sessionFile.name : x("noDocSel"))}</span>
+            </div>
+            <div className="cd-card f">
+              <h4 className="cd-disp" style={{ fontSize: 18 }}>{x("essential")}</h4>
+              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: "var(--cd-dim)" }}>{x("ess1")}</p>
+              <p style={{ margin: 0, fontSize: 12, lineHeight: 1.55, color: "var(--cd-dim)" }}>{x("ess2")}</p>
+            </div>
           </div>
+        </div>
+        <div className="cd-wrap cd-formbar">
+          <p>{x("fillRequired")}</p>
+          <button className="cd-btn sm" style={{ padding: 13 }} onClick={cancelSession}>{t("cancelSess")}</button>
+          <button className="cd-red" style={{ padding: 13 }} disabled={sessionBusy || busy || !sess.title.trim()} onClick={saveSession}>{busy || sessionBusy ? t("saving") : (adding ? (lang === "fr" ? "Créer la séance" : lang === "ar" ? t("saveSess") : "Create session") : t("saveSess"))}</button>
         </div>
         {Toast}
       </div>

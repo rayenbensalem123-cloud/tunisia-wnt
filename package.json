@@ -17,6 +17,7 @@
     "test:routes": "node --import ./scripts/register-alias-loader.mjs scripts/test-api-routes.mjs"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@hookform/resolvers": "^3.9.1",
     "@radix-ui/react-accordion": "1.2.12",
     "@radix-ui/react-alert-dialog": "1.1.15",
