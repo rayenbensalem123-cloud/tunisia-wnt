@@ -1263,8 +1263,8 @@ export default function EliteSquadApp() {
   // matches, with the opponent it was scored against.
   const goalsLogFor=(id:number)=>catMatches.map((m:any)=>{
     const sc=(Array.isArray(m.scorers)?m.scorers:[]).find((s:any)=>s&&s.playerId===id)
-    return sc?{matchId:m.id,date:m.date||"",opponent:m.opponent||"—",competition:m.competition||"",goals:Number(sc.goals)||1}:null
-  }).filter((e:any)=>e!=null).sort((a:any,b:any)=>String(a.date).localeCompare(String(b.date)))
+    return sc?{matchId:m.id,date:m.date||"",opponent:m.opponent||"—",competition:m.competition||"",result:m.result||"",goals:Number(sc.goals)||1}:null
+  }).filter((e:any)=>e!=null).sort((a:any,b:any)=>String(b.date).localeCompare(String(a.date)))
 
   // ── STATS DASHBOARD ──
   const StatsView = () => {
@@ -1412,30 +1412,58 @@ export default function EliteSquadApp() {
         </div>
 
         {/* ── Scorer popup: the teams she scored against, and the dates ── */}
-        {scorerId!==null&&(()=>{const sp=members.find((m:any)=>m.id===scorerId);const entries=goalsLogFor(scorerId);const total=entries.reduce((n:number,e:any)=>n+e.goals,0);return(
+        {scorerId!==null&&(()=>{const sp=members.find((m:any)=>m.id===scorerId);const entries=goalsLogFor(scorerId);const total=entries.reduce((n:number,e:any)=>n+e.goals,0)
+          const initials=(sp?.name||"?").split(/\s+/).filter(Boolean).map((w:string)=>w[0]).slice(0,2).join("").toUpperCase()
+          const meta=[(sp?.position||"").slice(0,3),sp?.club||"TUNISIA WNT"].filter(Boolean).join(" · ").toUpperCase()
+          return(
           <div className="pm-backdrop" onClick={()=>setScorerId(null)}>
-            <div className="pm-panel" onClick={e=>e.stopPropagation()}>
-              <div className="pm-head">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--c-textMid)]">{tr.misc.goalsByOpponent}</p>
-                  <h2 className="mt-0.5 text-[20px] font-black uppercase tracking-tight truncate text-[var(--c-text)]">{titleCase(sp?.name||"")}</h2>
-                  <p className="mt-1 text-[11px] font-black uppercase tracking-[.18em] text-[#e3062c]">{total} {tr.profile.goals}</p>
+            <div className="pm-panel pm-panel-md" onClick={e=>e.stopPropagation()}>
+              {/* Hero header: initials badge, scorer, goal total */}
+              <div className="relative shrink-0 overflow-hidden">
+                <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-[#8f0319] via-[#E30613] to-[#f6c744]"/>
+                <div className="absolute -top-14 -right-10 h-40 w-40 rounded-full bg-[#E30613]/10 blur-2xl"/>
+                <div className="relative flex items-center gap-3 px-4 pt-4 pb-3.5">
+                  <div className="w-12 h-12 shrink-0 rounded-xl bg-gradient-to-br from-[#e3062c] to-[#8f0319] ring-1 ring-white/15 shadow-[0_0_22px_rgba(227,6,44,.35)] flex items-center justify-center text-white text-[15px] font-black tracking-tight">{initials}</div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[9.5px] font-black uppercase tracking-[.22em] text-[#e3062c]">{tr.misc.goalsByOpponent}</p>
+                    <h2 className="mt-1 text-[19px] leading-tight font-black uppercase tracking-tight text-[var(--c-text)] truncate">{titleCase(sp?.name||"")}</h2>
+                    <p className="mt-0.5 text-[9.5px] font-black uppercase tracking-[.16em] text-[var(--c-textDim)] truncate">{meta}</p>
+                  </div>
+                  <div className="shrink-0 text-center px-1">
+                    <p className="text-[30px] leading-none font-black text-transparent bg-clip-text bg-gradient-to-br from-[#ff5f74] to-[#E30613]">{total}</p>
+                    <p className="mt-1 text-[8px] font-black uppercase tracking-[.18em] text-[#e3062c]">{tr.profile.goals}</p>
+                  </div>
+                  <button onClick={()=>setScorerId(null)} title={tr.common.close} className="pm-close"><X size={14}/></button>
                 </div>
-                <button onClick={()=>setScorerId(null)} title={tr.common.close} className="pm-close"><X size={14}/></button>
               </div>
-              <div className="pm-body pm-scroll">
-                <div className="rounded-lg border border-[rgba(var(--line-rgb),.14)] bg-[var(--c-deep)] divide-y divide-[rgba(var(--line-rgb),.1)]">
-                  {entries.map((e:any)=>(
-                    <div key={e.matchId} className="flex items-center gap-3 px-3 py-2.5">
+
+              {/* One card per match she scored in, newest first */}
+              <div className="pm-body pm-scroll space-y-2">
+                {entries.map((e:any,i:number)=>{
+                  const d=new Date(e.date+"T00:00:00");const ok=!isNaN(d.getTime())
+                  return(
+                    <div key={e.matchId} style={{animationDelay:`${i*70}ms`}} className="animate-[fadeUp_0.4s_ease-out_both] flex items-center gap-3 rounded-xl border border-[rgba(var(--line-rgb),.12)] bg-[var(--c-deep)] px-3 py-2.5 hover:border-[#E30613]/40 hover:bg-[#E30613]/[.04] transition-all">
+                      <div className="w-10 shrink-0 text-center">
+                        <p className="text-[17px] leading-none font-black text-[var(--c-text)]">{ok?d.getDate():String(e.date).slice(8,10)}</p>
+                        <p className="mt-1 text-[8.5px] font-black uppercase tracking-[.12em] text-[var(--c-textDim)]">{ok?d.toLocaleDateString(undefined,{month:"short"}):""}</p>
+                      </div>
+                      <div className="w-px self-stretch bg-[rgba(var(--line-rgb),.14)]"/>
+                      <CountryFlag name={e.opponent} className="w-7 h-[19px] rounded-sm shrink-0"/>
                       <div className="min-w-0 flex-1">
                         <p className="text-[13.5px] font-black text-[var(--c-text)] truncate">{e.opponent}</p>
-                        <p className="mt-0.5 text-[11px] font-bold text-[var(--c-textDim)] truncate">{fmtDateWords(e.date)}{e.competition?` · ${e.competition}`:""}</p>
+                        <p className="mt-0.5 text-[10.5px] font-bold text-[var(--c-textDim)] truncate">{e.competition||tr.match.friendly}{e.result?` · ${e.result}`:""}</p>
                       </div>
-                      <span className="shrink-0 px-2 py-1 rounded-md bg-[#E30613]/10 text-[#e3062c] text-[12px] font-black tabular-nums">{e.goals}⚽</span>
+                      <span className="shrink-0 px-2 py-1 rounded-lg bg-[#E30613] text-white text-[12px] font-black tabular-nums shadow-[0_0_14px_rgba(227,6,44,.35)]">{e.goals}⚽</span>
                     </div>
-                  ))}
-                  {entries.length===0&&<p className="text-[12px] text-zinc-400 py-5 text-center">{tr.misc.noDataYet}</p>}
-                </div>
+                  )
+                })}
+                {entries.length===0&&<p className="text-[12px] text-[var(--c-textDim)] py-6 text-center">{tr.misc.noDataYet}</p>}
+              </div>
+
+              {/* Summary strip */}
+              <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[rgba(var(--line-rgb),.12)] bg-[var(--c-deep)] px-4 py-2.5">
+                <span className="text-[9.5px] font-black uppercase tracking-[.18em] text-[var(--c-textDim)]">{entries.length} {tr.history.matches}</span>
+                <span className="text-[11px] font-black uppercase tracking-[.16em] text-[#e3062c]">{total} {tr.profile.goals}</span>
               </div>
             </div>
           </div>
