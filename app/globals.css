@@ -208,16 +208,19 @@ html[data-theme="light"] .ftf-portal {
   text-transform: none !important;
   letter-spacing: .01em !important;
 }
-/* Arabic: Playfair has no Arabic glyphs, so the fallback serif is used and its
-   descenders drop far below the baseline. With tight leading the glyphs overflow
-   the element box and background-clip:text erases their bottom — give the
-   gradient background room to paint them (and skip the faux italic slant). */
+/* Arabic: the wordmark switches to Aref Ruqaa — a calligraphic Ruqaa face —
+   because Playfair has no Arabic glyphs. Ruqaa descends far below the baseline
+   and its slant is inherent to the script, so: room for the gradient to paint
+   it (otherwise background-clip:text erases the bottom), upright style, and a
+   line-height that fits its tall ascenders. */
 html[dir="rtl"] .brand-serif,
 html[dir="rtl"] .ftf-portal :not(code):not(pre):not(svg):not([class*="font-mono"]).brand-serif {
-  line-height: 1.3 !important;
-  padding-bottom: .25em;
-  margin-bottom: -.25em;
+  font-family: 'Aref Ruqaa', 'Playfair Display', Georgia, serif !important;
+  line-height: 1.5 !important;
+  padding-bottom: .3em;
+  margin-bottom: -.3em;
   font-style: normal !important;
+  letter-spacing: 0 !important;
 }
 /* Red treatment on dark surfaces: gradient fill + glow.
    padding-bottom + matching negative margin: the gradient is clipped to the

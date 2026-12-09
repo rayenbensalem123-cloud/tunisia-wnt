@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/aref-ruqaa':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource/barlow-condensed':
         specifier: ^5.3.1
         version: 5.3.1
@@ -376,6 +379,9 @@ packages:
 
   '@floating-ui/utils@0.2.10':
     resolution: {integrity: sha512-aGTxbpbg8/b5JfU1HXSrbH3wXZuLPJcNEcZQFMxLs3oSzgtVu6nFPkbbGGUvBcUjKV2YyB9Wxxabo+HEH9tcRQ==}
+
+  '@fontsource/aref-ruqaa@5.3.1':
+    resolution: {integrity: sha512-TMjomTwydG9iY1dUiU5fIeLC2s0Fp0gHA5bqOw0YFqiamRVF0ehJCfWCb51m3DPx3O1pYtZ22pA5JO7pR80Y6g==}
 
   '@fontsource/barlow-condensed@5.3.1':
     resolution: {integrity: sha512-SEowCWoitdlMlYn4zSME7DcmpLwU5KFOnoyetqwJ7FowreqvUlBVIF1vD4csKU8zEcRMOlcE8yBmf0nuJKXBrg==}
@@ -4307,6 +4313,8 @@ snapshots:
       react-dom: 19.2.4(react@19.2.4)
 
   '@floating-ui/utils@0.2.10': {}
+
+  '@fontsource/aref-ruqaa@5.3.1': {}
 
   '@fontsource/barlow-condensed@5.3.1': {}
 
