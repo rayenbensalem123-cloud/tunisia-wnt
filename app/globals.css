@@ -215,10 +215,15 @@ html[data-theme="light"] .ftf-portal {
 html[dir="rtl"] .brand-serif,
 html[dir="rtl"] .ftf-portal :not(code):not(pre):not(svg):not([class*="font-mono"]).brand-serif {
   line-height: 1.3 !important;
-  padding-bottom: .14em;
+  padding-bottom: .25em;
+  margin-bottom: -.25em;
   font-style: normal !important;
 }
-/* Red treatment on dark surfaces: gradient fill + glow */
+/* Red treatment on dark surfaces: gradient fill + glow.
+   padding-bottom + matching negative margin: the gradient is clipped to the
+   element box (background-clip:text), and the italic "y" in Hrayer descends
+   ~11px below the tight-leading box — without room its tail is erased and the
+   word reads "Hraver". The negative margin keeps spacing below unchanged. */
 .brand-red {
   background: linear-gradient(180deg, #ff7a88 0%, #ef2340 55%, #c10420 100%);
   -webkit-background-clip: text;
@@ -226,6 +231,8 @@ html[dir="rtl"] .ftf-portal :not(code):not(pre):not(svg):not([class*="font-mono"
   color: transparent !important;
   -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 16px rgba(227, 6, 44, .45));
+  padding-bottom: .25em;
+  margin-bottom: -.25em;
 }
 /* Light header (white bar): solid brand red, no glow */
 html[data-theme="light"] .ftf-portal header .brand-red {
