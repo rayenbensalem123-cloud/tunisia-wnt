@@ -2,7 +2,7 @@
 // Camps / training-sessions manager matching the "Séances d'entraînement" designs.
 // A camp/session = name, dates, place, squad + a `program` of training sessions.
 import React, { useMemo, useState } from "react"
-import { ChevronLeft, Plus, Search, Calendar, MapPin, Users, Download, Copy, Pencil, Trash2, Check, X, ChevronDown, FileText, Upload, Clock, Play, Edit2, File, Target, Activity, ShieldCheck, ArrowRight, Briefcase } from "lucide-react"
+import { ChevronLeft, Plus, Search, Calendar, MapPin, Users, Download, Copy, Pencil, Trash2, Check, X, ChevronDown, FileText, Upload, Clock, Play, Edit2, File, Target, Activity, ShieldCheck, ArrowRight, Briefcase, Star } from "lucide-react"
 import ThemeToggle from "@/components/theme-toggle"
 import { DatePicker } from "@/components/pickers"
 import { authHeaders } from "@/lib/auth-headers"
@@ -20,7 +20,7 @@ type Stage = {
 
 type Session = {
   id: number; date: string; time: string; title: string; description: string; pdfUrl: string; pdfName: string; pdfs?: { url: string; name: string }[]
-  endTime?: string; place?: string; category?: string; intensity?: string; objectives?: string; material?: string
+  endTime?: string; place?: string; category?: string; intensity?: string; objectives?: string; material?: string; notes?: string; rating?: number
   flow?: { time: string; label: string }[]
 }
 
@@ -149,6 +149,7 @@ const XT: Record<string, Record<string, string>> = {
     ess1: "The description explains the session. PDFs complete it with exercises and diagrams.", ess2: "You can edit the session and add more documents later.",
     fillRequired: "* Fill in the required fields to save the session.", select: "Select", placePh: "E.g. Main pitch", allSessionsBtn: "All sessions",
     campFormSub: "Set the dates, the squad, the staff and the training sessions.", campInfo: "Camp information", staffSub: "Choose the staff members who join this camp and add their role.", staffRolePh: "Role (e.g. Head coach)", noStaffMembers: "No staff members found yet.", sessionsSub: "Add the training sessions now, or later from the camp page.", createCamp: "Create camp",
+    notesHeading: "After-session notes", notesPrivate: "Staff only", ratingLbl: "Session rating", notesPh: "What worked, what to fix, who stood out…", notesSave: "Save notes", notesSaved: "Saved", notesTag: "Notes added",
     totalMin: "{n} MIN", min: "min",
   },
   fr: {
@@ -165,6 +166,7 @@ const XT: Record<string, Record<string, string>> = {
     ess1: "La description explique la séance. Les PDF viennent la compléter avec les exercices et les schémas.", ess2: "Vous pourrez modifier la séance et ajouter d’autres documents plus tard.",
     fillRequired: "* Renseignez les champs obligatoires pour créer la séance.", select: "Sélectionner", placePh: "Ex. Terrain principal", allSessionsBtn: "Toutes les séances",
     campFormSub: "Renseignez les dates, la liste des joueuses, le staff et les séances d’entraînement.", campInfo: "Informations du stage", staffSub: "Choisissez les membres du staff présents et ajoutez leur rôle.", staffRolePh: "Rôle (ex. Entraîneur principal)", noStaffMembers: "Aucun membre du staff pour le moment.", sessionsSub: "Ajoutez les séances maintenant, ou plus tard depuis la page du stage.", createCamp: "Créer le stage",
+    notesHeading: "Notes après séance", notesPrivate: "Réservé au staff", ratingLbl: "Note de la séance", notesPh: "Ce qui a fonctionné, ce qu’il faut corriger, qui s’est démarquée…", notesSave: "Enregistrer les notes", notesSaved: "Enregistré", notesTag: "Notes ajoutées",
     totalMin: "{n} MIN", min: "min",
   },
   ar: {
@@ -181,6 +183,7 @@ const XT: Record<string, Record<string, string>> = {
     ess1: "الوصف يشرح الحصة وملفات PDF تكمله بالتمارين والمخططات.", ess2: "يمكنك تعديل الحصة وإضافة مستندات أخرى لاحقاً.",
     fillRequired: "* املأ الحقول الإلزامية لحفظ الحصة.", select: "اختر", placePh: "مثال. الملعب الرئيسي", allSessionsBtn: "كل الحصص",
     campFormSub: "حدد التواريخ والقائمة والطاقم وحصص التدريب.", campInfo: "معلومات المعسكر", staffSub: "اختر أعضاء الطاقم المشاركين وأضف دورهم.", staffRolePh: "الدور (مثال. المدرب الرئيسي)", noStaffMembers: "لا يوجد أعضاء في الطاقم بعد.", sessionsSub: "أضف حصص التدريب الآن أو لاحقاً من صفحة المعسكر.", createCamp: "إنشاء المعسكر",
+    notesHeading: "ملاحظات بعد الحصة", notesPrivate: "للطاقم فقط", ratingLbl: "تقييم الحصة", notesPh: "ما نجح، ما يجب تصحيحه، من تميّز…", notesSave: "حفظ الملاحظات", notesSaved: "تم الحفظ", notesTag: "تمت إضافة ملاحظات",
     totalMin: "{n} د", min: "د",
   },
 }
@@ -340,6 +343,8 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   const [editingSession, setEditingSession] = useState<Session | null>(null)
   const [sessionBusy, setSessionBusy] = useState(false)
   const [isAddingSession, setIsAddingSession] = useState(false)
+  const [noteDraft, setNoteDraft] = useState<{ id: number; text: string; rating: number } | null>(null)
+  const [noteSaved, setNoteSaved] = useState(false)
   const [sessCtx, setSessCtx] = useState<"camp" | "draft">("camp")
   const [tab, setTab] = useState<"players" | "staff" | "sessions">("sessions")
   const [openSession, setOpenSession] = useState<Session | null>(null)
@@ -373,6 +378,18 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
 
   const pdfsOf = (s: any): { url: string; name: string }[] =>
     Array.isArray(s?.pdfs) ? s.pdfs.filter((f: any) => f?.url) : (s?.pdfUrl ? [{ url: s.pdfUrl, name: s.pdfName || "" }] : [])
+  const saveNotes = async (sid: number, text: string, rating: number) => {
+    if (!current?.id) return
+    const updated = (current.program || []).map((z: any) => z.id === sid ? { ...z, notes: text.trim(), rating } : z)
+    setBusy(true)
+    const ok = await onSave({ ...current, program: updated })
+    setBusy(false)
+    if (ok) {
+      setCurrent(prev => prev ? { ...prev, program: updated } : prev)
+      setOpenSession(updated.find((z: any) => z.id === sid) || null)
+      setNoteDraft(null); setNoteSaved(true); setTimeout(() => setNoteSaved(false), 1800)
+    }
+  }
   const startAddSession = (ctx: "camp" | "draft" = "camp") => { setSessCtx(ctx); setEditingSession({ id: Date.now(), date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "" }); setIsAddingSession(true); setView("edit") }
   const startEditSession = (s: any, ctx: "camp" | "draft" = "camp") => { setSessCtx(ctx); setEditingSession({ id: s.id, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "", ...s }); setIsAddingSession(false); setView("edit") }
   const cancelSession = () => { setEditingSession(null); setIsAddingSession(false); setView(sessCtx === "draft" ? "campEdit" : current ? "detail" : "list") }
@@ -650,6 +667,33 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
                   </div>
                 ))}
               </div>
+              {canManage && (() => {
+                const nd = noteDraft && noteDraft.id === s.id ? noteDraft : { id: s.id, text: s.notes || "", rating: s.rating || 0 }
+                const dirty = nd.text.trim() !== (s.notes || "").trim() || nd.rating !== (s.rating || 0)
+                return (
+                  <div className="cd-card">
+                    <div className="cd-cardh">
+                      <h4 className="cd-disp">{x("notesHeading")}</h4>
+                      <span style={{ fontSize: 10, fontWeight: 600, color: "var(--cd-dim)", textTransform: "uppercase" }}>{x("notesPrivate")}</span>
+                    </div>
+                    <div>
+                      <span className="cd-lab">{x("ratingLbl")}</span>
+                      <div style={{ display: "flex", gap: 6 }}>
+                        {[1, 2, 3, 4, 5].map(n => (
+                          <button key={n} type="button" aria-label={`${n}/5`} onClick={() => setNoteDraft({ ...nd, rating: nd.rating === n ? 0 : n })} style={{ background: "none", border: 0, padding: 2, color: n <= nd.rating ? "var(--cd-red)" : "var(--cd-fline)", display: "inline-flex" }}>
+                            <Star size={24} fill={n <= nd.rating ? "currentColor" : "none"} />
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <textarea className="cd-field" style={{ minHeight: 120 }} value={nd.text} placeholder={x("notesPh")} onChange={e => setNoteDraft({ ...nd, text: e.target.value })} />
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <button type="button" className="cd-red" disabled={busy || !dirty} onClick={() => saveNotes(s.id, nd.text, nd.rating)}>{busy ? t("saving") : x("notesSave")}</button>
+                      {noteSaved && !dirty && <span style={{ fontSize: 12, color: "var(--cd-dim)", display: "inline-flex", alignItems: "center", gap: 4 }}><Check size={14} />{x("notesSaved")}</span>}
+                    </div>
+                  </div>
+                )
+              })()}
             </div>
             <div className="side">
               <div className="cd-card">
@@ -765,7 +809,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
                   const dp = dayParts(s.date)
                   const dur = minutesBetween(s.time, s.endTime)
                   const meta = [s.time ? `${s.time}${s.endTime ? ` – ${s.endTime}` : ""}` : "", dur > 0 ? `${dur} ${x("min")}` : "", s.place || current.location].filter(Boolean).join("  ·  ")
-                  const tags = [s.intensity && intensityKey(s.intensity) ? `${t("practIntensity")} ${t(intensityKey(s.intensity)).toLowerCase()}` : "", pdfsOf(s).length > 0 ? (pdfsOf(s).length > 1 ? `${pdfsOf(s).length} PDF` : x("pdfAdded")) : x("pdfToAdd")].filter(Boolean).join("    ·    ")
+                  const tags = [s.intensity && intensityKey(s.intensity) ? `${t("practIntensity")} ${t(intensityKey(s.intensity)).toLowerCase()}` : "", pdfsOf(s).length > 0 ? (pdfsOf(s).length > 1 ? `${pdfsOf(s).length} PDF` : x("pdfAdded")) : x("pdfToAdd"), canManage && s.notes ? x("notesTag") : ""].filter(Boolean).join("    ·    ")
                   return (
                     <div key={s.id} className={`cd-sess ${i === nextIdx ? "hot" : ""}`}>
                       <div className="cd-date"><b className="cd-disp">{dp.d}</b><span>{dp.m}</span></div>
