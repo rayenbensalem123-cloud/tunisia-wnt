@@ -197,6 +197,8 @@ html[data-theme="light"] .ftf-portal {
   color: #fff; letter-spacing: .06em; font-weight: 700;
   text-transform: uppercase; font-style: normal !important;
 }
+/* "Hrayer" brand line under the header title — gold needs a shadow on navy */
+.ftf-portal header .hdr-brand { text-shadow: 0 1px 6px rgba(246, 199, 68, .25); }
 .ftf-portal header .text-zinc-500 { color: #cdc2b0 !important; }
 .ftf-portal header .text-zinc-400 { color: #a89c89 !important; }
 .ftf-portal header .border-zinc-200 { border-color: rgba(148, 170, 210, .22) !important; }
@@ -370,6 +372,7 @@ html[data-theme="light"] .ftf-portal header.border-b {
   box-shadow: 0 4px 14px rgba(15,23,42,.08) !important;
 }
 html[data-theme="light"] .ftf-portal header h1 { color: #0f172a !important; }
+html[data-theme="light"] .ftf-portal header .hdr-brand { color: #8a6a14 !important; text-shadow: none; }
 html[data-theme="light"] .ftf-portal header .text-zinc-500,
 html[data-theme="light"] .ftf-portal header .text-zinc-400 { color: #64748b !important; }
 html[data-theme="light"] .ftf-portal header .border-zinc-200 { border-color: #e2e8f0 !important; }

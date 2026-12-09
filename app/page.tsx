@@ -441,8 +441,14 @@ const TeamSelector=({onSelect,showLeague}:{onSelect:(c:TeamCategory)=>void;showL
             <img src="/ftf-logo.png" className="h-14 drop-shadow-[0_8px_24px_rgba(0,0,0,.55)]" alt=""/>
           </div>
           <div className="h-px w-10 bg-[#e3062c]"/>
-          <h1 className="mt-4 text-3xl md:text-4xl font-black uppercase tracking-tight text-center leading-none text-[var(--c-text)]">{tr.teamSelect.eliteSquad}</h1>
-          <p className="mt-3 text-[11px] font-bold uppercase tracking-[.5em] text-[#f6c744]">{tr.teamSelect.selectCat}</p>
+          <h1 className="mt-4 text-3xl md:text-5xl font-black uppercase tracking-tight text-center leading-none text-white drop-shadow-[0_2px_14px_rgba(0,0,0,.55)]">{tr.teamSelect.eliteSquad}</h1>
+          {/* Brand lockup: HRAYER between two gold rules */}
+          <div className="mt-4 inline-flex items-center gap-3.5 px-5 py-2 rounded-full border border-[#f6c744]/35 bg-[#f6c744]/[.08] backdrop-blur-sm">
+            <span className="h-px w-7 bg-gradient-to-r from-transparent to-[#f6c744]/70"/>
+            <span className="text-[12px] sm:text-[13px] font-black uppercase tracking-[.4em] text-[#f6c744] pl-[.4em] [text-shadow:0_2px_10px_rgba(246,199,68,.3)]">{tr.teamSelect.brand}</span>
+            <span className="h-px w-7 bg-gradient-to-l from-transparent to-[#f6c744]/70"/>
+          </div>
+          <p className="mt-4 text-[11px] font-bold uppercase tracking-[.5em] text-white/60 pl-[.5em]">{tr.teamSelect.selectCat}</p>
         </div>
         {/* Cards — sized to the teams actually shown so a row always fills:
                 players see 3 teams → 3 columns; admins see 4 → 4 columns. */}
@@ -1622,7 +1628,11 @@ export default function EliteSquadApp() {
             <img src="/ftf-logo.png" className="h-10 sm:h-11 w-auto object-contain shrink-0" alt={tr.misc2.federationCrest}/>
             <div className="leading-tight min-w-0 max-w-[15rem] sm:max-w-[22rem]">
               <h1 className="text-xs sm:text-xl font-black italic uppercase tracking-wider leading-[1.05]">{tr.header.eliteSquad}</h1>
-              <p className="text-[11px] font-black text-[#E30613] uppercase tracking-[0.3em]">{catLabel(teamCat)}</p>
+              <div className="mt-0.5 flex items-center gap-2 min-w-0">
+                <span className="hdr-brand shrink-0 text-[9px] sm:text-[10px] font-black uppercase tracking-[0.3em] text-[#f6c744] pl-[0.3em]">{tr.header.brand}</span>
+                <span className="shrink-0 h-2.5 w-px bg-[#E30613]/70" aria-hidden="true"/>
+                <span className="truncate text-[10px] sm:text-[11px] font-black text-[#E30613] uppercase tracking-[0.3em]">{catLabel(teamCat)}</span>
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap justify-end w-full lg:w-auto lg:grow lg:flex-nowrap min-w-0">

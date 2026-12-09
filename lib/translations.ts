@@ -15,7 +15,8 @@ const t = {
       password: "Choose password (6+ chars)",
     },
     teamSelect: {
-      eliteSquad: "Hrayer",
+      eliteSquad: "WOMEN'S FOOTBALL",
+      brand: "Hrayer",
       selectCat: "Select Team Category",
       seniors: "SENIORS",
       u20: "U-20",
@@ -29,7 +30,8 @@ const t = {
       roster: "Loading Roster",
     },
     header: {
-      eliteSquad: "Hrayer",
+      eliteSquad: "WOMEN'S FOOTBALL",
+      brand: "Hrayer",
       search: "Search...",
       matches: "Matches",
       match: "Match",
@@ -620,7 +622,8 @@ const t = {
       password: "Choisir mot de passe (6+ car.)",
     },
     teamSelect: {
-      eliteSquad: "Hrayer",
+      eliteSquad: "FOOTBALL FÉMININ",
+      brand: "Hrayer",
       selectCat: "Choisir Catégorie",
       seniors: "SÉNIORES",
       u20: "U-20",
@@ -634,7 +637,8 @@ const t = {
       roster: "Chargement Effectif",
     },
     header: {
-      eliteSquad: "Hrayer",
+      eliteSquad: "FOOTBALL FÉMININ",
+      brand: "Hrayer",
       search: "Rechercher...",
       matches: "Matchs",
       match: "Match",
@@ -1225,7 +1229,8 @@ const t = {
       password: "اختر كلمة مرور (4+ أحرف)",
     },
     teamSelect: {
-      eliteSquad: "Hrayer",
+      eliteSquad: "كرة القدم النسائية",
+      brand: "Hrayer",
       selectCat: "اختر الفئة",
       seniors: "الأكابر",
       u20: "أقل من 20",
@@ -1239,7 +1244,8 @@ const t = {
       roster: "جاري تحميل القائمة",
     },
     header: {
-      eliteSquad: "Hrayer",
+      eliteSquad: "كرة القدم النسائية",
+      brand: "Hrayer",
       search: "بحث...",
       matches: "المباريات",
       match: "مباراة",
