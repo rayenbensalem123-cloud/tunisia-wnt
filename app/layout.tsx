@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import Script from "next/script"
 import "./globals.css";
+import "@fontsource/playfair-display/700-italic.css";
+import "@fontsource/playfair-display/800-italic.css";
 import { LanguageProvider } from "@/lib/language-context";
 import { PlayersProvider } from "@/lib/players-context";
 import { ThemeProvider } from "@/lib/theme-context";

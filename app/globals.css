@@ -197,8 +197,46 @@ html[data-theme="light"] .ftf-portal {
   color: #fff; letter-spacing: .06em; font-weight: 700;
   text-transform: uppercase; font-style: normal !important;
 }
-/* "Hrayer" brand line under the header title — gold needs a shadow on navy */
-.ftf-portal header .hdr-brand { text-shadow: 0 1px 6px rgba(246, 199, 68, .25); }
+/* ── HRAYER wordmark — elegant serif italic (Playfair Display), brand red ──
+   The portal forces Oswald on every descendant with !important; mirror the
+   :not() chain with higher specificity so the serif actually wins. */
+.brand-serif,
+.ftf-portal :not(code):not(pre):not(svg):not([class*="font-mono"]).brand-serif {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important;
+  font-style: italic !important;
+  font-weight: 800 !important;
+  text-transform: none !important;
+  letter-spacing: .01em !important;
+}
+/* Arabic: Playfair has no Arabic glyphs, so the fallback serif is used and its
+   descenders drop far below the baseline. With tight leading the glyphs overflow
+   the element box and background-clip:text erases their bottom — give the
+   gradient background room to paint them (and skip the faux italic slant). */
+html[dir="rtl"] .brand-serif,
+html[dir="rtl"] .ftf-portal :not(code):not(pre):not(svg):not([class*="font-mono"]).brand-serif {
+  line-height: 1.3 !important;
+  padding-bottom: .14em;
+  font-style: normal !important;
+}
+/* Red treatment on dark surfaces: gradient fill + glow */
+.brand-red {
+  background: linear-gradient(180deg, #ff7a88 0%, #ef2340 55%, #c10420 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(227, 6, 44, .45));
+}
+/* Light header (white bar): solid brand red, no glow */
+html[data-theme="light"] .ftf-portal header .brand-red {
+  background: none;
+  color: #e3062c !important;
+  -webkit-text-fill-color: #e3062c;
+  filter: none;
+}
+/* Kicker line above the wordmark: track it out (portal h1 sets .06em) */
+.hdr-kicker { letter-spacing: .3em !important; font-weight: 600 !important; }
+html[data-theme="light"] .ftf-portal header .hdr-kicker { color: #64748b !important; }
 .ftf-portal header .text-zinc-500 { color: #cdc2b0 !important; }
 .ftf-portal header .text-zinc-400 { color: #a89c89 !important; }
 .ftf-portal header .border-zinc-200 { border-color: rgba(148, 170, 210, .22) !important; }
@@ -372,7 +410,6 @@ html[data-theme="light"] .ftf-portal header.border-b {
   box-shadow: 0 4px 14px rgba(15,23,42,.08) !important;
 }
 html[data-theme="light"] .ftf-portal header h1 { color: #0f172a !important; }
-html[data-theme="light"] .ftf-portal header .hdr-brand { color: #8a6a14 !important; text-shadow: none; }
 html[data-theme="light"] .ftf-portal header .text-zinc-500,
 html[data-theme="light"] .ftf-portal header .text-zinc-400 { color: #64748b !important; }
 html[data-theme="light"] .ftf-portal header .border-zinc-200 { border-color: #e2e8f0 !important; }

@@ -1230,7 +1230,7 @@ const t = {
     },
     teamSelect: {
       eliteSquad: "كرة القدم النسائية",
-      brand: "Hrayer",
+      brand: "الحراير",
       selectCat: "اختر الفئة",
       seniors: "الأكابر",
       u20: "أقل من 20",
@@ -1245,7 +1245,7 @@ const t = {
     },
     header: {
       eliteSquad: "كرة القدم النسائية",
-      brand: "Hrayer",
+      brand: "الحراير",
       search: "بحث...",
       matches: "المباريات",
       match: "مباراة",
