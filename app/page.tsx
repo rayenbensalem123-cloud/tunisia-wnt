@@ -977,11 +977,24 @@ export default function EliteSquadApp() {
   const [stagesOpen,setStagesOpen]=useState(false)
   const [videosOpen,setVideosOpen]=useState(false)
   const [reportsOpen,setReportsOpen]=useState(false)
+  // Staff ordering: the head coach is always the first card in any category,
+  // then technical staff, then medical staff; alphabetical within each group.
+  const staffRank=(m:any):number=>{
+    const p=String(m?.position||"").trim().toUpperCase()
+    if(p==="HEAD COACH")return 0
+    if(p==="MEDICAL STAFF")return 2
+    return 1
+  }
   const filtered=useMemo(()=>members.filter(m=>
     m.role===activeTab&&inCategory(m,teamCat)&&
     m.name.toLowerCase().includes(search.toLowerCase())&&
     (filterPos==="ALL"||m.position===filterPos)
   ).sort((a:any,b:any)=>{
+    if(activeTab==="COACHES"){
+      const ra=staffRank(a), rb=staffRank(b)
+      if(ra!==rb)return ra-rb
+      return a.name.localeCompare(b.name)
+    }
     const posOrder:Record<string,number>={GOALKEEPER:0,DEFENDER:1,MIDFIELDER:2,FORWARD:3}
     const ar=a.role==="PLAYERS"?posOrder[a.position]??9:10
     const br=b.role==="PLAYERS"?posOrder[b.position]??9:10
