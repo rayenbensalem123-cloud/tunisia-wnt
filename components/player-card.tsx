@@ -206,7 +206,6 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
         <div className="flex-1 px-3 py-3 flex flex-col min-w-0 relative">
           <p className="text-[9px] text-[var(--c-textWarm2)] font-black uppercase tracking-[.22em] truncate">{club}</p>
           <h3 className="font-black text-[18px] leading-[1.05] uppercase mt-1 text-[var(--c-cream)] break-words">{titleCase(name)}</h3>
-          <span className="mt-1.5 text-[8.5px] font-black tracking-[.2em] text-[var(--c-cream)]/55 uppercase">{tr.coach.teamStaffBadge}</span>
 
           <div className="mt-4 flex-1 flex flex-col justify-center gap-2 relative z-10">
             <div className="h-px w-8 bg-[#f6c744]/60" />

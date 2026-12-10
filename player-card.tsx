@@ -180,7 +180,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
           </div>
           {fullPosition ? (
             <div className="pt-1">
-              <span className="px-1.5 py-0.5 rounded-sm border border-[var(--c-hover)] bg-[var(--c-panel4)] text-[6px] font-black uppercase tracking-widest text-[var(--c-cream)]/60">Fédération Tunisienne — {tr.coach.teamStaffBadge}</span>
+              <span className="px-1.5 py-0.5 rounded-sm border border-[var(--c-hover)] bg-[var(--c-panel4)] text-[6px] font-black uppercase tracking-widest text-[var(--c-cream)]/60">Fédération Tunisienne</span>
             </div>
           ) : (
             <div className="pt-1 flex items-center gap-2">

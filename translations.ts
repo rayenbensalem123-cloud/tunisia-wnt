@@ -230,8 +230,7 @@ const t = {
       confirmStaff: "Confirm Staff",
       squadStaffTitle1: "SQUAD", squadStaffTitle2: "STAFF", pageSubtitle: "Management & Technical Body",
       hireStaff: "Hire Staff", noStaffRegistered: "No staff registered", hireToBuildDelegation: "Hire your technical body to build the delegation",
-      license: "LICENSE", exp: "EXP", technical: "Technical", active: "Active", teamStaffBadge: "Team Staff",
-      ageStat: "Age", roleStat: "Role", capsStat: "Caps", goalsStat: "Goals", astStat: "Ast",
+      license: "LICENSE", exp: "EXP", technical: "Technical", active: "Active", ageStat: "Age", roleStat: "Role", capsStat: "Caps", goalsStat: "Goals", astStat: "Ast",
     },
     passwordModal: {
       changeTitle: "Change password", resetTitle: "Reset password", newPassword: "New password (min {min} chars)",
@@ -500,8 +499,7 @@ const t = {
       confirmStaff: "Confirmer le staff",
       squadStaffTitle1: "STAFF", squadStaffTitle2: "ÉQUIPE", pageSubtitle: "Encadrement Technique & Direction",
       hireStaff: "Recruter", noStaffRegistered: "Aucun staff enregistré", hireToBuildDelegation: "Recrutez votre encadrement technique pour constituer la délégation",
-      license: "LICENCE", exp: "EXP.", technical: "Technique", active: "Actif", teamStaffBadge: "Staff Technique",
-      ageStat: "Âge", roleStat: "Rôle", capsStat: "Sél.", goalsStat: "Buts", astStat: "Pass.",
+      license: "LICENCE", exp: "EXP.", technical: "Technique", active: "Actif", ageStat: "Âge", roleStat: "Rôle", capsStat: "Sél.", goalsStat: "Buts", astStat: "Pass.",
     },
     passwordModal: {
       changeTitle: "Changer le mot de passe", resetTitle: "Réinitialiser le mot de passe", newPassword: "Nouveau mot de passe ({min} caractères min)",
@@ -770,8 +768,7 @@ const t = {
       confirmStaff: "تأكيد عضو الطاقم",
       squadStaffTitle1: "طاقم", squadStaffTitle2: "الفريق", pageSubtitle: "الإدارة والجهاز الفني",
       hireStaff: "توظيف", noStaffRegistered: "لا يوجد طاقم مسجل", hireToBuildDelegation: "وظّف جهازك الفني لتشكيل البعثة",
-      license: "الرخصة", exp: "الخبرة", technical: "فني", active: "نشط", teamStaffBadge: "الجهاز الفني",
-      ageStat: "العمر", roleStat: "الدور", capsStat: "المباريات", goalsStat: "الأهداف", astStat: "تمريرات",
+      license: "الرخصة", exp: "الخبرة", technical: "فني", active: "نشط", ageStat: "العمر", roleStat: "الدور", capsStat: "المباريات", goalsStat: "الأهداف", astStat: "تمريرات",
     },
     passwordModal: {
       changeTitle: "تغيير كلمة المرور", resetTitle: "إعادة تعيين كلمة المرور", newPassword: "كلمة مرور جديدة ({min} أحرف على الأقل)",
