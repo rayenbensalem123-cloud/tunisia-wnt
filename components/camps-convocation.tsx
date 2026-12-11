@@ -147,7 +147,7 @@ const XT: Record<string, Record<string, string>> = {
     materialPh: "E.g. Balls, bibs, cones", optional: "Optional", flowSub: "Add the exercises and their duration to structure the session.",
     dropPdfs: "Drop your PDFs here", or: "or", browse: "Browse documents", noDocSel: "No document selected", essential: "Everything in one place",
     ess1: "The description explains the session. PDFs complete it with exercises and diagrams.", ess2: "You can edit the session and add more documents later.",
-    fillRequired: "* Fill in the required fields to save the session.", needTitle: "Add a session title before saving.", pdfBig: "is too large (max 4 MB). Compress it and try again.", pdfNotPdf: "is not a PDF.", select: "Select", placePh: "E.g. Main pitch", allSessionsBtn: "All sessions",
+    fillRequired: "* Fill in the required fields to save the session.", needTitle: "Add a session title before saving.", pdfBig: "is too large (max 4 MB). Compress it and try again.", pdfNotPdf: "is not a PDF.", pdfNoSession: "Session not ready. Reopen it and try again.", confirmDiscardPdfs: "PDFs added here are not saved yet. Leave and lose them?", select: "Select", placePh: "E.g. Main pitch", allSessionsBtn: "All sessions",
     campFormSub: "Set the dates, the squad, the staff and the training sessions.", campInfo: "Camp information", staffSub: "Choose the staff members who join this camp and add their role.", staffRolePh: "Role (e.g. Head coach)", noStaffMembers: "No staff members found yet.", sessionsSub: "Add the training sessions now, or later from the camp page.", createCamp: "Create camp",
     notesHeading: "After-session notes", notesPrivate: "Staff only", ratingLbl: "Session rating", notesPh: "What worked, what to fix, who stood out…", notesSave: "Save notes", notesSaved: "Saved", notesTag: "Notes added",
     totalMin: "{n} MIN", min: "min",
@@ -164,7 +164,7 @@ const XT: Record<string, Record<string, string>> = {
     materialPh: "Ex. Ballons, chasubles, coupelles", optional: "Facultatif", flowSub: "Ajoutez les exercices et leur durée pour structurer la séance.",
     dropPdfs: "Glissez vos PDF ici", or: "ou", browse: "Parcourir les documents", noDocSel: "Aucun document sélectionné", essential: "L’essentiel, au même endroit",
     ess1: "La description explique la séance. Les PDF viennent la compléter avec les exercices et les schémas.", ess2: "Vous pourrez modifier la séance et ajouter d’autres documents plus tard.",
-    fillRequired: "* Renseignez les champs obligatoires pour créer la séance.", needTitle: "Ajoutez un titre à la séance avant d’enregistrer.", pdfBig: "est trop volumineux (max 4 Mo). Compressez-le puis réessayez.", pdfNotPdf: "n’est pas un PDF.", select: "Sélectionner", placePh: "Ex. Terrain principal", allSessionsBtn: "Toutes les séances",
+    fillRequired: "* Renseignez les champs obligatoires pour créer la séance.", needTitle: "Ajoutez un titre à la séance avant d’enregistrer.", pdfBig: "est trop volumineux (max 4 Mo). Compressez-le puis réessayez.", pdfNotPdf: "n’est pas un PDF.", pdfNoSession: "Séance non prête. Rouvrez-la puis réessayez.", confirmDiscardPdfs: "Les PDF ajoutés ne sont pas encore enregistrés. Quitter et les perdre ?", select: "Sélectionner", placePh: "Ex. Terrain principal", allSessionsBtn: "Toutes les séances",
     campFormSub: "Renseignez les dates, la liste des joueuses, le staff et les séances d’entraînement.", campInfo: "Informations du stage", staffSub: "Choisissez les membres du staff présents et ajoutez leur rôle.", staffRolePh: "Rôle (ex. Entraîneur principal)", noStaffMembers: "Aucun membre du staff pour le moment.", sessionsSub: "Ajoutez les séances maintenant, ou plus tard depuis la page du stage.", createCamp: "Créer le stage",
     notesHeading: "Notes après séance", notesPrivate: "Réservé au staff", ratingLbl: "Note de la séance", notesPh: "Ce qui a fonctionné, ce qu’il faut corriger, qui s’est démarquée…", notesSave: "Enregistrer les notes", notesSaved: "Enregistré", notesTag: "Notes ajoutées",
     totalMin: "{n} MIN", min: "min",
@@ -181,7 +181,7 @@ const XT: Record<string, Record<string, string>> = {
     materialPh: "مثال. كرات، صدريات، أقماع", optional: "اختياري", flowSub: "أضف التمارين ومدتها لتنظيم الحصة.",
     dropPdfs: "اسحب ملفات PDF هنا", or: "أو", browse: "استعراض المستندات", noDocSel: "لم يتم اختيار أي مستند", essential: "كل شيء في مكان واحد",
     ess1: "الوصف يشرح الحصة وملفات PDF تكمله بالتمارين والمخططات.", ess2: "يمكنك تعديل الحصة وإضافة مستندات أخرى لاحقاً.",
-    fillRequired: "* املأ الحقول الإلزامية لحفظ الحصة.", needTitle: "أضف عنوانًا للحصة قبل الحفظ.", pdfBig: "كبير جدًا (الحد الأقصى 4 ميغابايت). قلّل حجمه وحاول مجددًا.", pdfNotPdf: "ليس ملف PDF.", select: "اختر", placePh: "مثال. الملعب الرئيسي", allSessionsBtn: "كل الحصص",
+    fillRequired: "* املأ الحقول الإلزامية لحفظ الحصة.", needTitle: "أضف عنوانًا للحصة قبل الحفظ.", pdfBig: "كبير جدًا (الحد الأقصى 4 ميغابايت). قلّل حجمه وحاول مجددًا.", pdfNotPdf: "ليس ملف PDF.", pdfNoSession: "الجلسة غير جاهزة. أعد فتحها ثم حاول مجددا.", confirmDiscardPdfs: "ملفات PDF المضافة غير محفوظة بعد. هل تريد المغادرة وفقدها؟", select: "اختر", placePh: "مثال. الملعب الرئيسي", allSessionsBtn: "كل الحصص",
     campFormSub: "حدد التواريخ والقائمة والطاقم وحصص التدريب.", campInfo: "معلومات المعسكر", staffSub: "اختر أعضاء الطاقم المشاركين وأضف دورهم.", staffRolePh: "الدور (مثال. المدرب الرئيسي)", noStaffMembers: "لا يوجد أعضاء في الطاقم بعد.", sessionsSub: "أضف حصص التدريب الآن أو لاحقاً من صفحة المعسكر.", createCamp: "إنشاء المعسكر",
     notesHeading: "ملاحظات بعد الحصة", notesPrivate: "للطاقم فقط", ratingLbl: "تقييم الحصة", notesPh: "ما نجح، ما يجب تصحيحه، من تميّز…", notesSave: "حفظ الملاحظات", notesSaved: "تم الحفظ", notesTag: "تمت إضافة ملاحظات",
     totalMin: "{n} د", min: "د",
@@ -392,8 +392,33 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     }
   }
   const startAddSession = (ctx: "camp" | "draft" = "camp") => { setSessCtx(ctx); setEditingSession({ id: Date.now(), date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "" }); setIsAddingSession(true); setView("edit") }
-  const startEditSession = (s: any, ctx: "camp" | "draft" = "camp") => { setSessCtx(ctx); setEditingSession({ id: s.id, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "", ...s }); setIsAddingSession(false); setView("edit") }
-  const cancelSession = () => { setEditingSession(null); setIsAddingSession(false); setView(sessCtx === "draft" ? "campEdit" : current ? "detail" : "list") }
+  const startEditSession = (s: any, ctx: "camp" | "draft" = "camp") => {
+    setSessCtx(ctx); setIsAddingSession(false); setView("edit")
+    const sess: any = { id: s.id, date: "", time: "", title: "", description: "", pdfUrl: "", pdfName: "", ...s }
+    if (sess.id == null) {
+      // Legacy sessions were stored without an id. Without one the PDF upload
+      // bails out silently (file picked, nothing happens) and saving would
+      // append a duplicate instead of replacing the row — so give it an id
+      // here and sync the stored row to match.
+      sess.id = Date.now()
+      const sync = (arr: any[]) => (arr || []).map((z: any) => (z === s ? sess : z))
+      if (ctx === "draft") setDraft(d => ({ ...d, program: sync(d.program) }))
+      else setCurrent(prev => prev ? { ...prev, program: sync(prev.program) } : prev)
+    }
+    setEditingSession(sess)
+  }
+  const cancelSession = () => {
+    const e = editingSession
+    if (e) {
+      // PDFs uploaded into the form live only in memory until the session is
+      // saved — leaving now would strand them in storage with no way back.
+      const stored = sessCtx === "draft"
+        ? (draft.program || []).find((z: any) => z.id === e.id)
+        : (current?.program || []).find((z: any) => z.id === e.id)
+      if (pdfsOf(e).length > pdfsOf(stored).length && !window.confirm(x("confirmDiscardPdfs"))) return
+    }
+    setEditingSession(null); setIsAddingSession(false); setView(sessCtx === "draft" ? "campEdit" : current ? "detail" : "list")
+  }
 
   const saveSession = async () => {
     const e = editingSession
@@ -434,7 +459,8 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   }
 
   const uploadSessionPdfs = async (files: File[]) => {
-    if (files.length === 0 || !editingSession?.id) return
+    if (files.length === 0) return
+    if (!editingSession?.id) { flash(x("pdfNoSession"), 5000); return }
     const MAX = 4 * 1024 * 1024 // stays under the host's request-size cap
     setSessionBusy(true)
     try {
