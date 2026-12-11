@@ -147,7 +147,7 @@ const XT: Record<string, Record<string, string>> = {
     materialPh: "E.g. Balls, bibs, cones", optional: "Optional", flowSub: "Add the exercises and their duration to structure the session.",
     dropPdfs: "Drop your PDFs here", or: "or", browse: "Browse documents", noDocSel: "No document selected", essential: "Everything in one place",
     ess1: "The description explains the session. PDFs complete it with exercises and diagrams.", ess2: "You can edit the session and add more documents later.",
-    fillRequired: "* Fill in the required fields to save the session.", select: "Select", placePh: "E.g. Main pitch", allSessionsBtn: "All sessions",
+    fillRequired: "* Fill in the required fields to save the session.", needTitle: "Add a session title before saving.", pdfBig: "is too large (max 4 MB). Compress it and try again.", pdfNotPdf: "is not a PDF.", select: "Select", placePh: "E.g. Main pitch", allSessionsBtn: "All sessions",
     campFormSub: "Set the dates, the squad, the staff and the training sessions.", campInfo: "Camp information", staffSub: "Choose the staff members who join this camp and add their role.", staffRolePh: "Role (e.g. Head coach)", noStaffMembers: "No staff members found yet.", sessionsSub: "Add the training sessions now, or later from the camp page.", createCamp: "Create camp",
     notesHeading: "After-session notes", notesPrivate: "Staff only", ratingLbl: "Session rating", notesPh: "What worked, what to fix, who stood out…", notesSave: "Save notes", notesSaved: "Saved", notesTag: "Notes added",
     totalMin: "{n} MIN", min: "min",
@@ -164,7 +164,7 @@ const XT: Record<string, Record<string, string>> = {
     materialPh: "Ex. Ballons, chasubles, coupelles", optional: "Facultatif", flowSub: "Ajoutez les exercices et leur durée pour structurer la séance.",
     dropPdfs: "Glissez vos PDF ici", or: "ou", browse: "Parcourir les documents", noDocSel: "Aucun document sélectionné", essential: "L’essentiel, au même endroit",
     ess1: "La description explique la séance. Les PDF viennent la compléter avec les exercices et les schémas.", ess2: "Vous pourrez modifier la séance et ajouter d’autres documents plus tard.",
-    fillRequired: "* Renseignez les champs obligatoires pour créer la séance.", select: "Sélectionner", placePh: "Ex. Terrain principal", allSessionsBtn: "Toutes les séances",
+    fillRequired: "* Renseignez les champs obligatoires pour créer la séance.", needTitle: "Ajoutez un titre à la séance avant d’enregistrer.", pdfBig: "est trop volumineux (max 4 Mo). Compressez-le puis réessayez.", pdfNotPdf: "n’est pas un PDF.", select: "Sélectionner", placePh: "Ex. Terrain principal", allSessionsBtn: "Toutes les séances",
     campFormSub: "Renseignez les dates, la liste des joueuses, le staff et les séances d’entraînement.", campInfo: "Informations du stage", staffSub: "Choisissez les membres du staff présents et ajoutez leur rôle.", staffRolePh: "Rôle (ex. Entraîneur principal)", noStaffMembers: "Aucun membre du staff pour le moment.", sessionsSub: "Ajoutez les séances maintenant, ou plus tard depuis la page du stage.", createCamp: "Créer le stage",
     notesHeading: "Notes après séance", notesPrivate: "Réservé au staff", ratingLbl: "Note de la séance", notesPh: "Ce qui a fonctionné, ce qu’il faut corriger, qui s’est démarquée…", notesSave: "Enregistrer les notes", notesSaved: "Enregistré", notesTag: "Notes ajoutées",
     totalMin: "{n} MIN", min: "min",
@@ -181,7 +181,7 @@ const XT: Record<string, Record<string, string>> = {
     materialPh: "مثال. كرات، صدريات، أقماع", optional: "اختياري", flowSub: "أضف التمارين ومدتها لتنظيم الحصة.",
     dropPdfs: "اسحب ملفات PDF هنا", or: "أو", browse: "استعراض المستندات", noDocSel: "لم يتم اختيار أي مستند", essential: "كل شيء في مكان واحد",
     ess1: "الوصف يشرح الحصة وملفات PDF تكمله بالتمارين والمخططات.", ess2: "يمكنك تعديل الحصة وإضافة مستندات أخرى لاحقاً.",
-    fillRequired: "* املأ الحقول الإلزامية لحفظ الحصة.", select: "اختر", placePh: "مثال. الملعب الرئيسي", allSessionsBtn: "كل الحصص",
+    fillRequired: "* املأ الحقول الإلزامية لحفظ الحصة.", needTitle: "أضف عنوانًا للحصة قبل الحفظ.", pdfBig: "كبير جدًا (الحد الأقصى 4 ميغابايت). قلّل حجمه وحاول مجددًا.", pdfNotPdf: "ليس ملف PDF.", select: "اختر", placePh: "مثال. الملعب الرئيسي", allSessionsBtn: "كل الحصص",
     campFormSub: "حدد التواريخ والقائمة والطاقم وحصص التدريب.", campInfo: "معلومات المعسكر", staffSub: "اختر أعضاء الطاقم المشاركين وأضف دورهم.", staffRolePh: "الدور (مثال. المدرب الرئيسي)", noStaffMembers: "لا يوجد أعضاء في الطاقم بعد.", sessionsSub: "أضف حصص التدريب الآن أو لاحقاً من صفحة المعسكر.", createCamp: "إنشاء المعسكر",
     notesHeading: "ملاحظات بعد الحصة", notesPrivate: "للطاقم فقط", ratingLbl: "تقييم الحصة", notesPh: "ما نجح، ما يجب تصحيحه، من تميّز…", notesSave: "حفظ الملاحظات", notesSaved: "تم الحفظ", notesTag: "تمت إضافة ملاحظات",
     totalMin: "{n} د", min: "د",
@@ -338,7 +338,8 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   const [busy, setBusy] = useState(false)
   const [confirmDel, setConfirmDel] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
-  const flash = (m: string) => { setToast(m); setTimeout(() => setToast(null), 1800) }
+  const flash = (m: string, ms = 1800) => { setToast(m); setTimeout(() => setToast(null), ms) }
+  const [titleErr, setTitleErr] = useState(false)
 
   const [editingSession, setEditingSession] = useState<Session | null>(null)
   const [sessionBusy, setSessionBusy] = useState(false)
@@ -397,7 +398,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   const saveSession = async () => {
     const e = editingSession
     if (!e) return
-    if (!e.title.trim() && !e.description.trim()) return flash(t("noSessions"))
+    if (!e.title.trim()) { setTitleErr(true); flash(x("needTitle"), 4000); document.getElementById("cd-sess-title")?.focus(); return false }
     const list = pdfsOf(e)
     const session = { ...e, id: e.id, pdfs: list, pdfUrl: list[0]?.url || "", pdfName: list[0]?.name || "" }
     if (sessCtx === "draft") {
@@ -433,21 +434,23 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   }
 
   const uploadSessionPdfs = async (files: File[]) => {
-    const pdfFiles = files.filter(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name))
-    if (pdfFiles.length === 0 || !editingSession?.id) return
+    if (files.length === 0 || !editingSession?.id) return
+    const MAX = 4 * 1024 * 1024 // stays under the host's request-size cap
     setSessionBusy(true)
     try {
-      for (const f of pdfFiles) {
+      for (const f of files) {
+        if (!(f.type === "application/pdf" || /\.pdf$/i.test(f.name))) { flash(`${f.name} ${x("pdfNotPdf")}`, 4000); continue }
+        if (f.size > MAX) { flash(`${f.name} ${x("pdfBig")}`, 5000); continue }
         const fd = new FormData()
         fd.append("file", f)
         fd.append("folder", "camps-reports")
         const r = await fetch("/api/upload", { method: "POST", headers: await authHeaders(), body: fd })
-        const d = await r.json()
-        if (!d?.path) throw new Error(d.error || "upload failed")
+        const d = await r.json().catch(() => null)
+        if (!d?.path) { flash(d?.error ? `${t("pdfUploadFailed")}: ${d.error}` : t("pdfUploadFailed"), 5000); continue }
         const item = { url: `/api/image?path=${encodeURIComponent(d.path)}`, name: f.name }
         setEditingSession(prev => prev ? { ...prev, pdfs: [...pdfsOf(prev), item] } : prev)
       }
-    } catch { flash(t("pdfUploadFailed")) }
+    } catch { flash(t("pdfUploadFailed"), 5000) }
     finally { setSessionBusy(false) }
   }
 
@@ -492,7 +495,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     if (ok) { setCurrent(null); setView("list") }
   }
 
-  const Toast = toast ? <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[600] w-max max-w-[220px] px-3 py-1.5 rounded-lg bg-[var(--c-text)] text-[var(--c-bg)] text-[11px] leading-tight font-semibold text-center shadow-md">{toast}</div> : null
+  const Toast = toast ? <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[600] w-max max-w-[300px] px-3 py-1.5 rounded-lg bg-[var(--c-text)] text-[var(--c-bg)] text-[11px] leading-tight font-semibold text-center shadow-md">{toast}</div> : null
 
   // ─── LIST ───
   if (view === "list") {
@@ -903,7 +906,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
           <div className="main" style={{ flexBasis: 680 }}>
             <div className="cd-card f">
               <div className="cd-cardh"><h4 className="cd-disp">{t("infoHeading")}</h4><span style={{ fontSize: 10, color: "var(--cd-dim)" }}>{x("required")}</span></div>
-              <div><label className="cd-lab">{t("infoTitle")} *</label><input className="cd-field" value={sess.title} placeholder={t("infoTitlePh")} onChange={e => upd({ title: e.target.value })} /></div>
+              <div><label className="cd-lab">{t("infoTitle")} *</label><input id="cd-sess-title" className="cd-field" style={titleErr && !sess.title.trim() ? { borderColor: "var(--cd-red)" } : undefined} value={sess.title} placeholder={t("infoTitlePh")} onChange={e => { setTitleErr(false); upd({ title: e.target.value }) }} /></div>
               <div className="cd-fgrid">
                 <div><label className="cd-lab">{t("infoDate")} *</label><input className="cd-field" type="date" value={sess.date} onChange={e => upd({ date: e.target.value })} /></div>
                 <div><label className="cd-lab">{t("infoPlace")}</label><input className="cd-field" value={sess.place || ""} placeholder={campRef?.location || x("placePh")} onChange={e => upd({ place: e.target.value })} /></div>
@@ -993,7 +996,7 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
         <div className="cd-wrap cd-formbar">
           <p>{x("fillRequired")}</p>
           <button className="cd-btn sm" style={{ padding: 13 }} onClick={cancelSession}>{t("cancelSess")}</button>
-          <button className="cd-red" style={{ padding: 13 }} disabled={sessionBusy || busy || !sess.title.trim()} onClick={saveSession}>{busy || sessionBusy ? t("saving") : (adding ? (lang === "fr" ? "Créer la séance" : lang === "ar" ? t("saveSess") : "Create session") : t("saveSess"))}</button>
+          <button className="cd-red" style={{ padding: 13 }} disabled={sessionBusy || busy} onClick={saveSession}>{busy || sessionBusy ? t("saving") : (adding ? (lang === "fr" ? "Créer la séance" : lang === "ar" ? t("saveSess") : "Create session") : t("saveSess"))}</button>
         </div>
         {Toast}
       </div>
