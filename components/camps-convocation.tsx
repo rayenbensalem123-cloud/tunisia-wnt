@@ -593,7 +593,10 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
 
   if (view === "detail" && current) {
     const sessions = programSessions
-    const calledPlayers = ((current.players || []) as number[]).map(id => members.find(m => m.id === id)).filter(Boolean)
+    // Only members who are still players: a saved roster can hold ids of
+    // people who have since been converted to staff (e.g. an assistant coach
+    // who was a player when the camp squad was picked).
+    const calledPlayers = ((current.players || []) as number[]).map(id => members.find(m => m.id === id)).filter((m: any) => m && (m.role || "").toUpperCase() === "PLAYERS")
     const calledStaff = ((current.staff || []) as number[]).map(id => members.find(m => m.id === id)).filter(Boolean)
     const staffRole = (id: number) => ((current.staffRoles || []).find(r => r.memberId === id)?.role || "")
     const st = status(current)
