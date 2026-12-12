@@ -4,6 +4,14 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
 import { sendEmail, mailerConfigured } from '@/lib/mailer'
 import { checkRateLimit } from '@/lib/rate-limit'
 
+// SITE_URL, else the production domain Vercel provides. The request's own
+// address is only trusted in local development.
+function appOrigin(req: Request): string | null {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/+$/, '')
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  return process.env.NODE_ENV === 'production' ? null : new URL(req.url).origin
+}
+
 // Public route — the whole point is that a logged-out user can reach it.
 // No Authorization header to check here, unlike every other API route in
 // this app.
@@ -23,6 +31,12 @@ export async function POST(req: Request) {
     }
     if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
       return NextResponse.json({ error: 'Password reset is unavailable: SUPABASE_SERVICE_ROLE_KEY is not configured' }, { status: 501 })
+    }
+
+    // The link in the email must never be built from anything the caller sends.
+    const origin = appOrigin(req)
+    if (!origin) {
+      return NextResponse.json({ error: 'Password reset is unavailable: SITE_URL is not configured' }, { status: 501 })
     }
 
     const { username, email } = await req.json()
@@ -62,7 +76,6 @@ export async function POST(req: Request) {
       return NextResponse.json(generic)
     }
 
-    const origin = req.headers.get('origin') || new URL(req.url).origin
     const resetLink = `${origin}/reset-password?token=${rawToken}`
 
     const { error: mailErr } = await sendEmail({

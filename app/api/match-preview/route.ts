@@ -2,7 +2,6 @@ import { NextResponse } from 'next/server'
 import { requireActiveUser, userClient, can, safeError } from '@/lib/api-auth'
 import { headToHead, normOpponent, type H2HMatch } from '@/lib/head-to-head'
 import { wikipediaDossier } from '@/lib/wikipedia'
-import { supabaseAdmin } from '@/lib/supabase-admin'
 
 export const runtime = 'nodejs'
 // Match previews depend on live DB rows, so never let Next/Vercel cache them.
@@ -10,10 +9,14 @@ export const dynamic = 'force-dynamic'
 
 export async function GET(req: Request) {
   try {
+    // Read as the signed-in caller, so row level security decides what comes back.
+    const auth = await requireActiveUser(req)
+    if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status })
+
     const id = Number(new URL(req.url).searchParams.get('id'))
     if (!Number.isInteger(id) || id <= 0) return NextResponse.json({ error: 'Invalid match' }, { status: 400 })
 
-    const db = supabaseAdmin
+    const db = userClient(auth.token)
     const [{ data: match }, { data: rows }, { data: members }, { data: injuries }] = await Promise.all([
       db.from('matches').select('*').eq('id', id).maybeSingle(),
       db.from('matches').select('*').order('match_date', { ascending: false }),
@@ -38,7 +41,7 @@ export async function GET(req: Request) {
     const recentInjury = new Map<number, string>()
     for (const i of injuries || []) {
       const mid = Number(i.member_id)
-      if (!recentInjury.has(mid) && String(i.status || '').toLowerCase() !== 'resolved') recentInjury.set(mid, String(i.notes || 'Injury'))
+      if (!recentInjury.has(mid) && String(i.status || '').toLowerCase() !== 'recovered') recentInjury.set(mid, String(i.notes || 'Injury'))
     }
     const squad = (members || [])
       .filter((m) => m.role === 'PLAYERS' && (!match.category || m.team_category === match.category))
