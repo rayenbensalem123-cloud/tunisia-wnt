@@ -299,11 +299,11 @@ export async function updateMyEmail(email: string) {
 // Forgot-password, step 1: ask for a reset link. Always returns a generic
 // message from the server regardless of whether the account/email matched,
 // so this can't be used to enumerate usernames.
-export async function requestPasswordReset(username: string, email: string) {
+export async function requestPasswordReset(username: string, email: string, lang: string = 'en') {
   const res = await fetch('/api/forgot-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, email }),
+    body: JSON.stringify({ username, email, lang }),
   })
   const json = await res.json().catch(() => ({}))
   return { error: res.ok ? null : (json.error || 'Request failed'), message: json.message as string | undefined }

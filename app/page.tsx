@@ -333,12 +333,12 @@ const Dropdown = ({trigger,children,align="right"}:{trigger:React.ReactNode;chil
 }
 
 const ForgotPasswordScreen = ({onBack}:{onBack:()=>void}) => {
-  const { tr } = useTranslate()
+  const { tr, lang } = useTranslate()
   const [uname,setUname]=useState(""), [email,setEmail]=useState(""), [msg,setMsg]=useState(""), [err,setErr]=useState(""), [busy,setBusy]=useState(false)
   const submit=async()=>{
     if(!uname.trim()||!email.trim()){setErr(tr.forgotPassword.needBoth);return}
     setBusy(true); setErr(""); setMsg("")
-    const {error,message}=await requestPasswordReset(uname,email)
+    const {error,message}=await requestPasswordReset(uname,email,lang)
     setBusy(false)
     if(error) setErr(error)
     else setMsg(message||tr.forgotPassword.sentGeneric)
