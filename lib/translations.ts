@@ -743,6 +743,7 @@ const t = {
     compAfricanCup: "African Cup",
     compWorldCupQ: "World Cup Qualification",
     compAfricanCupQ: "African Cup Qualification",
+    compOlympicQ: "Olympic Qualification",
     selectDate: "Select date",
     selectBirthdate: "Select birthdate",
     bornOn: "Born {d}",
@@ -1484,6 +1485,7 @@ const t = {
     compAfricanCup: "Coupe d’Afrique",
     compWorldCupQ: "Qualifications Coupe du Monde",
     compAfricanCupQ: "Qualifications Coupe d’Afrique",
+    compOlympicQ: "Qualifications Olympiques",
     selectDate: "Choisir une date",
     selectBirthdate: "Choisir la date de naissance",
     bornOn: "Née le {d}",
@@ -2225,6 +2227,7 @@ const t = {
     compAfricanCup: "كأس إفريقيا",
     compWorldCupQ: "تصفيات كأس العالم",
     compAfricanCupQ: "تصفيات كأس إفريقيا",
+    compOlympicQ: "التصفيات الأولمبية",
     selectDate: "اختر التاريخ",
     selectBirthdate: "اختر تاريخ الميلاد",
     bornOn: "ولدت في {d}",
@@ -2315,7 +2318,11 @@ export function competitionLabel(raw: string | null | undefined, tr: Translation
     "World Cup Qualification": tr.ui.compWorldCupQ,
     "African Cup Qualification": tr.ui.compAfricanCupQ,
   }
-  return m[raw] ?? raw
+  if (m[raw]) return m[raw]
+  // Stored as "<year> Olympic Qualification" (e.g. 2028 Olympic Qualification).
+  const olympic = raw.match(/^(\d{4})\s+Olympic Qualification$/)
+  if (olympic) return `${tr.ui.compOlympicQ} ${olympic[1]}`
+  return raw
 }
 
 export default t
