@@ -6,6 +6,7 @@ import {
   type BingoMatch, type Lang, type PickEntry, type Square, type SquareState,
 } from "@/lib/bingo-logic"
 import { fetchPicks, savePicks, type StorageMode } from "@/lib/games-data"
+import { uiLocale } from "@/lib/language-context"
 import { GS, fmt } from "./strings"
 import { sfx, Confetti, CountUp, Podium } from "./fx"
 
@@ -14,7 +15,7 @@ const todayStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(
 const prettyDate = (s: string) => {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || "")
   if (!m) return s || ""
-  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" })
+  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])).toLocaleDateString(uiLocale(), { day: "2-digit", month: "short", year: "numeric" })
 }
 
 const STEP_MS = 110 // delay between tiles when a result is revealed

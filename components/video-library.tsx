@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { ChevronLeft, Plus, Trash2, Link2, Upload, Play, X, Radio, ExternalLink, Square, Lock, KeyRound, Copy, Check, Eye, EyeOff } from "lucide-react"
 import { Select } from "@/components/pickers"
+import { uiLocale } from "@/lib/language-context"
 import { videoPlayback, videoThumb } from "@/lib/video-embed"
 import { signedVideoUrl, uploadLibraryVideo, VIDEO_MAX_BYTES, getStreamCredentials, getStreamPlayerSrc, type LibraryVideo } from "@/lib/app-data"
 
@@ -222,7 +223,7 @@ export function VideoLibrary({ onClose, videos, canManage, teamCat, onAdd, onDel
               <p className="mt-1 flex items-center gap-1.5 flex-wrap text-[10px] font-bold text-[var(--c-textDim)]">
                 <span className="px-1.5 py-0.5 rounded bg-[var(--c-panel3)] text-[9px] font-black uppercase tracking-wider">{L.kindOne[v.kind]}</span>
                 {v.team_category && <span className="px-1.5 py-0.5 rounded bg-[var(--c-panel3)] text-[9px] font-black uppercase tracking-wider">{v.team_category}</span>}
-                <span>{new Date(v.created_at).toLocaleDateString()}</span>
+                <span>{new Date(v.created_at).toLocaleDateString(uiLocale())}</span>
                 {v.source === "upload" && v.size_bytes ? <span>{formatSize(v.size_bytes)}</span> : null}
                 {v.source === "stream" && <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--c-panel3)] text-[9px] font-black uppercase tracking-wider"><Lock size={9} />{L.membersOnly}</span>}
               </p>

@@ -738,8 +738,8 @@ export default function EliteSquadApp() {
   const uploadMedicalFile=async(f:File,injuryId:number|null)=>{
     if(!selMember)return
     const isPdf=f.type==='application/pdf'||/\.pdf$/i.test(f.name)
-    if(!isPdf&&!f.type.startsWith('image/')){alert("Only images or PDF files can be added here");return}
-    if(f.size>20*1024*1024){alert("File too large (max 20 MB)");return}
+    if(!isPdf&&!f.type.startsWith('image/')){alert(tr.ui.alertImgPdfOnly);return}
+    if(f.size>20*1024*1024){alert(tr.ui.alertFileTooLarge);return}
     setMedBusy(true)
     try{
       let blob:File|Blob=f,name=f.name,contentType=f.type
@@ -754,30 +754,30 @@ export default function EliteSquadApp() {
         const { error: stErr } = await supabase.storage.from('members').upload(path, blob, {
           contentType: contentType||(isPdf?'application/pdf':'application/octet-stream'),
         })
-        if(stErr){alert('Upload failed: '+stErr.message);return}
+        if(stErr){alert(tr.ui.alertUploadFailed.replace("{e}",stErr.message));return}
       }else{
         const fd=new FormData();fd.append('file',blob,name);fd.append('folder','medical');fd.append('memberId',String(selMember.id))
         const r=await fetch('/api/upload',{method:'POST',headers:await authHeaders(),body:fd})
         const d=await r.json()
-        if(!d.path){alert(d.error||'Upload failed');return}
+        if(!d.path){alert(d.error||tr.ui.alertUploadOnly);return}
         path=d.path
       }
       const res=await addMedicalFile(selMember.id,path,name,isPdf?'pdf':'image',injuryId)
-      if(res.error){alert('Save failed: '+res.error);return}
+      if(res.error){alert(tr.ui.alertSaveFailed.replace("{e}",res.error));return}
       fetchMedicalFiles(selMember.id).then(setMedFiles)
-    }catch{alert('Upload failed')}
+    }catch{alert(tr.ui.alertUploadOnly)}
     finally{setMedBusy(false)}
   }
   const removeMedicalFile=async(mf:any)=>{
-    if(!(await askConfirm(`Delete "${mf.file_name||'this file'}"? This cannot be undone.`)))return
+    if(!(await askConfirm(tr.ui.confirmDeleteFile.replace("{n}",mf.file_name||tr.ui.thisFile))))return
     const res=await deleteMedicalFile(mf.file_path)
-    if(res.error){alert('Delete failed: '+res.error);return}
+    if(res.error){alert(tr.ui.alertDeleteFailed.replace("{e}",res.error));return}
     if(selMember)fetchMedicalFiles(selMember.id).then(setMedFiles)
   }
   const removeInjury=async(inj:any)=>{
-    if(!(await askConfirm(`Delete the "${inj.injury_type||'injury'}" report and its attached files? This cannot be undone.`)))return
+    if(!(await askConfirm(tr.ui.confirmDeleteInjury.replace("{n}",inj.injury_type||tr.ui.thisInjury))))return
     const res=await deleteInjury(inj.id,medFiles.filter((f:any)=>f.injury_id===inj.id).map((f:any)=>String(f.file_path)))
-    if(res.error){alert('Delete failed: '+res.error);return}
+    if(res.error){alert(tr.ui.alertDeleteFailed.replace("{e}",res.error));return}
     if(selMember){
       fetchInjuries(selMember.id).then(setInjuries)
       fetchMedicalFiles(selMember.id).then(setMedFiles)
@@ -1635,7 +1635,7 @@ export default function EliteSquadApp() {
       </div>
 
       {stagesOpen ? (
-        <CampsConvocation open onClose={()=>setStagesOpen(false)} stages={camps} members={members} teamCat={teamCat} canManage={!!(canManageUsers||p.addCamps)} onSave={async(stage)=>{const isNew=!(camps||[]).some((c:any)=>(c.id||0)===stage.id);const payload=isNew?{...stage,createdByUsername:user?.username}:stage;const res=await saveCampRow(payload,isNew);if(res.error){alert('Could not save the camp: '+res.error);return false}await reloadCamps();return true}} onDelete={async(id)=>{const res=await deleteCampRow(id);if(res.error){alert('Could not delete the camp: '+res.error);return false}await reloadCamps();return true}} onRefresh={reloadCamps} user={user}/>
+        <CampsConvocation open onClose={()=>setStagesOpen(false)} stages={camps} members={members} teamCat={teamCat} canManage={!!(canManageUsers||p.addCamps)} onSave={async(stage)=>{const isNew=!(camps||[]).some((c:any)=>(c.id||0)===stage.id);const payload=isNew?{...stage,createdByUsername:user?.username}:stage;const res=await saveCampRow(payload,isNew);if(res.error){alert(tr.ui.alertCampSave.replace("{e}",res.error));return false}await reloadCamps();return true}} onDelete={async(id)=>{const res=await deleteCampRow(id);if(res.error){alert(tr.ui.alertCampDelete.replace("{e}",res.error));return false}await reloadCamps();return true}} onRefresh={reloadCamps} user={user}/>
       ) : videosOpen ? (
         <VideoLibrary onClose={()=>setVideosOpen(false)} videos={libraryVideos} canManage={!!canManageUsers} teamCat={teamCat}
           onAdd={async(v)=>{const res=await addLibraryVideo(v);await reloadVideos();return res}}
@@ -1647,7 +1647,7 @@ export default function EliteSquadApp() {
         <ClubReportsPanel open onClose={()=>setReportsOpen(false)} reports={allClubReports} members={members} teamCat={teamCat}
           canVerify={canVerifyClubReport()} canDelete={!!(canManageUsers||p.addPlayer||p.editPlayer)}
           onVerify={async(id,verified)=>{const res=await verifyClubReport(id,verified,user?.username||"");if(!res.error)await reloadClubReports();return res}}
-          onDelete={async(id)=>{if(await askConfirm(tr.clubReports.confirmDelete)){const{error}=await deleteClubReport(id);if(error){alert("Failed: "+error);return}await reloadClubReports()}}}
+          onDelete={async(id)=>{if(await askConfirm(tr.clubReports.confirmDelete)){const{error}=await deleteClubReport(id);if(error){alert(tr.ui.alertFailed.replace("{e}",error));return}await reloadClubReports()}}}
           onSelectPlayer={(memberId)=>{const m=members.find((x:any)=>x.id===memberId);if(m){setSelMember(m);setProfileTab("club");setReportsOpen(false)}}}
           tr={tr}/>
       ) : (
@@ -1857,7 +1857,7 @@ export default function EliteSquadApp() {
           </div>
           <span className="text-[9px] text-zinc-300 italic hidden sm:block">{tr.discipline.cafRule}</span>
           <div className="ml-auto flex items-center gap-2">
-            <button onClick={async()=>{if(await askConfirm("Reset all yellow/red cards for all players in this category?")){setMembers((p:any[])=>p.map(m=>inCategory(m,teamCat)?{...m,yellowCards:0,redCards:0,suspended:false}:m))}}}
+            <button onClick={async()=>{if(await askConfirm(tr.ui.confirmResetCards)){setMembers((p:any[])=>p.map(m=>inCategory(m,teamCat)?{...m,yellowCards:0,redCards:0,suspended:false}:m))}}}
               className="px-2 py-1 rounded-lg border border-zinc-200 text-[8px] font-black uppercase tracking-widest text-zinc-400 hover:text-[#ff4f66] hover:border-[#e3062c]/40 hover:bg-[#e3062c]/15 transition-all">{tr.misc.reset}</button>
           </div>
         </div>
@@ -2248,10 +2248,10 @@ export default function EliteSquadApp() {
                       )})()}
                       <div className="flex items-center gap-3 mt-2">
                         {canAddClubReport(selMember)&&(
-                          <button onClick={async()=>{if(await askConfirm(tr.clubReports.confirmDelete)){const{error}=await deleteClubReport(r.id);if(error){alert("Failed: "+error);return}fetchClubReports(selMember.id).then(setClubReports)}}} className="text-[13px] font-black uppercase tracking-wider text-[#ff4f66] hover:underline">{tr.common.remove}</button>
+                          <button onClick={async()=>{if(await askConfirm(tr.clubReports.confirmDelete)){const{error}=await deleteClubReport(r.id);if(error){alert(tr.ui.alertFailed.replace("{e}",error));return}fetchClubReports(selMember.id).then(setClubReports)}}} className="text-[13px] font-black uppercase tracking-wider text-[#ff4f66] hover:underline">{tr.common.remove}</button>
                         )}
                         {canVerifyClubReport()&&(
-                          <button onClick={async()=>{const{error}=await verifyClubReport(r.id,!r.verified,user?.username||"");if(error){alert("Failed: "+error);return}fetchClubReports(selMember.id).then(setClubReports)}} className="text-[13px] font-black uppercase tracking-wider text-[#7fd6a8] hover:underline">{r.verified?tr.clubReports.unverify:tr.clubReports.verify}</button>
+                          <button onClick={async()=>{const{error}=await verifyClubReport(r.id,!r.verified,user?.username||"");if(error){alert(tr.ui.alertFailed.replace("{e}",error));return}fetchClubReports(selMember.id).then(setClubReports)}} className="text-[13px] font-black uppercase tracking-wider text-[#7fd6a8] hover:underline">{r.verified?tr.clubReports.unverify:tr.clubReports.verify}</button>
                         )}
                       </div>
                     </div>
@@ -2384,11 +2384,11 @@ export default function EliteSquadApp() {
                 })
                 const signatureFormation=Object.entries(formationCounts).sort((a,b)=>b[1]-a[1])[0]?.[0]
                 const milestones:string[]=[]
-                if(catMatchesPlayed.length>=50)milestones.push("50+ Matches")
-                else if(catMatchesPlayed.length>=20)milestones.push("20+ Matches")
-                if(wins>=10)milestones.push("10+ Wins")
+                if(catMatchesPlayed.length>=50)milestones.push(tr.ui.ms50)
+                else if(catMatchesPlayed.length>=20)milestones.push(tr.ui.ms20)
+                if(wins>=10)milestones.push(tr.ui.ms10)
                 const sortedByDate=[...catMatchesPlayed].sort((a,b)=>(a.date||"").localeCompare(b.date||""))
-                if(sortedByDate.length>=5&&sortedByDate.slice(0,5).every((m:any)=>{const parts=(m.result||"").split("-").map((x:string)=>parseInt(x));return !(parts[0]<parts[1])}))milestones.push("Unbeaten Start")
+                if(sortedByDate.length>=5&&sortedByDate.slice(0,5).every((m:any)=>{const parts=(m.result||"").split("-").map((x:string)=>parseInt(x));return !(parts[0]<parts[1])}))milestones.push(tr.ui.msUnbeaten)
                 return(
                 <div className="space-y-3">
                   {selMember.bioQuote?(
@@ -2473,7 +2473,7 @@ export default function EliteSquadApp() {
             <div className="flex gap-2 pt-1">
               <button onClick={()=>setAddInjuryOpen(false)} className="flex-1 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-wider border border-zinc-300 bg-zinc-100">{tr.common.cancel}</button>
               <button onClick={()=>{
-                if(!injForm.injury_type.trim()){alert("Enter an injury type");return}
+                if(!injForm.injury_type.trim()){alert(tr.ui.alertEnterInjury);return}
                 const save=async()=>{
                   const res=editInjuryId!=null
                     ?await updateInjury(editInjuryId,{
@@ -2485,7 +2485,7 @@ export default function EliteSquadApp() {
                         notes:injForm.notes.trim()||null,
                       })
                     :await addInjury(selMember.id,injForm)
-                  if(res.error){alert("Failed: "+res.error);return}
+                  if(res.error){alert(tr.ui.alertFailed.replace("{e}",res.error));return}
                   setAddInjuryOpen(false);setEditInjuryId(null)
                   setInjForm({injury_type:"",body_part:"",severity:"moderate",occurred_on:"",expected_return:"",notes:""})
                   fetchInjuries(selMember.id).then(setInjuries)
@@ -2629,7 +2629,7 @@ export default function EliteSquadApp() {
                   had_injury:didNotPlay?undefined:(clubReportForm.had_injury?clubReportForm.had_injury==="yes":undefined),
                   injury_notes:didNotPlay?undefined:(clubReportForm.injury_notes.trim()||undefined),
                 })
-                if(error){alert("Failed: "+error);return}
+                if(error){alert(tr.ui.alertFailed.replace("{e}",error));return}
                 setAddClubReportOpen(false)
                 setClubReportForm(initClubReportForm)
                 fetchClubReports(selMember.id).then(setClubReports)
@@ -2827,14 +2827,14 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 }
                 const doApprove=async()=>{
                   const res=await updateProfile(u.username,{status:"active"})
-                  if(res.error){alert("Approve failed: "+res.error);return}
+                  if(res.error){alert(tr.ui.alertApproveFailed.replace("{e}",res.error));return}
                   await reloadProfiles()
                 }
                 const doHold=()=>{ setPendingReviewOpen(false) }
                 const doDelete=async()=>{
-                  if(!(await askConfirm(`Delete @${u.username}'s registration? This cannot be undone.`)))return
+                  if(!(await askConfirm(tr.ui.confirmDeleteReg.replace("{u}",u.username))))return
                   const res=await deleteProfile(u.username)
-                  if(res.error){alert("Delete failed: "+res.error);return}
+                  if(res.error){alert(tr.ui.alertDeleteFailed.replace("{e}",res.error));return}
                   await reloadProfiles()
                 }
                 return(
@@ -2955,7 +2955,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 }
                 const approveUser=async()=>{
                   const res=await updateProfile(u.username,{status:"active"})
-                  if(res.error){alert("Approve failed: "+res.error);return}
+                  if(res.error){alert(tr.ui.alertApproveFailed.replace("{e}",res.error));return}
                   await reloadProfiles()
                 }
                 const linkedMember=members.find((m:any)=>m.id===u.memberId)
@@ -2971,9 +2971,9 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                         {canManageUsers&&!currentUser&&(<>
                           <button onClick={()=>openPw('admin',u.username)} className="px-3 py-1.5 rounded-lg border border-[#7ec3ff]/30 text-[#7ec3ff] text-[9px] font-black uppercase tracking-wider hover:bg-[#7ec3ff]/10 transition-all">{tr.common.resetPw}</button>
                           <button onClick={async()=>{
-                            if(!(await askConfirm(`Delete @${u.username}? This cannot be undone.`)))return
+                            if(!(await askConfirm(tr.ui.confirmDeleteUser.replace("{u}",u.username))))return
                             const res=await deleteProfile(u.username)
-                            if(res.error){alert("Delete failed: "+res.error);return}
+                            if(res.error){alert(tr.ui.alertDeleteFailed.replace("{e}",res.error));return}
                             await reloadProfiles()
                           }} className="px-3 py-1.5 rounded-lg border border-[#e3062c]/40 text-[#ff4f66] text-[9px] font-black uppercase tracking-wider hover:bg-[#e3062c]/15 transition-all">{tr.common.remove}</button>
                         </>)}
@@ -3341,9 +3341,9 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               <div className="flex gap-2">
                 <input placeholder={tr.misc2.lineupNamePh} value={labTemplateName} onChange={e=>setLabTemplateName(e.target.value)} className="flex-1 p-2.5 bg-white rounded-lg border border-zinc-200 text-[13px] font-bold outline-none"/>
                 <button onClick={async()=>{
-                  if(!labTemplateName.trim()){alert("Name this lineup first");return}
+                  if(!labTemplateName.trim()){alert(tr.ui.alertNameLineup);return}
                   const {error}=await saveSquadTemplate({teamCategory:teamCat!,name:labTemplateName.trim(),formation:labFormation,slots:labSlots})
-                  if(error){alert("Failed: "+error);return}
+                  if(error){alert(tr.ui.alertFailed.replace("{e}",error));return}
                   setLabTemplateName("")
                   setLabTemplates(await fetchSquadTemplates(teamCat!))
                 }} className="px-4 py-2.5 bg-[#E30613] text-white rounded-full text-[11px] font-black uppercase tracking-wider shadow-lg hover:scale-[1.02] transition-all shrink-0">{tr.common.save}</button>
@@ -3360,7 +3360,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                           <p className="text-[13px] font-bold text-zinc-800">{t.name}</p>
                           <p className="text-[10px] text-zinc-400">{t.formation} · by {t.created_by_username||"unknown"}</p>
                         </button>
-                        <button onClick={async()=>{if(await askConfirm(`Delete "${t.name}"?`)){await deleteSquadTemplate(t.id);setLabTemplates(await fetchSquadTemplates(teamCat!))}}} className="p-1.5 rounded-lg text-zinc-300 hover:text-[#ff4f66] hover:bg-[#e3062c]/15 transition-all"><Trash2 size={12}/></button>
+                        <button onClick={async()=>{if(await askConfirm(tr.ui.confirmDeleteTemplate.replace("{n}",t.name))){await deleteSquadTemplate(t.id);setLabTemplates(await fetchSquadTemplates(teamCat!))}}} className="p-1.5 rounded-lg text-zinc-300 hover:text-[#ff4f66] hover:bg-[#e3062c]/15 transition-all"><Trash2 size={12}/></button>
                       </div>
                     ))}
                   </div>
@@ -3384,7 +3384,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   </div>
                   <div>
                     <h2 className="text-sm font-black uppercase tracking-tight text-[var(--c-text)]">{matchForm.id?tr.common.edit:tr.match.newMatch}</h2>
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--c-textFaint)] mt-0.5">{["Opponent first","Lock the squad","Opposition lineup","Match actions"][matchStep]}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--c-textFaint)] mt-0.5">{[tr.ui.stepOpponentFirst,tr.ui.stepLockSquad,tr.ui.stepOppLineup,tr.ui.stepMatchActions][matchStep]}</p>
                   </div>
                 </div>
                 <button onClick={()=>setIsMatchOpen(false)} title={tr.common.close} className="w-7 h-7 rounded-lg bg-[var(--c-panel2)] border border-[rgba(var(--line-rgb),.18)] hover:bg-[#e3062c]/20 hover:text-[#ff5f72] hover:border-[#e3062c]/40 flex items-center justify-center transition-all"><X size={14} className="text-[var(--c-textFaint)]"/></button>
@@ -3392,7 +3392,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
 
               {/* Stepper */}
               <div className="flex items-center">
-                {["Info","Squad","Opponent","Actions"].map((label,i)=>(
+                {[tr.misc.info,tr.match.squad,tr.misc.opponent,tr.ui.actions].map((label,i)=>(
                   <div key={i} className={`flex items-center ${i<=matchStep?"":"opacity-40"}`}>
 <div className="flex items-center gap-1.5">
                       <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black border transition-all ${i<matchStep?'bg-[#E30613] border-[#E30613] text-white':i===matchStep?'bg-[#E30613] border-[#E30613] text-white shadow-lg shadow-[#E30613]/30':'bg-[var(--c-surface)] border-[rgba(var(--line-rgb),.25)] text-[var(--c-textFaint)]'}`}>{i<matchStep?<Check size={10}/>:i+1}</div>
@@ -3796,8 +3796,8 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
             <div className="flex gap-2 pt-1">
               <button onClick={()=>setScheduleOpen(false)} className="flex-1 py-2.5 rounded-full text-[11px] font-black uppercase tracking-wider border border-[rgba(var(--line-rgb),.25)] bg-[var(--c-surface)] text-[var(--c-textBlue)] hover:bg-[var(--c-panel2)] hover:border-[rgba(var(--line-rgb),.4)] transition-all">{tr.common.cancel}</button>
               <button onClick={()=>{
-                if(!scheduleForm.opponent.trim()){alert("Enter an opponent");return}
-                if(!scheduleForm.date){alert("Pick a date");return}
+                if(!scheduleForm.opponent.trim()){alert(tr.ui.alertEnterOpponent);return}
+                if(!scheduleForm.date){alert(tr.ui.alertPickDate);return}
                 const id=Date.now()
                 const nm={...initMatch,id,opponent:scheduleForm.opponent.trim(),date:scheduleForm.date,competition:scheduleForm.competition,venue:scheduleForm.venue,homeAway:scheduleForm.homeAway,teamCategory:teamCat,status:canManageUsers?"approved":"pending",submittedBy:user?.username}
                 setMatches((p:any)=>[...p,nm])
@@ -4135,7 +4135,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                       <div className="flex justify-end gap-2">
                         <button onClick={()=>setMatchSheetTarget(match)} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg pm-btn-soft text-[#ffbfca] text-[10px] font-black uppercase tracking-wider"><ClipboardCheck size={11}/> {tr.misc.matchSheet}</button>
                         {(p.addMatch||canManageUsers)&&<button onClick={()=>{setMatchForm({...initMatch,...match,eventMinutes:match.eventMinutes||{}});setMatchStep(0);setActionPick(null);setSubOutId(null);setIsMatchOpen(true)}} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[rgba(var(--line-rgb),.22)] text-[var(--c-textBlue)] text-[10px] font-black uppercase tracking-wider hover:bg-[var(--c-surface)] transition-all"><Edit3 size={11}/> {tr.common.edit}</button>}
-                        {p.deleteMatch&&<button onClick={async()=>{if(await askConfirm(tr.history.delete+" this match?")){reverseMatchCards(match);setMatches(m=>m.filter((x:any)=>x.id!==match.id));setSelMatch(null)}}} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[rgba(255,79,102,.35)] bg-[#e3062c]/10 text-[#ff4f66] text-[10px] font-black uppercase tracking-wider hover:bg-[#e3062c] hover:text-white transition-all"><Trash2 size={11}/> {tr.history.delete}</button>}
+                        {p.deleteMatch&&<button onClick={async()=>{if(await askConfirm(tr.league.confirmDeleteMatch)){reverseMatchCards(match);setMatches(m=>m.filter((x:any)=>x.id!==match.id));setSelMatch(null)}}} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[rgba(255,79,102,.35)] bg-[#e3062c]/10 text-[#ff4f66] text-[10px] font-black uppercase tracking-wider hover:bg-[#e3062c] hover:text-white transition-all"><Trash2 size={11}/> {tr.history.delete}</button>}
                       </div>
                     </div>
                   )}
