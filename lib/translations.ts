@@ -2301,4 +2301,21 @@ export function posTagLabel(raw: string | null | undefined, tr: Translations): s
   return m[raw.toUpperCase()] ?? posLabel(raw, tr).slice(0, 3).toUpperCase()
 }
 
+// ─────────────────────────────────────────────
+// Competition names are stored in English in the database ("Friendly",
+// "World Cup"…) or as free text, so the known ones are mapped onto the
+// current language before display. Unknown names render as stored.
+// ─────────────────────────────────────────────
+export function competitionLabel(raw: string | null | undefined, tr: Translations): string {
+  if (!raw) return tr.h2h.friendly
+  const m: Record<string, string> = {
+    Friendly: tr.h2h.friendly,
+    "World Cup": tr.ui.compWorldCup,
+    "African Cup": tr.ui.compAfricanCup,
+    "World Cup Qualification": tr.ui.compWorldCupQ,
+    "African Cup Qualification": tr.ui.compAfricanCupQ,
+  }
+  return m[raw] ?? raw
+}
+
 export default t

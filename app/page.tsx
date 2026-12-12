@@ -10,7 +10,7 @@ import {
 } from "lucide-react"
 import { openStored } from "@/components/stored-file"
 import { useTranslate, uiLocale } from "@/lib/language-context"
-import { posLabel, posTagLabel, type Translations } from "@/lib/translations"
+import { posLabel, posTagLabel, competitionLabel, type Translations } from "@/lib/translations"
 import { NotificationBell } from "@/components/notification-system"
 import { PasswordModal, type PasswordTarget } from "@/components/password-modal"
 import { EmailModal } from "@/components/email-modal"
@@ -280,19 +280,10 @@ const fmtDateWords = (dateStr?: string) => {
   return d.toLocaleDateString(uiLocale(), { day: "numeric", month: "long", year: "numeric" })
 }
 
-// "Friendly" is stored as an empty competition value, and the two long cup
-// names are stored as English strings — all three need the label for today's
-// language instead of the stored code.
-const compLabel = (value: string, label: string, tr: Translations) => {
-  if (!value) return tr.h2h.friendly
-  const map: Record<string, string> = {
-    "World Cup": tr.ui.compWorldCup,
-    "African Cup": tr.ui.compAfricanCup,
-    "World Cup Qualification": tr.ui.compWorldCupQ,
-    "African Cup Qualification": tr.ui.compAfricanCupQ,
-  }
-  return map[value] ?? label
-}
+// "Friendly" is stored as an empty competition value, and the long cup names
+// are stored as English strings — all need the label for today's language
+// instead of the stored code (competitionLabel in lib/translations.ts).
+const compLabel = (value: string, label: string, tr: Translations) => competitionLabel(value, tr) || label
 
 // categoryLabel() in lib/categories.ts returns fixed strings ("SENIORS"),
 // which read as English in the French UI — route it through the header keys.

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { useTranslate } from '@/lib/language-context'
+import { competitionLabel } from '@/lib/translations'
 import { summarize, type MatchLike } from '@/lib/match-stats'
 
 // Validated pair (CVD-safe, >= 3:1 on white): Tunisia's red for scored, blue for conceded.
@@ -33,7 +34,7 @@ export function PerformanceCard({ matches }: { matches: MatchLike[] }) {
         <div className="flex items-center gap-1.5">
           <select value={competition} onChange={e => setCompetition(e.target.value)} className={sel} aria-label={tr.performance.allCompetitions}>
             <option value="">{tr.performance.allCompetitions}</option>
-            {s.competitions.map(c => <option key={c} value={c}>{c}</option>)}
+            {s.competitions.map(c => <option key={c} value={c}>{competitionLabel(c, tr)}</option>)}
           </select>
           <select value={year} onChange={e => setYear(Number(e.target.value))} className={sel} aria-label={tr.performance.allYears}>
             <option value={0}>{tr.performance.allYears}</option>
@@ -61,7 +62,7 @@ export function PerformanceCard({ matches }: { matches: MatchLike[] }) {
                 <thead><tr className="text-left text-[10px] uppercase tracking-wider text-zinc-400">
                   <th className="py-1 pr-2">{tr.performance.date}</th><th className="pr-2">{tr.performance.opponent}</th><th>{tr.performance.result}</th></tr></thead>
                 <tbody>{shown.map(p => (
-                  <tr key={p.id} className="border-t border-zinc-100"><td className="py-1 pr-2">{p.date}</td><td className="pr-2 font-bold">{p.opponent}</td><td>{p.gf}-{p.ga} ({p.outcome})</td></tr>
+                  <tr key={p.id} className="border-t border-zinc-100"><td className="py-1 pr-2">{p.date}</td><td className="pr-2 font-bold">{p.opponent}</td><td>{p.gf}-{p.ga} ({p.outcome === 'W' ? tr.h2h.won : p.outcome === 'D' ? tr.h2h.drawn : p.outcome === 'L' ? tr.h2h.lost : p.outcome})</td></tr>
                 ))}</tbody>
               </table>
             </div>
@@ -73,7 +74,7 @@ export function PerformanceCard({ matches }: { matches: MatchLike[] }) {
                   <XAxis dataKey="label" tick={{ fontSize: 9, fill: '#71717a' }} tickLine={false} axisLine={{ stroke: '#d4d4d8' }} interval={0} angle={-30} textAnchor="end" height={46} />
                   <YAxis allowDecimals={false} tick={{ fontSize: 9, fill: '#71717a' }} tickLine={false} axisLine={false} />
                   <Tooltip cursor={{ fill: 'rgba(0,0,0,.04)' }} contentStyle={{ fontSize: 11, borderRadius: 8 }}
-                    labelFormatter={(_, p) => { const d: any = p?.[0]?.payload; return d ? `${d.opponent} · ${d.date}${d.competition ? ` · ${d.competition}` : ''}` : '' }} />
+                    labelFormatter={(_, p) => { const d: any = p?.[0]?.payload; return d ? `${d.opponent} · ${d.date}${d.competition ? ` · ${competitionLabel(d.competition, tr)}` : ''}` : '' }} />
                   <Legend wrapperStyle={{ fontSize: 10 }} iconType="square" />
                   <Bar dataKey="gf" name={tr.performance.goalsFor} fill={FOR} radius={[4, 4, 0, 0]} maxBarSize={16} />
                   <Bar dataKey="ga" name={tr.performance.goalsAgainst} fill={AGAINST} radius={[4, 4, 0, 0]} maxBarSize={16} />
