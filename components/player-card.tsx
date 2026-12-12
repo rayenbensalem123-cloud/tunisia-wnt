@@ -1,6 +1,7 @@
 "use client"
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useTranslate } from '@/lib/language-context';
+import { posLabel } from '@/lib/translations';
 
 interface PlayerCardProps {
   name: string;
@@ -209,7 +210,7 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
 
           <div className="mt-4 flex-1 flex flex-col justify-center gap-2 relative z-10">
             <div className="h-px w-8 bg-[#f6c744]/60" />
-            <p className="text-[17px] leading-[1.15] font-black italic uppercase text-[#f6c744] break-words">{position || tr.common.none}</p>
+            <p className="text-[17px] leading-[1.15] font-black italic uppercase text-[#f6c744] break-words">{posLabel(position, tr) || tr.common.none}</p>
             <div className="flex items-center gap-2 flex-wrap text-[9px] font-black uppercase tracking-widest text-[var(--c-textWarm)]">
               <span>{(nationality || "TUN").slice(0, 3)}</span>
               {license ? (

@@ -49,3 +49,17 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 }
 
 export const useTranslate = () => useContext(LanguageContext)
+
+/**
+ * Locale tag for `toLocaleDateString` / `toLocaleTimeString`, so dates follow
+ * the app language instead of the browser's. Returns `undefined` for English,
+ * which is what the browser default already is.
+ */
+export const uiLocale = (): string | undefined => {
+  try {
+    const l = localStorage.getItem("esq-lang")
+    return l === "fr" || l === "ar" ? l : undefined
+  } catch {
+    return undefined
+  }
+}

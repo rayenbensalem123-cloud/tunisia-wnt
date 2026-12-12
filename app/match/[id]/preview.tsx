@@ -110,8 +110,8 @@ export function MatchPreview({ id }: { id: string }) {
     <main className="min-h-screen bg-[#070f1c] flex items-center justify-center p-4">
       <div className="max-w-md w-full p-8 rounded-3xl bg-[#0e1a30] border border-[#f6c744]/20 shadow-2xl shadow-[#e3062c]/20 text-center">
         <ShieldAlert size={36} className="mx-auto mb-4 text-[#ff5f72] drop-shadow-[0_0_20px_rgba(227,6,44,.3)]"/>
-        <h2 className="text-xl font-black uppercase tracking-tight text-[#e2e8f0] mb-2">Error</h2>
-        <p className="text-sm text-[#94a3b8] mb-6">{error || "Failed"}</p>
+        <h2 className="text-xl font-black uppercase tracking-tight text-[#e2e8f0] mb-2">{tr.ui.error}</h2>
+        <p className="text-sm text-[#94a3b8] mb-6">{error || tr.ui.failed}</p>
         <button onClick={() => router.back()} className="flex items-center justify-center gap-2 px-6 py-3 bg-[#E30613] text-white rounded-2xl text-[11px] font-black uppercase tracking-wider transition-all hover:brightness-110 active:scale-[.97]">
           <ChevronLeft size={14}/> {tr.common.back}
         </button>
@@ -130,7 +130,7 @@ export function MatchPreview({ id }: { id: string }) {
   )
 
   const { match, h2h, availability, discipline } = data
-  const oppName = String(match.opponent || 'TBD')
+  const oppName = String(match.opponent || tr.matchPreview.tbd)
   // The API returns the raw `matches` row: the date lives in `match_date`, while
   // venue/result live in `details`. `matchFromDb` normally flattens these, so the
   // preview must accept both shapes.
@@ -344,10 +344,10 @@ export function MatchPreview({ id }: { id: string }) {
               <table className="w-full text-left">
                 <thead className="border-b border-[rgba(var(--line-rgb),.2)]">
                   <tr>
-                    <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">Date</th>
-                    <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">Opponent</th>
-                    <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">Result</th>
-                    <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">Competition</th>
+                    <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">{tr.performance.date}</th>
+                    <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">{tr.performance.opponent}</th>
+                    <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">{tr.performance.result}</th>
+                    <th className="pb-3 text-[10px] font-black uppercase text-[var(--c-textFaint)]">{tr.misc.competition}</th>
                   </tr>
                 </thead>
                 <tbody>

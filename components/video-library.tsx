@@ -115,6 +115,9 @@ function LiveBadge({ tr }: { tr: any }) {
 
 export function VideoLibrary({ onClose, videos, canManage, teamCat, onAdd, onDelete, onEndStream, onReload, tr }: Props) {
   const L = tr.library
+  // Category names come from the shared header keys so the filter matches the
+  // current language instead of the fixed English labels.
+  const cats = CATS.map(c => ({ ...c, label: c.value === "SENIORS" ? tr.header.seniors : c.value === "U20" ? tr.header.u20 : tr.header.u17 }))
   const [filter, setFilter] = useState<"all" | Kind>("all")
   const [formOpen, setFormOpen] = useState(false)
   const [title, setTitle] = useState("")
@@ -288,7 +291,7 @@ export function VideoLibrary({ onClose, videos, canManage, teamCat, onAdd, onDel
             <p className="text-[11px] font-bold text-[var(--c-textDim)] flex items-start gap-2"><Lock size={12} className="mt-0.5 shrink-0" /> {L.youtubeNote}</p>
             <input value={liveTitle} onChange={e => setLiveTitle(e.target.value)} placeholder={L.titleLabel} maxLength={120} aria-label={L.titleLabel}
               className="w-full px-4 py-3 rounded-xl bg-[var(--c-panel3)] border border-[rgba(var(--line-rgb),.22)] text-[var(--c-text)] placeholder-[var(--c-textFaint)] text-[13px] font-bold outline-none focus:border-[#E30613]/50 transition-all" />
-            <Select variant="stage" allowEmpty={false} value={liveCat} onChange={setLiveCat} options={CATS} />
+            <Select variant="stage" allowEmpty={false} value={liveCat} onChange={setLiveCat} options={cats} />
             <input value={liveUrl} onChange={e => setLiveUrl(e.target.value)} placeholder={L.youtubeLink} aria-label={L.youtubeLink} inputMode="url"
               className="w-full px-4 py-3 rounded-xl bg-[var(--c-panel3)] border border-[rgba(var(--line-rgb),.22)] text-[var(--c-text)] placeholder-[var(--c-textFaint)] text-[13px] font-bold outline-none focus:border-[#E30613]/50 transition-all" />
             <input value={liveDesc} onChange={e => setLiveDesc(e.target.value)} placeholder={L.descLabel} maxLength={300} aria-label={L.descLabel}
@@ -338,7 +341,7 @@ export function VideoLibrary({ onClose, videos, canManage, teamCat, onAdd, onDel
               className="w-full px-4 py-3 rounded-xl bg-[var(--c-panel3)] border border-[rgba(var(--line-rgb),.22)] text-[var(--c-text)] placeholder-[var(--c-textFaint)] text-[13px] font-bold outline-none focus:border-[#2d8cff]/50 transition-all" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Select variant="stage" allowEmpty={false} value={kind} onChange={(v: string) => setKind(v as Kind)} options={KINDS.map(k => ({ value: k, label: L.kindOne[k] }))} />
-              <Select variant="stage" allowEmpty={false} value={cat} onChange={setCat} options={CATS} />
+              <Select variant="stage" allowEmpty={false} value={cat} onChange={setCat} options={cats} />
             </div>
 
             <div className="flex gap-2" role="tablist">

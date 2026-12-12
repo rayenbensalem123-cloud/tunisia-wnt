@@ -9,7 +9,8 @@ import {
   Users, Calendar, ChevronUp, ChevronDown, ChevronLeft, Globe, MapPin, Bell, Key, Activity, Newspaper, IdCard, ListChecks, Download, View, CalendarRange, Minus, Gamepad2, Video, Mail, FileText, Upload, Play
 } from "lucide-react"
 import { openStored } from "@/components/stored-file"
-import { useTranslate } from "@/lib/language-context"
+import { useTranslate, uiLocale } from "@/lib/language-context"
+import { posLabel, posTagLabel, type Translations } from "@/lib/translations"
 import { NotificationBell } from "@/components/notification-system"
 import { PasswordModal, type PasswordTarget } from "@/components/password-modal"
 import { EmailModal } from "@/components/email-modal"
@@ -203,14 +204,14 @@ const RegisterScreen = ({onBack}:{onBack:()=>void}) => {
   const [fn,setFn]=useState(""), [ln,setLn]=useState(""), [u,setU]=useState(""), [p,setP]=useState(""), [role,setRole]=useState<"staff"|"player"|"">(""), [msg,setMsg]=useState(""), [busy,setBusy]=useState(false)
   const submit=async(e:React.FormEvent)=>{
     e.preventDefault()
-    if(!fn.trim()||!ln.trim()||!u.trim()||!p.trim()||!role){setMsg("Fill all fields & choose Staff or Player");return}
-    if(p.length<6){setMsg("Password min 6 chars");return}
+    if(!fn.trim()||!ln.trim()||!u.trim()||!p.trim()||!role){setMsg(tr.ui.regFillAll);return}
+    if(p.length<6){setMsg(tr.ui.regPasswordMin);return}
     setBusy(true)
     const res = await registerUser({ firstName: fn.trim(), lastName: ln.trim(), username: u.trim().toLowerCase(), password: p, role })
     setBusy(false)
     if(res.error){setMsg(res.error);return}
     setFn(""); setLn(""); setU(""); setP(""); setRole("")
-    setMsg("Registered — your account is PENDING until an admin approves it.")
+    setMsg(tr.ui.regPending)
     setTimeout(()=>{setMsg("");onBack()},2600)
   }
   return(
@@ -245,21 +246,21 @@ const RegisterScreen = ({onBack}:{onBack:()=>void}) => {
               <input type="password" placeholder={tr.login.password} value={p} onChange={e=>setP(e.target.value)} className={`${B_FIELD_KEY} tracking-[.25em]`}/>
             </div>
             <div>
-              <div className="text-[10px] font-black uppercase tracking-widest text-white/45">I&apos;m joining as</div>
+              <div className="text-[10px] font-black uppercase tracking-widest text-white/45">{tr.ui.joiningAs}</div>
               <div className="mt-1.5 grid grid-cols-2 gap-2">
                 <button type="button" onClick={()=>setRole("staff")} className={`relative flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border text-[11px] font-black uppercase tracking-widest transition-all ${role==="staff"?"border-[#f6c744] bg-[#f6c744] text-[#0c1f3d] shadow-[0_0_16px_rgba(246,199,68,.25)]":"border-white/15 bg-white/5 text-white/55 hover:border-white/35 hover:text-white"}`}>
                   <BriefcaseBusiness size={13}/>{tr.common.staff}
                 </button>
                 <button type="button" onClick={()=>setRole("player")} className={`relative flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-lg border text-[11px] font-black uppercase tracking-widest transition-all ${role==="player"?"border-[#e3062c] bg-[#e3062c] text-white shadow-[0_0_16px_rgba(227,6,44,.3)]":"border-white/15 bg-white/5 text-white/55 hover:border-white/35 hover:text-white"}`}>
-                  ⚽ Player
+                  {tr.ui.asPlayer}
                 </button>
               </div>
             </div>
             {msg&&<p className="text-center text-[11px] font-black uppercase tracking-widest text-zinc-400">{msg}</p>}
-            <button disabled={busy} className={B_BTN}>{busy?"...":"Register"}</button>
+            <button disabled={busy} className={B_BTN}>{busy?"...":tr.misc.register}</button>
           </form>
-          <p className="mt-5 text-center text-[10px] font-bold uppercase tracking-widest text-white/45">After registering, wait for admin approval.</p>
-          <button onClick={onBack} className="mt-4 w-full text-[11px] font-black uppercase tracking-widest text-white/50 hover:text-white transition-all">← Back to Login</button>
+          <p className="mt-5 text-center text-[10px] font-bold uppercase tracking-widest text-white/45">{tr.ui.regWait}</p>
+          <button onClick={onBack} className="mt-4 w-full text-[11px] font-black uppercase tracking-widest text-white/50 hover:text-white transition-all">← {tr.forgotPassword.backToLogin}</button>
         </div>
       </div>
     </div>
@@ -270,13 +271,36 @@ const RegisterScreen = ({onBack}:{onBack:()=>void}) => {
 // LOGIN
 // ─────────────────────────────────────────────
 // Simple reusable dropdown menu — click trigger to open, click outside or an item to close
-// Formats a date as "7 October 2026" instead of raw numeric strings
+// Formats a date as "7 October 2026" instead of raw numeric strings, in the
+// language the app is currently showing.
 const fmtDateWords = (dateStr?: string) => {
   if (!dateStr) return ""
   const d = new Date(dateStr + "T00:00:00")
   if (isNaN(d.getTime())) return dateStr
-  return d.toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })
+  return d.toLocaleDateString(uiLocale(), { day: "numeric", month: "long", year: "numeric" })
 }
+
+// "Friendly" is stored as an empty competition value, and the two long cup
+// names are stored as English strings — all three need the label for today's
+// language instead of the stored code.
+const compLabel = (value: string, label: string, tr: Translations) => {
+  if (!value) return tr.h2h.friendly
+  const map: Record<string, string> = {
+    "World Cup": tr.ui.compWorldCup,
+    "African Cup": tr.ui.compAfricanCup,
+    "World Cup Qualification": tr.ui.compWorldCupQ,
+    "African Cup Qualification": tr.ui.compAfricanCupQ,
+  }
+  return map[value] ?? label
+}
+
+// categoryLabel() in lib/categories.ts returns fixed strings ("SENIORS"),
+// which read as English in the French UI — route it through the header keys.
+const catLabelT = (c: string | null, tr: Translations) =>
+  c === "SENIORS" ? tr.header.seniors
+    : c === "U20" ? tr.header.u20
+    : c === "U17" ? tr.header.u17
+    : categoryLabel(c)
 
 const COMPETITIONS = [
   {value:"",label:"Friendly"},
@@ -365,7 +389,7 @@ const LoginScreen = ({onLogin}:{onLogin:()=>void}) => {
   if(reg) return <RegisterScreen onBack={()=>setReg(false)}/>
   if(forgot) return <ForgotPasswordScreen onBack={()=>setForgot(false)}/>
   const doLogin=async()=>{
-    if(!uname.trim()||!pw){setErr("Enter username & password");setTimeout(()=>setErr(""),2000);return}
+    if(!uname.trim()||!pw){setErr(tr.ui.loginFill);setTimeout(()=>setErr(""),2000);return}
     setBusy(true)
     const { error } = await signInUsername(uname, pw)
     if(error){setBusy(false);setErr(error);setTimeout(()=>setErr(""),2500);return}
@@ -373,7 +397,7 @@ const LoginScreen = ({onLogin}:{onLogin:()=>void}) => {
     if(!profile || profile.status!=="active"){
       await supabase.auth.signOut()
       setBusy(false)
-      setErr(profile?"Pending approval":"User not found")
+      setErr(profile?tr.ui.pendingApproval:tr.ui.userNotFound)
       setTimeout(()=>setErr(""),2500)
       return
     }
@@ -421,10 +445,10 @@ const LoginScreen = ({onLogin}:{onLogin:()=>void}) => {
 const TeamSelector=({onSelect,showLeague}:{onSelect:(c:TeamCategory)=>void;showLeague:boolean})=>{
   const { tr } = useTranslate()
   const allTeams:{cat:TeamCategory;label:string;sub:string;abbr:string;bar:string;img:string;tint:string;tag:string}[]=[
-    {cat:"SENIORS",label:"SENIORS",sub:"Senior National Team",abbr:"S",bar:"from-[#ff2747] to-[#a30420]",img:"/cats/seniors.jpg",tint:"rgba(227,6,44,.14)",tag:"TUNISIA WNT"},
-    {cat:"U20",label:"U-20",sub:"Under 20 National Team",abbr:"20",bar:"from-[#ff2747] to-[#8f0319]",img:"/cats/u20.jpg",tint:"rgba(178,20,42,.2)",tag:"TUNISIA WNT"},
-    {cat:"U17",label:"U-17",sub:"Under 17 National Team",abbr:"17",bar:"from-[#ff2747] to-[#75020f]",img:"/cats/u17.jpg",tint:"rgba(150,12,32,.26)",tag:"TUNISIA WNT"},
-    {cat:"LIGUE",label:"LIGUE FÉMININE",sub:tr.league.sub,abbr:"L",bar:"from-[#f6c744] to-[#a9822e]",img:"",tint:"rgba(246,199,68,.14)",tag:"CLUB FOOTBALL"},
+    {cat:"SENIORS",label:tr.header.seniors,sub:"Senior National Team",abbr:"S",bar:"from-[#ff2747] to-[#a30420]",img:"/cats/seniors.jpg",tint:"rgba(227,6,44,.14)",tag:"TUNISIA WNT"},
+    {cat:"U20",label:tr.header.u20,sub:"Under 20 National Team",abbr:"20",bar:"from-[#ff2747] to-[#8f0319]",img:"/cats/u20.jpg",tint:"rgba(178,20,42,.2)",tag:"TUNISIA WNT"},
+    {cat:"U17",label:tr.header.u17,sub:"Under 17 National Team",abbr:"17",bar:"from-[#ff2747] to-[#75020f]",img:"/cats/u17.jpg",tint:"rgba(150,12,32,.26)",tag:"TUNISIA WNT"},
+    {cat:"LIGUE",label:tr.league.title,sub:tr.league.sub,abbr:"L",bar:"from-[#f6c744] to-[#a9822e]",img:"",tint:"rgba(246,199,68,.14)",tag:tr.ui.clubFootball},
   ]
   const teams=allTeams.filter(x=>showLeague||x.cat!=="LIGUE")
   return(
@@ -1115,7 +1139,7 @@ export default function EliteSquadApp() {
   const exitSelectMode=()=>{setSelectMode(false);setSelectedIds([]);setExportMsg("")}
   const exportSelectedPassports=async()=>{
     const targets=members.filter(m=>selectedIds.includes(m.id)&&m.role==="PLAYERS"&&m.passportImage)
-    if(targets.length===0){setExportMsg("No passports in this selection");return}
+    if(targets.length===0){setExportMsg(tr.ui.noPassports);return}
     setExportMsg("")
     const zip=new JSZip()
     await Promise.all(targets.map(async(m)=>{
@@ -1131,7 +1155,7 @@ export default function EliteSquadApp() {
         zip.file(`${safeName}_passport.${ext}`,blob)
       }catch(e){console.error("export fail",m.name,e)}
     }))
-    if(Object.keys(zip.files).length===0){setExportMsg("Export failed");return}
+    if(Object.keys(zip.files).length===0){setExportMsg(tr.ui.exportFailed);return}
     const content=await zip.generateAsync({type:"blob"})
     const url=URL.createObjectURL(content)
     const a=document.createElement("a");a.href=url;a.download=`${catLabel(teamCat)}_passports.zip`;document.body.appendChild(a);a.click();a.remove()
@@ -1227,7 +1251,7 @@ export default function EliteSquadApp() {
       <div className="mb-4 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
         <div className="flex items-center justify-between mb-2">
           <p className={`text-[11px] font-black uppercase tracking-wider ${tMap[color]}`}>{title}</p>
-          <button onClick={onClose} className="text-[11px] font-bold text-zinc-400 hover:text-zinc-600">✕ Cancel</button>
+          <button onClick={onClose} className="text-[11px] font-bold text-zinc-400 hover:text-zinc-600">✕ {tr.common.cancel}</button>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {players.filter(pid=>!filter||filter(pid)).map((pid:number)=>{
@@ -1312,13 +1336,13 @@ export default function EliteSquadApp() {
       </div>
     )
     const medals=["bg-gradient-to-br from-[#fff3c4] via-[#f6c744] to-[#d9a916] text-[#1a1408] shadow-[0_0_10px_rgba(246,199,68,.35)]","bg-zinc-200 text-zinc-600","bg-[#f0d2b8] text-[#7c4a20]"]
-    const boards=[{title:"Top Scorers",color:"bg-[#E30613]",data:topScorers,key:"goals"},{title:"Most Assists",color:"bg-[#f6c744]",data:topAssists,key:"assists"},{title:"Most Caps",color:"bg-[#2B6CB0]",data:topCaps.map(p=>({...p,natMatches:capsFor(p)})),key:"natMatches"}] as const
+    const boards=[{title:tr.league.topScorers,color:"bg-[#E30613]",data:topScorers,key:"goals"},{title:tr.league.topAssists,color:"bg-[#f6c744]",data:topAssists,key:"assists"},{title:tr.ui.mostCaps,color:"bg-[#2B6CB0]",data:topCaps.map(p=>({...p,natMatches:capsFor(p)})),key:"natMatches"}] as const
     return(
       <div className="p-4 sm:p-5 space-y-3.5">
 
         {/* ── BAND 1: KPI squares + recent form ── */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          {kpi(s.played,"Played",gRed)}
+          {kpi(s.played,tr.performance.played,gRed)}
           <div className={`${CARD} px-3 py-4 flex flex-col items-center justify-center gap-1.5`}>
             <div className={STRIP}/>
             <div className="flex items-baseline gap-1 leading-none">
@@ -1328,19 +1352,19 @@ export default function EliteSquadApp() {
               <span className="text-[13px] font-black text-zinc-400">–</span>
               <span className={`text-[24px] font-black tracking-tight ${gRed}`}>{s.l}</span>
             </div>
-            <p className={LABEL}>W · D · L</p>
+            <p className={LABEL}>{tr.misc.wdl}</p>
           </div>
-          {kpi(`${s.winRate}%`,"Win Rate",gRed)}
-          {kpi(<>{s.gf}<small className="text-[13px] text-zinc-400">–{s.ga}</small></>,"Goals F – A",gGold)}
+          {kpi(`${s.winRate}%`,tr.misc.winRate,gRed)}
+          {kpi(<>{s.gf}<small className="text-[13px] text-zinc-400">–{s.ga}</small></>,tr.ui.goalsFA,gGold)}
           <div className={`${CARD} col-span-2 px-3.5 py-3.5 flex flex-col justify-center gap-2.5`}>
             <div className={STRIP}/>
             <div className="flex items-center justify-between">
               <p className={LABEL}>{tr.misc.recentForm}</p>
-              <p className="text-[11px] font-black text-zinc-500">{recent.filter(r=>r==="W").length}W · {recent.filter(r=>r==="D").length}D · {recent.filter(r=>r==="L").length}L</p>
+              <p className="text-[11px] font-black text-zinc-500">{recent.filter(r=>r==="W").length}{tr.h2h.won} · {recent.filter(r=>r==="D").length}{tr.h2h.drawn} · {recent.filter(r=>r==="L").length}{tr.h2h.lost}</p>
             </div>
             <div className="flex gap-1.5">
               {recent.length===0&&<p className="text-[12px] text-zinc-400">{tr.misc.noPlayedMatches}</p>}
-              {recent.map((r,i)=><div key={i} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-black ${r==="W"?"bg-gradient-to-br from-[#fff3c4] to-[#f6c744] text-[#1a1408] shadow-[0_0_14px_rgba(246,199,68,.35)]":r==="D"?"bg-white/5 text-zinc-500 border border-[rgba(213,200,174,.22)]":"bg-gradient-to-br from-[#ff4f66] to-[#E30613] text-white shadow-[0_0_12px_rgba(227,6,44,.3)]"} hover:scale-110 transition-transform`}>{r}</div>)}
+              {recent.map((r,i)=><div key={i} className={`w-8 h-8 rounded-lg flex items-center justify-center text-[13px] font-black ${r==="W"?"bg-gradient-to-br from-[#fff3c4] to-[#f6c744] text-[#1a1408] shadow-[0_0_14px_rgba(246,199,68,.35)]":r==="D"?"bg-white/5 text-zinc-500 border border-[rgba(213,200,174,.22)]":"bg-gradient-to-br from-[#ff4f66] to-[#E30613] text-white shadow-[0_0_12px_rgba(227,6,44,.3)]"} hover:scale-110 transition-transform`}>{r==="W"?tr.h2h.won:r==="D"?tr.h2h.drawn:tr.h2h.lost}</div>)}
             </div>
           </div>
         </div>
@@ -1352,14 +1376,14 @@ export default function EliteSquadApp() {
             <div className={STRIP}/>
             <div className="flex items-center justify-between mb-3">
               <p className={LABEL}>{tr.misc.squadComposition}</p>
-              <p className={LABEL}>{squad.length} Players</p>
+              <p className={LABEL}>{tr.ui.playersN.replace("{n}",String(squad.length))}</p>
             </div>
-            {([["FORWARD","FWD","from-[#ff4f66] to-[#E30613]"],["MIDFIELDER","MID","from-[#fff3c4] to-[#f6c744]"],["DEFENDER","DEF","from-[#7ec3ff] to-[#2B6CB0]"],["GOALKEEPER","GK","from-zinc-400 to-zinc-500"]] as const).map(([pos,tag,grad])=>{
+            {([["FORWARD","from-[#ff4f66] to-[#E30613]"],["MIDFIELDER","from-[#fff3c4] to-[#f6c744]"],["DEFENDER","from-[#7ec3ff] to-[#2B6CB0]"],["GOALKEEPER","from-zinc-400 to-zinc-500"]] as const).map(([pos,grad])=>{
               const n=posCount[pos as keyof typeof posCount]
               const pct=squad.length?Math.round(n/squad.length*100):0
               return(
                 <div key={pos} className="flex items-center gap-2.5 mb-2.5 last:mb-0">
-                  <span className="w-7 text-[9.5px] font-black tracking-[.1em] text-zinc-400">{tag}</span>
+                  <span className="w-7 text-[9.5px] font-black tracking-[.1em] text-zinc-400">{posTagLabel(pos,tr)}</span>
                   <div className="flex-1 h-2 rounded-full bg-zinc-100 overflow-hidden">
                     <div className={`h-full rounded-full bg-gradient-to-r ${grad} transition-all duration-700`} style={{width:`${pct}%`}}/>
                   </div>
@@ -1381,7 +1405,7 @@ export default function EliteSquadApp() {
               {board.data.map((p,i)=>(
                 <div key={p.id} onClick={board.key==="goals"?()=>setScorerId(p.id):undefined} className={`flex items-center gap-2.5 py-1.5 border-t border-zinc-100 first:border-t-0 ${board.key==="goals"?"cursor-pointer group hover:bg-[#E30613]/[.05]":""}`}>
                   <span className={`w-5.5 h-5.5 min-w-[22px] min-h-[22px] rounded-md flex items-center justify-center text-[11px] font-black ${medals[i]||"bg-zinc-100 text-zinc-400"}`}>{i+1}</span>
-                  <span className="text-[8px] font-black px-1 py-0.5 rounded bg-[#E30613]/10 text-[#E30613] shrink-0">{(p.position||"").slice(0,3)}</span>
+                  <span className="text-[8px] font-black px-1 py-0.5 rounded bg-[#E30613]/10 text-[#E30613] shrink-0">{posTagLabel(p.position,tr)}</span>
                   <span className="text-[13px] font-bold truncate text-zinc-800 flex-1 group-hover:text-[#E30613] transition-colors">{p.name}</span>
                   <span className={`text-[13px] font-black tabular-nums ${i===0?gGold:"text-zinc-500"}`}>{String((p as any)[board.key]||0)}</span>
                   {board.key==="goals"&&<span className="text-[13px] font-black text-zinc-300 group-hover:text-[#E30613] transition-colors">›</span>}
@@ -1399,8 +1423,8 @@ export default function EliteSquadApp() {
               <div className="flex items-center justify-between mb-2">
                 <p className={LABEL}>{tr.misc.playerWelfare}</p>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#e3062c]/10 text-[#E30613]">{activeInjuries.length} out</span>
-                  <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#f6c744]/15 text-[#a9822e]">{recoveringInjuries.length} recovering</span>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#e3062c]/10 text-[#E30613]">{tr.ui.outN.replace("{n}",String(activeInjuries.length))}</span>
+                  <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#f6c744]/15 text-[#a9822e]">{tr.ui.recoverN.replace("{n}",String(recoveringInjuries.length))}</span>
                 </div>
               </div>
               {activeInjuries.length===0&&recoveringInjuries.length===0?(
@@ -1411,10 +1435,10 @@ export default function EliteSquadApp() {
                     const m:any=byId.get(inj.member_id)
                     return(
                       <div key={inj.id} className="flex items-center gap-2 text-[12px] py-1 border-t border-zinc-100 first:border-t-0">
-                        <span className={`text-[8px] font-black px-1 py-0.5 rounded uppercase ${inj.status==="active"?'bg-[#e3062c]/10 text-[#E30613]':'bg-[#f6c744]/15 text-[#a9822e]'}`}>{inj.status}</span>
-                        <span className="font-bold truncate text-zinc-800">{m?.name||"Unknown player"}</span>
+                        <span className={`text-[8px] font-black px-1 py-0.5 rounded uppercase ${inj.status==="active"?'bg-[#e3062c]/10 text-[#E30613]':'bg-[#f6c744]/15 text-[#a9822e]'}`}>{inj.status==="active"?tr.ui.injActive:tr.ui.injRecovering}</span>
+                        <span className="font-bold truncate text-zinc-800">{m?.name||tr.ui.unknownPlayer}</span>
                         <span className="text-zinc-400 truncate">{inj.injury_type}</span>
-                        {inj.expected_return&&<span className="ml-auto font-black text-zinc-500 shrink-0">back {fmtDateWords(inj.expected_return)}</span>}
+                        {inj.expected_return&&<span className="ml-auto font-black text-zinc-500 shrink-0">{tr.ui.backOn.replace("{d}",fmtDateWords(inj.expected_return))}</span>}
                       </div>
                     )
                   })}
@@ -1460,13 +1484,13 @@ export default function EliteSquadApp() {
                     <div key={e.matchId} style={{animationDelay:`${i*70}ms`}} className="animate-[fadeUp_0.4s_ease-out_both] flex items-center gap-3 rounded-xl border border-[rgba(var(--line-rgb),.12)] bg-[var(--c-deep)] px-3 py-2.5 hover:border-[#E30613]/40 hover:bg-[#E30613]/[.04] transition-all">
                       <div className="w-10 shrink-0 text-center">
                         <p className="text-[17px] leading-none font-black text-[var(--c-text)]">{ok?d.getDate():String(e.date).slice(8,10)}</p>
-                        <p className="mt-1 text-[8.5px] font-black uppercase tracking-[.12em] text-[var(--c-textDim)]">{ok?d.toLocaleDateString(undefined,{month:"short"}):""}</p>
+                        <p className="mt-1 text-[8.5px] font-black uppercase tracking-[.12em] text-[var(--c-textDim)]">{ok?d.toLocaleDateString(uiLocale(),{month:"short"}):""}</p>
                       </div>
                       <div className="w-px self-stretch bg-[rgba(var(--line-rgb),.14)]"/>
                       <CountryFlag name={e.opponent} className="w-7 h-[19px] rounded-sm shrink-0"/>
                       <div className="min-w-0 flex-1">
                         <p className="text-[13.5px] font-black text-[var(--c-text)] truncate">{e.opponent}</p>
-                        <p className="mt-0.5 text-[10.5px] font-bold text-[var(--c-textDim)] truncate">{e.competition||tr.match.friendly}{e.result?` · ${e.result}`:""}</p>
+                        <p className="mt-0.5 text-[10.5px] font-bold text-[var(--c-textDim)] truncate">{compLabel(e.competition,e.competition||tr.match.friendly,tr)}{e.result?` · ${e.result}`:""}</p>
                       </div>
                       <span className="shrink-0 px-2 py-1 rounded-lg bg-[#E30613] text-white text-[12px] font-black tabular-nums shadow-[0_0_14px_rgba(227,6,44,.35)]">{e.goals}⚽</span>
                     </div>
@@ -1638,7 +1662,7 @@ export default function EliteSquadApp() {
             <div className="leading-tight min-w-0 max-w-[15rem] sm:max-w-[22rem]">
               <p className="hdr-kicker text-[9px] sm:text-[10px] font-black uppercase text-white/70 truncate">{tr.header.eliteSquad}</p>
               <h1 className="brand-serif brand-red text-[26px] sm:text-[32px] leading-[1.05] -ml-0.5">{tr.header.brand}</h1>
-              <p className="text-[10px] sm:text-[11px] font-black text-[#E30613] uppercase tracking-[0.3em] truncate">{catLabel(teamCat)}</p>
+              <p className="text-[10px] sm:text-[11px] font-black text-[#E30613] uppercase tracking-[0.3em] truncate">{catLabelT(teamCat,tr)}</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5 flex-wrap justify-end w-full lg:w-auto lg:grow lg:flex-nowrap min-w-0">
@@ -1726,13 +1750,13 @@ export default function EliteSquadApp() {
                 <Video size={14} className="text-[#a9822e]"/>{tr.library.title}
               </button>
               <button onClick={()=>{setNewsOpen(true);if(newsItems===null){setNewsLoading(true);fetch('/api/news').then(r=>r.json()).then(d=>{setNewsItems(d.items||[]);setNewsLoading(false)}).catch(()=>setNewsLoading(false))}}} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
-                <Newspaper size={14} className="text-[#a9822e]"/>Women&apos;s Football News
+                <Newspaper size={14} className="text-[#a9822e]"/>{tr.ui.newsTitle}
               </button>
               {p.addPlayer&&<button onClick={selectMode?exitSelectMode:()=>{setSelectMode(true);setSelectedIds([]);setExportMsg("")}} className="flex md:hidden items-center gap-2 px-3.5 py-2 text-[12px] font-bold text-zinc-600 hover:bg-zinc-50 transition-all text-left">
-                <ListChecks size={14} className="text-[#a9822e]"/>Select Players (Passports)
+                <ListChecks size={14} className="text-[#a9822e]"/>{tr.ui.selectPlayersPassports}
               </button>}
               {p.addPlayer&&<button onClick={()=>{setEditingId(null);setForm(initForm);setIsFormOpen(true)}} className="flex md:hidden items-center gap-2 px-3.5 py-2 text-[12px] font-bold text-zinc-600 hover:bg-zinc-50 transition-all text-left">
-                <Plus size={14} className="text-[#a9822e]"/>Add Player / Staff
+                <Plus size={14} className="text-[#a9822e]"/>{tr.misc2.addPlayerStaff}
               </button>}
             </Dropdown>
           </div>
@@ -1758,7 +1782,7 @@ export default function EliteSquadApp() {
               </button>
             </Dropdown>
 
-            {p.addPlayer&&<button onClick={selectMode?exitSelectMode:()=>{setSelectMode(true);setSelectedIds([]);setExportMsg("")}} title={selectMode?"Exit selection":"Select players to export passports"} className={`hidden md:flex p-2 rounded-lg border backdrop-blur-md transition-all fc-keep ${selectMode?'bg-[#f6c744] border-[#f6c744] text-[#0c1f3d] shadow-[0_0_14px_rgba(246,199,68,.3)]':'border-[rgba(246,199,68,.35)] bg-[#0d1f3c]/70 text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0d1f3d]'}`}><ListChecks size={16}/></button>}
+            {p.addPlayer&&<button onClick={selectMode?exitSelectMode:()=>{setSelectMode(true);setSelectedIds([]);setExportMsg("")}} title={selectMode?tr.ui.exitSelection:tr.ui.selectToExport} className={`hidden md:flex p-2 rounded-lg border backdrop-blur-md transition-all fc-keep ${selectMode?'bg-[#f6c744] border-[#f6c744] text-[#0c1f3d] shadow-[0_0_14px_rgba(246,199,68,.3)]':'border-[rgba(246,199,68,.35)] bg-[#0d1f3c]/70 text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0d1f3d]'}`}><ListChecks size={16}/></button>}
             {p.addPlayer&&<button onClick={()=>{setEditingId(null);setForm(initForm);setIsFormOpen(true)}} title={tr.misc2.addPlayerStaff} className="hidden md:flex p-2 rounded-lg border border-[rgba(227,6,44,.4)] bg-[#3a0b18]/70 backdrop-blur-md text-[#ff5f72] hover:bg-[#e3062c] hover:text-white hover:border-[#e3062c] hover:shadow-[0_0_14px_rgba(227,6,44,.35)] transition-all fc-keep"><Plus size={16}/></button>}
           </div>
         </div>
@@ -1783,12 +1807,12 @@ export default function EliteSquadApp() {
             <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#f6c744] sm:text-left">{tr.misc.nextMatch}</span>
             <div className="flex items-center justify-center gap-x-4 gap-y-1 flex-wrap">
               <span className="flex items-center gap-2 text-[17px] font-black uppercase tracking-tight text-white">
-                <CountryFlag name="Tunisia" className="w-6 h-4 rounded-sm"/>Tunisia <span className="text-[#ff4f66]">vs</span> <CountryFlag name={nx.opponent} className="w-6 h-4 rounded-sm"/>{nx.opponent||"TBD"}
+                <CountryFlag name="Tunisia" className="w-6 h-4 rounded-sm"/>{tr.ui.tunisia} <span className="text-[#ff4f66]">{tr.misc.versus}</span> <CountryFlag name={nx.opponent} className="w-6 h-4 rounded-sm"/>{nx.opponent||tr.matchPreview.tbd}
               </span>
               <span className="text-[12px] font-bold text-white/70">{fmtDateWords(nx.date)}{nx.venue?` · ${nx.venue}`:""}</span>
             </div>
             <div className="flex items-center justify-center sm:justify-end gap-4">
-              <span className="text-[13px] font-black uppercase tracking-wider text-white">{d<=0?"Today":d===1?"Tomorrow":`In ${d} days`}</span>
+              <span className="text-[13px] font-black uppercase tracking-wider text-white">{d<=0?tr.ui.dayToday:d===1?tr.ui.dayTomorrow:tr.ui.dayInDays.replace("{n}",String(d))}</span>
               <button onClick={()=>setUpcomingOpen(true)} style={{background:"#f6c744",color:"#0b1322"}} className="px-4 py-2 rounded-lg text-[11px] font-black uppercase tracking-widest hover:brightness-110 transition-all">{tr.misc.matchCentre}</button>
             </div>
             <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#E30613]"/>
@@ -1814,7 +1838,7 @@ export default function EliteSquadApp() {
           <div className="w-px h-6 bg-zinc-200"/>
           <div className="flex gap-1.5 flex-wrap">
             {(activeTab==="PLAYERS"?PLAYER_POSITIONS:["ALL",...COACH_POSITIONS]).map(pos=>(
-              <button key={pos} onClick={()=>setFilterPos(pos)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-all ${filterPos===pos?'bg-[#E30613] border-[#E30613] text-white':'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50'}`}>{pos}</button>
+              <button key={pos} onClick={()=>setFilterPos(pos)} className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-all ${filterPos===pos?'bg-[#E30613] border-[#E30613] text-white':'border-zinc-200 bg-white text-zinc-500 hover:bg-zinc-50'}`}>{posLabel(pos,tr)}</button>
             ))}
           </div>
         </div>
@@ -1874,7 +1898,7 @@ export default function EliteSquadApp() {
               )}
               {cs&&(
                 <div className={`absolute z-10 px-2 py-0.5 rounded-full text-[8px] font-black uppercase tracking-wider translate-x-3 translate-y-3 ${cs==="suspended"?'bg-red-600 text-white':'bg-yellow-400 text-yellow-900'}`}>
-                  {cs==="suspended"?"BANNED":"WARN"}
+                  {cs==="suspended"?tr.ui.banned:tr.ui.warn}
                 </div>
               )}
               <PlayerCard
@@ -1895,7 +1919,7 @@ export default function EliteSquadApp() {
                 assists={m.role==="PLAYERS"?Number(m.assists)||0:undefined}
                 yellows={m.yellowCards}
                 reds={m.redCards}
-                categoryBadge={otherCategories(m,teamCat).map(categoryLabel).join(' · ')}
+                categoryBadge={otherCategories(m,teamCat).map(c=>catLabelT(c,tr)).join(' · ')}
                 entranceDelay={i*60}
               />
             </div>
@@ -1947,11 +1971,11 @@ export default function EliteSquadApp() {
                     </div>
                   )}
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--c-textMid)] truncate">{memberCategories(selMember).map(categoryLabel).join(' · ')}{selMember.club?` · ${selMember.club}`:""}</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[.2em] text-[var(--c-textMid)] truncate">{memberCategories(selMember).map(c=>catLabelT(c,tr)).join(' · ')}{selMember.club?` · ${selMember.club}`:""}</p>
                     <h2 className={`mt-0.5 text-[22px] leading-[1.05] font-black uppercase tracking-tight truncate ${isOwnCard?'text-transparent bg-clip-text bg-gradient-to-r from-[#f6c744] via-[#fff3c4] to-[#f6c744]':'text-[var(--c-text)]'}`}>{titleCase(selMember.name)}</h2>
                     <div className="mt-1.5 flex items-center gap-2">
                       <span className={`px-1.5 py-0.5 rounded-sm text-white text-[10px] font-black uppercase tracking-[.18em] ${isOwnCard?'bg-[#f6c744] text-[#0b1322]':'bg-[#e3062c]'}`}>{mcode}</span>
-                      <span className="text-[10px] font-black uppercase tracking-[.2em] text-[var(--c-textMid)]">{isPlayer?"TUNISIA WNT":"DELEGATION STAFF"}</span>
+                      <span className="text-[10px] font-black uppercase tracking-[.2em] text-[var(--c-textMid)]">{isPlayer?"TUNISIA WNT":tr.ui.delegationStaff}</span>
                       {isOwnCard&&<span className="px-1.5 py-0.5 rounded-sm bg-[#e3062c] text-white text-[10px] font-black uppercase tracking-[.18em]">{tr.misc.myCard}</span>}
                     </div>
                   </div>
@@ -1986,7 +2010,7 @@ export default function EliteSquadApp() {
                   <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.foot}</p>
                 </div>}
                 {!isPlayer&&<div className="py-3 px-1 text-center">
-                  <p className="text-lg font-black text-[#e3062c] uppercase truncate">{selMember.position||'COACH'}</p>
+                  <p className="text-lg font-black text-[#e3062c] uppercase truncate">{posLabel(selMember.position||"COACH",tr)}</p>
                   <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.profile.responsibility}</p>
                 </div>}
                 {!isPlayer&&<div className="py-3 px-1 text-center">
@@ -2060,14 +2084,14 @@ export default function EliteSquadApp() {
                           <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.redCards}</p>
                         </div>
                         <div className="text-center">
-                          <p className={`text-xl font-black ${cs==="suspended"?'text-[#ff4f66]':yc===0?'text-[#7fd6a8]':'text-[#f6c744]'}`}>{cs==="suspended"?"OUT":yc===0?"CLEAN":`${YELLOW_SUSPENSION-yc} LEFT`}</p>
+                          <p className={`text-xl font-black ${cs==="suspended"?'text-[#ff4f66]':yc===0?'text-[#7fd6a8]':'text-[#f6c744]'}`}>{cs==="suspended"?tr.ui.discOut:yc===0?tr.ui.discClean:tr.ui.discLeft.replace("{n}",String(YELLOW_SUSPENSION-yc))}</p>
                           <p className="mt-0.5 text-[10px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.misc.status}</p>
                         </div>
                       </div>
                       <div className="mt-3.5 h-1.5 rounded-full bg-[var(--c-surface)] border border-[rgba(var(--line-rgb),.1)] overflow-hidden">
                         <div className={`h-full rounded-full transition-all ${cs==="suspended"?'bg-[#e3062c]':yc===0?'bg-[#f6c744]/15':'bg-[#f6c744]'}`} style={{width:`${Math.min(100,ringPct*100)}%`}}/>
                       </div>
-                      <p className="mt-2 text-[9.5px] font-bold uppercase tracking-[.18em] text-[var(--c-textDim)]">{cs==="suspended"?"Currently suspended for the next fixture":yc===YELLOW_SUSPENSION-1?"One more yellow card triggers suspension":yc===0?"Clean disciplinary record":`${YELLOW_SUSPENSION-yc} more yellow cards until suspension`}</p>
+                      <p className="mt-2 text-[9.5px] font-bold uppercase tracking-[.18em] text-[var(--c-textDim)]">{cs==="suspended"?tr.ui.suspNow:yc===YELLOW_SUSPENSION-1?tr.ui.oneMoreYellow:yc===0?tr.ui.cleanRecord:tr.ui.yellowsToSusp.replace("{n}",String(YELLOW_SUSPENSION-yc))}</p>
                     </div>
                     <div className="mt-2 rounded-lg border border-[rgba(var(--line-rgb),.1)] px-3 py-2.5 flex items-center justify-between bg-[var(--c-deep)]">
                       <span className="text-[13px] font-bold uppercase tracking-[.18em] text-[var(--c-textMid)]">{tr.profile.suspended}</span>
@@ -2089,13 +2113,13 @@ export default function EliteSquadApp() {
                   <div className="space-y-3">
                     {sinceYear&&(
                       <div className="flex justify-center">
-                        <span className="text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-[var(--c-deep)] border border-[rgba(246,199,68,.3)] text-[#f6c744]">With the federation since {sinceYear}</span>
+                        <span className="text-[11px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full bg-[var(--c-deep)] border border-[rgba(246,199,68,.3)] text-[#f6c744]">{tr.ui.withSince.replace("{y}",String(sinceYear))}</span>
                       </div>
                     )}
                     <div className="rounded-lg border border-[rgba(var(--line-rgb),.14)] p-3 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div className="flex items-center gap-2.5">
                         <span className="w-8 h-8 rounded-lg bg-[#e3062c]/10 text-[#ff4f66] flex items-center justify-center shrink-0"><Award size={14}/></span>
-                        <div className="min-w-0"><p className="text-[13px] font-black text-[var(--c-text)] uppercase truncate">{selMember.position||'COACH'}</p><span className="text-[11px] text-[var(--c-textDim)] uppercase font-bold tracking-wider">{tr.profile.responsibility}</span></div>
+                        <div className="min-w-0"><p className="text-[13px] font-black text-[var(--c-text)] uppercase truncate">{posLabel(selMember.position||"COACH",tr)}</p><span className="text-[11px] text-[var(--c-textDim)] uppercase font-bold tracking-wider">{tr.profile.responsibility}</span></div>
                       </div>
                       <div className="flex items-center gap-2.5">
                         <span className="w-8 h-8 rounded-lg bg-[#f6c744]/10 text-[#f6c744] flex items-center justify-center shrink-0"><ShieldCheck size={14}/></span>
@@ -2188,7 +2212,7 @@ export default function EliteSquadApp() {
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <p className="text-[14px] font-bold text-[var(--c-text)]">{r.opponent||tr.clubReports.unknownOpponent}</p>
-                          <p className="text-[14px] text-[var(--c-textMid)] mt-0.5">{r.match_date||""}{r.competition?` · ${r.competition}`:""}{r.position_played?` · ${r.position_played}`:""}</p>
+                          <p className="text-[14px] text-[var(--c-textMid)] mt-0.5">{r.match_date||""}{r.competition?` · ${compLabel(r.competition,r.competition,tr)}`:""}{r.position_played?` · ${r.position_played}`:""}</p>
                         </div>
                         <div className="shrink-0 flex items-center gap-1.5">
                           {typeof r.rating==="number"&&<span className="text-[13px] font-black px-2 py-1 rounded bg-[#f6c744]/15 text-[#c89a1e] border border-[#f6c744]/30">{r.rating}/10</span>}
@@ -2295,7 +2319,7 @@ export default function EliteSquadApp() {
                           <div className="mt-2 pt-2 border-t border-[rgba(var(--line-rgb),.12)]">
                             <p className="text-[13px] font-black uppercase tracking-wider text-[var(--c-textMid)] mb-1.5">{tr.misc.files}</p>
                             {injFiles.length===0?(
-                              <p className="text-[13px] text-[var(--c-textDim)]">No IRM / PDF attached to this report</p>
+                              <p className="text-[13px] text-[var(--c-textDim)]">{tr.ui.noIrM}</p>
                             ):(
                               <div className="space-y-1.5">{injFiles.map((mf:any)=>medFileRow(mf))}</div>
                             )}
@@ -2626,7 +2650,7 @@ export default function EliteSquadApp() {
                 <span className="pm-tick"/>
                 <div className="min-w-0">
                   <h2 className="pm-title truncate">{editingId?tr.form.update:tr.form.newEntry}</h2>
-                  <p className="pm-sub">{catLabel(teamCat)} · {activeTab}</p>
+                  <p className="pm-sub">{catLabelT(teamCat,tr)} · {activeTab==="STATS"?tr.misc.stats:activeTab==="PLAYERS"?tr.header.players:tr.header.staff}</p>
                 </div>
               </div>
               <button onClick={()=>setIsFormOpen(false)} title={tr.common.close} className="pm-close"><X size={14}/></button>
@@ -2670,7 +2694,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 <>
                   <div className="mt-3 grid grid-cols-2 gap-3">
                     <Select value={form.position} onChange={v=>setForm({...form,position:v})} placeholder={tr.form.position} required
-                      options={PLAYER_POSITIONS.filter(p=>p!=="ALL").map(p=>({value:p,label:p}))}/>
+                      options={PLAYER_POSITIONS.filter(p=>p!=="ALL").map(p=>({value:p,label:posLabel(p,tr)}))}/>
                     <JerseyScale value={form.jerseyNumber} onChange={v=>setForm({...form,jerseyNumber:v})} placeholder={tr.form.jersey}/>
                     <input placeholder={tr.form.heightCm} value={form.height} onChange={e=>setForm({...form,height:e.target.value})} className="pm-field"/>
                     {(()=>{
@@ -2695,7 +2719,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                           const active=current.includes(c)
                           return <button type="button" key={c}
                             onClick={()=>setForm({...form,otherCategories:active?current.filter(x=>x!==c):[...current,c]})}
-                            className={`pm-chip ${active?'pm-chip-on':''}`}>{categoryLabel(c)}</button>
+                            className={`pm-chip ${active?'pm-chip-on':''}`}>{catLabelT(c,tr)}</button>
                         })}
                       </div>
                     </div>
@@ -2712,19 +2736,19 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               ):(
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <Select className="col-span-2" value={form.position} onChange={v=>setForm({...form,position:v})} placeholder={tr.form.coachingRole} required
-                    options={COACH_POSITIONS.map(p=>({value:p,label:p}))}/>
+                    options={COACH_POSITIONS.map(p=>({value:p,label:posLabel(p,tr)}))}/>
                   <Select value={form.natMatches} onChange={v=>setForm({...form,natMatches:v})} placeholder={tr.form.license}
                     options={CAF_LICENSES.map(l=>({value:l,label:l}))}/>
                   <input placeholder={tr.form.nationality} value={form.nationality} onChange={e=>setForm({...form,nationality:e.target.value})} className="pm-field"/>
                   <div className="col-span-2 pm-tile">
-                    <p className="pm-label">Preferred Tactics / Formation</p>
+                    <p className="pm-label">{tr.ui.prefTactics}</p>
                     <div className="flex flex-wrap gap-1.5">
                       {Object.keys(FORMATIONS).map(f=>(
                         <button key={f} type="button" onClick={()=>setForm({...form,formation:form.formation===f?"":f})}
                           className={`pm-chip ${form.formation===f?'pm-chip-on':''}`}>{f}</button>
                       ))}
                     </div>
-                    {form.formation&&<p className="text-[10px] font-black text-[var(--c-red)] uppercase ml-2 mt-1.5 tracking-tight">✓ Prefers {form.formation}</p>}
+                    {form.formation&&<p className="text-[10px] font-black text-[var(--c-red)] uppercase ml-2 mt-1.5 tracking-tight">{tr.ui.prefers.replace("{f}",form.formation)}</p>}
                   </div>
                   <input placeholder={tr.form.languages} value={form.languages} onChange={e=>setForm({...form,languages:e.target.value})} className="pm-field"/>
                   <div className="col-span-2">
@@ -2880,7 +2904,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                         <div className="w-12 h-12 rounded-2xl bg-[#f6c744]/10 border border-[#f6c744]/30 flex items-center justify-center"><BookOpen size={18} className="text-[#f6c744]"/></div>
                         <div>
                           <div className="flex items-center gap-2"><CountryFlag name={m.opponent} className="w-6 h-4 rounded-sm"/><p className="font-black uppercase text-sm leading-tight">{m.opponent}</p></div>
-                          <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{fmtDateWords(m.date)} · {m.competition||tr.match.friendly} · {tr.match.by} @{m.submittedBy}</p>
+                          <p className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">{fmtDateWords(m.date)} · {compLabel(m.competition,m.competition||tr.match.friendly,tr)} · {tr.match.by} @{m.submittedBy}</p>
                         </div>
                       </div>
                       <span className="text-[11px] font-black text-[#f6c744] bg-[#f6c744]/15 border border-[#f6c744]/30 px-2.5 py-1 rounded-lg uppercase">{tr.users.pending}</span>
@@ -2965,9 +2989,9 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                             onChange={e=>linkProfileToMember(u.username, e.target.value?Number(e.target.value):null).then(reloadProfiles)}
                             className="flex-1 min-w-0 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-zinc-700 outline-none focus:border-[#E30613]/60"
                           >
-                            <option value="">— not linked —</option>
+                            <option value="">{tr.ui.notLinked}</option>
                             {members.map((m:any)=>(
-                              <option key={m.id} value={m.id}>{m.name} · {m.teamCategory||"—"}{m.position?` · ${m.position}`:""}</option>
+                              <option key={m.id} value={m.id}>{m.name} · {m.teamCategory?catLabelT(m.teamCategory,tr):"—"}{m.position?` · ${posLabel(m.position,tr)}`:""}</option>
                             ))}
                           </select>
                           {linkedMember&&(
@@ -3012,30 +3036,42 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
               {activityLog.length===0&&<p className="text-[12px] text-zinc-400 text-center py-8">{tr.misc.noActivity}</p>}
               {activityLog.map((a:any)=>{
                 const actionColor=a.action==="insert"?"text-[#7fd6a8]":a.action==="delete"?"text-[#ff4f66]":"text-[#7ec3ff]"
-                const actionVerb=a.action==="insert"?"added":a.action==="delete"?"deleted":"updated"
+                const actionVerb=a.action==="insert"?tr.ui.actAdded:a.action==="delete"?tr.ui.actDeleted:tr.ui.actUpdated
+                const fmt=(s:string,p:Record<string,string>)=>Object.entries(p).reduce((acc,[k,v])=>acc.split(`{${k}}`).join(v),s)
+                // Fills the translated sentence and re-applies the emphasis the
+                // English version had inline: actor plain-bold, verb coloured,
+                // subject in near-black.
+                const say=(tpl:string,nm:string,v:string=actionVerb,color:string=actionColor)=>{
+                  const full=fmt(tpl,{a:a.actor_username||tr.common.none,v,n:nm})
+                  const marks=(["a","v","n"] as const).filter(k=>tpl.includes(`{${k}}`)).map(k=>({
+                    t:k==="a"?(a.actor_username||tr.common.none):k==="v"?v:nm,
+                    c:k==="a"?"font-black":k==="v"?`font-bold ${color}`:"font-bold text-zinc-800",
+                  })).filter(m=>m.t)
+                  const out:React.ReactNode[]=[]
+                  let rest=full
+                  for(const m of marks){
+                    const i=rest.indexOf(m.t)
+                    if(i<0)continue
+                    if(i>0)out.push(rest.slice(0,i))
+                    out.push(<span key={out.length} className={m.c}>{m.t}</span>)
+                    rest=rest.slice(i+m.t.length)
+                  }
+                  if(rest)out.push(rest)
+                  return out
+                }
+                const name=String(a.entity_label||"")
                 const buildSentence=()=>{
-                  if(a.entity_type==="injuries"){
-                    const playerName=(a.entity_label||"").split(" — ")[0]
-                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> <span className="font-bold text-zinc-800">{playerName}</span><span className="text-zinc-500">&apos;s injury record</span></>
-                  }
+                  if(a.entity_type==="injuries") return say(tr.ui.actInjury,name.split(" — ")[0])
                   if(a.entity_type==="members"){
-                    if(a.action==="insert")return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className="font-bold text-[#7fd6a8]">added a new player/staff</span>: <span className="font-bold text-zinc-800">{a.entity_label}</span></>
-                    if(a.action==="delete")return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className="font-bold text-[#ff4f66]">removed</span> <span className="font-bold text-zinc-800">{a.entity_label}</span></>
-                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className="font-bold text-[#7ec3ff]">updated</span> <span className="font-bold text-zinc-800">{a.entity_label}</span>&apos;s profile</>
+                    if(a.action==="insert") return say(tr.ui.actNewMember,name)
+                    if(a.action==="delete") return say("{a} {v} {n}",name,tr.ui.actRemoved,"text-[#ff4f66]")
+                    return say(tr.ui.actProfile,name,tr.ui.actUpdated,"text-[#7ec3ff]")
                   }
-                  if(a.entity_type==="matches"){
-                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> {tr.misc2.actTheMatchVs} <span className="font-bold text-zinc-800">{a.entity_label}</span></>
-                  }
-                  if(a.entity_type==="club_match_reports"){
-                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> {tr.misc2.actClubReportVs} <span className="font-bold text-zinc-800">{a.entity_label||tr.misc.opponent}</span></>
-                  }
-                  if(a.entity_type==="camps"){
-                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> camp <span className="font-bold text-zinc-800">{a.entity_label}</span></>
-                  }
-                  if(a.entity_type==="squad_templates"){
-                    return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> {tr.misc2.actSquadTemplate} <span className="font-bold text-zinc-800">{a.entity_label}</span></>
-                  }
-                  return <><span className="font-black">{a.actor_username||tr.common.none}</span> <span className={`font-bold ${actionColor}`}>{actionVerb}</span> account <span className="font-bold text-zinc-800">{a.entity_label}</span></>
+                  if(a.entity_type==="matches") return say(`{v} ${tr.misc2.actTheMatchVs} {n}`,name)
+                  if(a.entity_type==="club_match_reports") return say(`{v} ${tr.misc2.actClubReportVs} {n}`,name||tr.misc.opponent)
+                  if(a.entity_type==="camps") return say(tr.ui.actCamp,name)
+                  if(a.entity_type==="squad_templates") return say(`{v} ${tr.misc2.actSquadTemplate} {n}`,name)
+                  return say(tr.ui.actAccount,name)
                 }
                 const hiddenFields=new Set(["id","image_url","image_path","image2_url","image2_path","history","details"])
                 const changeEntries=a.changes?Object.entries(a.changes).filter(([k]:any)=>!hiddenFields.has(k)):[]
@@ -3046,8 +3082,8 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   return String(v)
                 }
                 const dt=new Date(a.created_at)
-                const dateStr=dt.toLocaleDateString(undefined,{day:"2-digit",month:"short",year:"numeric"})
-                const timeStr=dt.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit"})
+                const dateStr=dt.toLocaleDateString(uiLocale(),{day:"2-digit",month:"short",year:"numeric"})
+                const timeStr=dt.toLocaleTimeString(uiLocale(),{hour:"2-digit",minute:"2-digit",second:"2-digit"})
                 return(
                   <details key={a.id} className="group rounded-lg bg-zinc-50 border border-zinc-100 overflow-hidden">
                     <summary className="flex items-start justify-between gap-2 p-2.5 cursor-pointer list-none">
@@ -3055,7 +3091,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                         <p className="text-[13px] leading-snug">
                           {buildSentence()}
                         </p>
-                        <p className="text-[10px] text-zinc-400 mt-0.5">{dateStr} at {timeStr}</p>
+                        <p className="text-[10px] text-zinc-400 mt-0.5">{tr.ui.atTime.replace("{d}",dateStr).replace("{t}",timeStr)}</p>
                       </div>
                       {changeEntries.length>0&&<ChevronDown size={13} className="shrink-0 text-zinc-400 mt-0.5 group-open:rotate-180 transition-transform"/>}
                     </summary>
@@ -3112,7 +3148,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                       className={`flex-1 px-3 py-2.5 rounded-lg text-[12px] font-black uppercase tracking-wider transition-all border ${gameTab===k?"bg-[#E30613]/12 border-[#E30613]/60 text-[#E30613]":"bg-[var(--c-panel4)] border-[rgba(var(--line-rgb),.16)] text-[var(--c-textMid)] hover:text-[var(--c-text)]"}`}>{label}</button>
                   ))}
                 </div>
-                <GameErrorBoundary key={gameTab} message="This game hit a problem. Close and reopen Games to try again.">
+                <GameErrorBoundary key={gameTab} message={tr.ui.gameError}>
                   {gameTab==="bingo"
                     ?<MatchBingo matches={catMatchesForGames} user={gameUser} lang={lang}/>
                     :<WhoAmI players={catPlayersForGames} user={gameUser} lang={lang} getImage={(m:any)=>getImageSrc(m,imgUrls)}/>}
@@ -3142,7 +3178,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 </div>
                 <div>
                   <h2 className="text-sm font-black uppercase tracking-tight text-[var(--c-text)]">{tr.misc2.upcomingMatches}</h2>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--c-textFaint)] mt-0.5">{upcoming.length} fixture{upcoming.length===1?"":"s"} scheduled</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[var(--c-textFaint)] mt-0.5">{upcoming.length===1?tr.ui.fixtureOne:tr.ui.fixturesN.replace("{n}",String(upcoming.length))}</p>
                 </div>
               </div>
               <button onClick={()=>setUpcomingOpen(false)} title={tr.common.close} className="w-7 h-7 rounded-lg bg-[var(--c-panel2)] border border-[rgba(var(--line-rgb),.18)] hover:bg-[#e3062c]/20 hover:text-[#ff5f72] hover:border-[#e3062c]/40 flex items-center justify-center transition-all"><X size={14} className="text-[var(--c-textFaint)]"/></button>
@@ -3169,22 +3205,22 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   <div className="relative p-6">
                     <div className="flex items-center justify-between mb-5">
                       <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E30613] text-white text-[10px] font-black uppercase tracking-[0.2em] shadow-lg shadow-[#E30613]/30">
-                        Next Match {daysUntil(next.date)===0?"· Today":daysUntil(next.date)===1?"· Tomorrow":`· In ${daysUntil(next.date)} days`}
+                        Next Match {daysUntil(next.date)===0?`· ${tr.ui.dayToday}`:daysUntil(next.date)===1?`· ${tr.ui.dayTomorrow}`:`· ${tr.ui.dayInDays.replace("{n}",String(daysUntil(next.date)))}`}
                       </span>
-                      <span className="px-2.5 py-1 rounded-full border border-[#f6c744]/40 text-[#f6c744] text-[10px] font-black uppercase tracking-wider">{next.competition||"Friendly"}</span>
+                      <span className="px-2.5 py-1 rounded-full border border-[#f6c744]/40 text-[#f6c744] text-[10px] font-black uppercase tracking-wider">{compLabel(next.competition,next.competition,tr)}</span>
                     </div>
                     <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[26px] font-black uppercase tracking-tight text-white leading-none">
-                      <span className="flex items-center gap-2.5"><CountryFlag name="Tunisia" className="w-8 h-[22px] rounded-md ring-white/20"/><span>Tunisia</span></span>
-                      <span className="text-[#ff4f66] not-italic font-serif text-[30px]">vs</span>
-                      <span className="flex items-center gap-2.5"><CountryFlag name={next.opponent} className="w-8 h-[22px] rounded-md ring-white/20"/><span>{next.opponent||"TBD"}</span></span>
+                      <span className="flex items-center gap-2.5"><CountryFlag name="Tunisia" className="w-8 h-[22px] rounded-md ring-white/20"/><span>{tr.ui.tunisia}</span></span>
+                      <span className="text-[#ff4f66] not-italic font-serif text-[30px]">{tr.misc.versus}</span>
+                      <span className="flex items-center gap-2.5"><CountryFlag name={next.opponent} className="w-8 h-[22px] rounded-md ring-white/20"/><span>{next.opponent||tr.matchPreview.tbd}</span></span>
                     </p>
                     <p className="text-[12px] font-bold text-white/70 mt-3.5">{fmtDateWords(next.date)}</p>
                     <div className="flex items-center gap-2 mt-5">
-                      <MapPin size={11} className="text-[#f6c744]"/><span className="text-[12px] font-bold text-white/85">{next.venue||"Venue TBD"}</span>
-                      <View size={11} className="text-[#f6c744] ml-2"/><span className="text-[12px] font-bold text-white/85">{next.competition||"Friendly"}</span>
+                      <MapPin size={11} className="text-[#f6c744]"/><span className="text-[12px] font-bold text-white/85">{next.venue||tr.ui.venueTbd}</span>
+                      <View size={11} className="text-[#f6c744] ml-2"/><span className="text-[12px] font-bold text-white/85">{compLabel(next.competition,next.competition,tr)}</span>
                       {next.homeAway&&<><span className="w-px h-3 bg-white/20 mx-1"/><span className="text-[11px] font-black uppercase tracking-wider text-[#f6c744]">{homeAwayLabel(next.homeAway)}</span></>}
                     </div>
-                    <p className="mt-4 text-[10px] font-black uppercase tracking-[.2em] text-[#f6c744]">MATCH PREVIEW →</p>
+                    <p className="mt-4 text-[10px] font-black uppercase tracking-[.2em] text-[#f6c744]">{tr.ui.matchPreviewCta}</p>
                   </div>
                   <div className="absolute bottom-0 left-0 right-0 h-[3px] bg-[#E30613]"/>
                 </div>
@@ -3204,10 +3240,10 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                           <p className="text-lg font-black leading-none text-[var(--c-text)]">{(m.date||"").split("-")[2]}</p>
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="flex items-center gap-1.5 text-[13px] font-black text-[var(--c-text)] truncate"><CountryFlag name="Tunisia" className="w-5 h-3 rounded-[2px]"/><span className="shrink-0">Tunisia</span><span className="text-[#ff4f66] font-serif not-italic shrink-0">vs</span><CountryFlag name={m.opponent} className="w-5 h-3 rounded-[2px]"/><span className="truncate">{m.opponent||"TBD"}</span></p>
-                          <p className="text-[11px] text-[var(--c-textFaint)] mt-0.5 truncate">{m.competition||"Friendly"}{m.venue?` · ${m.venue}`:""}{m.homeAway?` · ${homeAwayLabel(m.homeAway)}`:""}</p>
+                          <p className="flex items-center gap-1.5 text-[13px] font-black text-[var(--c-text)] truncate"><CountryFlag name="Tunisia" className="w-5 h-3 rounded-[2px]"/><span className="shrink-0">{tr.ui.tunisia}</span><span className="text-[#ff4f66] font-serif not-italic shrink-0">{tr.misc.versus}</span><CountryFlag name={m.opponent} className="w-5 h-3 rounded-[2px]"/><span className="truncate">{m.opponent||tr.matchPreview.tbd}</span></p>
+                          <p className="text-[11px] text-[var(--c-textFaint)] mt-0.5 truncate">{compLabel(m.competition,m.competition,tr)}{m.venue?` · ${m.venue}`:""}{m.homeAway?` · ${homeAwayLabel(m.homeAway)}`:""}</p>
                         </div>
-                        <span className="shrink-0 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#f6c744]/10 border border-[#f6c744]/30 text-[#f6c744]">In {Math.max(0,daysUntil(m.date))}d</span>
+                        <span className="shrink-0 text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#f6c744]/10 border border-[#f6c744]/30 text-[#f6c744]">{tr.ui.inDaysShort.replace("{n}",String(Math.max(0,daysUntil(m.date))))}</span>
                       </div>
                     ))}
                   </div>
@@ -3225,19 +3261,19 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-2 sm:p-4 bg-black/80">
           <div className="w-full max-w-lg rounded-2xl bg-[var(--c-cream2)] text-zinc-900 shadow-2xl flex flex-col max-h-[88vh]">
             <div className="px-6 pt-5 pb-4 border-b border-zinc-100 shrink-0 flex items-center justify-between">
-              <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Newspaper size={16}/>Women&apos;s Football News</h2>
+              <h2 className="text-sm font-black uppercase tracking-tight flex items-center gap-2"><Newspaper size={16}/>{tr.ui.newsTitle}</h2>
               <button onClick={()=>setNewsOpen(false)} title={tr.common.close} className="p-1.5 rounded-lg hover:bg-zinc-100 transition-all"><X size={18}/></button>
             </div>
             <div className="p-5 overflow-y-auto space-y-2">
               <div className="flex items-center justify-end mb-1">
-                <span className="text-[10px] text-zinc-400">auto-updated</span>
+                <span className="text-[10px] text-zinc-400">{tr.ui.autoUpdated}</span>
               </div>
-              {newsLoading&&<p className="text-[12px] text-zinc-400 py-6 text-center">Loading latest news…</p>}
+              {newsLoading&&<p className="text-[12px] text-zinc-400 py-6 text-center">{tr.ui.loadingNews}</p>}
               {!newsLoading&&newsItems&&newsItems.length===0&&<p className="text-[12px] text-zinc-400 py-6 text-center">{tr.misc.noNews}</p>}
               {!newsLoading&&newsItems&&newsItems.map((n:any,i:number)=>(
                 <a key={i} href={n.link} target="_blank" rel="noopener noreferrer" className="block p-3 rounded-lg bg-white border border-zinc-200/60 hover:border-[#E30613]/30 hover:bg-[#E30613]/5 transition-all">
                   <p className="text-[13px] font-bold text-zinc-800 leading-snug">{n.title}</p>
-                  <p className="text-[11px] text-zinc-400 mt-1">{n.source}{n.pubDate?` · ${new Date(n.pubDate).toLocaleDateString()}`:""}</p>
+                  <p className="text-[11px] text-zinc-400 mt-1">{n.source}{n.pubDate?` · ${new Date(n.pubDate).toLocaleDateString(uiLocale())}`:""}</p>
                 </a>
               ))}
             </div>
@@ -3295,7 +3331,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   {availableForPicker.map((pl:any)=>(
                     <button key={pl.id} onClick={()=>{setLabSlots({...labSlots,[labPickerSlot]:pl.id});setLabPickerSlot(null)}} className="w-full flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-zinc-50 text-left transition-all">
                       <span className="text-[13px] font-bold">{pl.name}</span>
-                      <span className="text-[10px] font-black uppercase text-zinc-400">{pl.position}</span>
+                      <span className="text-[10px] font-black uppercase text-zinc-400">{posLabel(pl.position,tr)}</span>
                     </button>
                   ))}
                 </div>
@@ -3395,7 +3431,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                       {COMPETITIONS.map(comp=>(
                         <button key={comp.label} type="button" onClick={()=>setMatchForm({...matchForm,competition:comp.value})}
                           className={`px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider transition-all ${matchForm.competition===comp.value?'bg-[#E30613] text-white shadow-lg shadow-[#E30613]/20':'bg-[var(--c-surface)] border border-[rgba(var(--line-rgb),.2)] text-[var(--c-textFaint)] hover:bg-[var(--c-panel2)] hover:border-[#e3062c]/40'}`}>
-                          {comp.label}
+                          {compLabel(comp.value,comp.label,tr)}
                         </button>
                       ))}
                     </div>
@@ -3530,11 +3566,11 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     {matchForm.opponentSquad.map((name:string,i:number)=>(
                       <div key={i} className="flex items-center gap-2 bg-zinc-50 rounded-lg border border-zinc-100 px-3 py-2">
                         <span className="text-[10px] font-black text-zinc-300 w-4 shrink-0">{i+1}.</span>
-                        <input value={name} onChange={e=>{const s=[...matchForm.opponentSquad];s[i]=e.target.value;setMatchForm({...matchForm,opponentSquad:s})}} placeholder={`Player ${i+1}`} className="flex-1 bg-transparent outline-none text-xs font-bold text-zinc-700 placeholder-zinc-300"/>
+                        <input value={name} onChange={e=>{const s=[...matchForm.opponentSquad];s[i]=e.target.value;setMatchForm({...matchForm,opponentSquad:s})}} placeholder={tr.ui.playerN.replace("{n}",String(i+1))} className="flex-1 bg-transparent outline-none text-xs font-bold text-zinc-700 placeholder-zinc-300"/>
                         <button onClick={()=>setMatchForm({...matchForm,opponentSquad:matchForm.opponentSquad.filter((_:any,idx:number)=>idx!==i)})} className="text-zinc-300 hover:text-red-500 text-[12px]">✕</button>
                       </div>
                     ))}
-                    <button onClick={()=>setMatchForm({...matchForm,opponentSquad:[...matchForm.opponentSquad,""]})} className="col-span-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border-2 border-dashed border-zinc-200 text-xs font-bold text-zinc-400 hover:border-[#E30613]/30 hover:text-[#E30613] transition-all">+ Add player</button>
+                    <button onClick={()=>setMatchForm({...matchForm,opponentSquad:[...matchForm.opponentSquad,""]})} className="col-span-full flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg border-2 border-dashed border-zinc-200 text-xs font-bold text-zinc-400 hover:border-[#E30613]/30 hover:text-[#E30613] transition-all">{tr.ui.addPlayerBtn}</button>
                   </div>
                 </div>
               )}
@@ -3544,10 +3580,10 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 <div className="space-y-4">
                   {/* Action buttons */}
                   <div className="flex flex-wrap gap-2">
-                    <button onClick={()=>setActionPick("goal")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7fd6a8]/10 border border-[#7fd6a8]/25 text-[#7fd6a8] text-[11px] font-black uppercase tracking-wider hover:bg-[#7fd6a8]/15 transition-all shadow-sm">⚽ Goal</button>
-                    <button onClick={()=>setActionPick("yellow")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f6c744]/10 border border-[#f6c744]/25 text-[#f6c744] text-[11px] font-black uppercase tracking-wider hover:bg-[#f6c744]/15 transition-all shadow-sm">🟨 Yellow</button>
-                    <button onClick={()=>setActionPick("red")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#e3062c]/10 border border-[#e3062c]/35 text-[#ff4f66] text-[11px] font-black uppercase tracking-wider hover:bg-[#e3062c]/20 transition-all shadow-sm">🟥 Red</button>
-                    <button onClick={()=>{setActionPick("sub");setSubOutId(null)}} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7ec3ff]/10 border border-[#7ec3ff]/25 text-[#7ec3ff] text-[11px] font-black uppercase tracking-wider hover:bg-[#7ec3ff]/15 transition-all shadow-sm">↔ Sub</button>
+                    <button onClick={()=>setActionPick("goal")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7fd6a8]/10 border border-[#7fd6a8]/25 text-[#7fd6a8] text-[11px] font-black uppercase tracking-wider hover:bg-[#7fd6a8]/15 transition-all shadow-sm">⚽ {tr.misc.goal}</button>
+                    <button onClick={()=>setActionPick("yellow")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#f6c744]/10 border border-[#f6c744]/25 text-[#f6c744] text-[11px] font-black uppercase tracking-wider hover:bg-[#f6c744]/15 transition-all shadow-sm">🟨 {tr.misc.yellow}</button>
+                    <button onClick={()=>setActionPick("red")} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#e3062c]/10 border border-[#e3062c]/35 text-[#ff4f66] text-[11px] font-black uppercase tracking-wider hover:bg-[#e3062c]/20 transition-all shadow-sm">🟥 {tr.misc.red}</button>
+                    <button onClick={()=>{setActionPick("sub");setSubOutId(null)}} className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#7ec3ff]/10 border border-[#7ec3ff]/25 text-[#7ec3ff] text-[11px] font-black uppercase tracking-wider hover:bg-[#7ec3ff]/15 transition-all shadow-sm">↔ {tr.misc.sub}</button>
                   </div>
 
                   {/* Pickers */}
@@ -3555,12 +3591,12 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   {actionPick==="yellow"&&<PickerCard title={tr.misc2.selectYellow} color="yellow" onClose={()=>setActionPick(null)} players={matchForm.squad} onPick={(pid)=>toggleYellow(pid)} filter={(pid)=>!matchForm.redCards.includes(pid)}/>}
                   {actionPick==="red"&&<PickerCard title={tr.misc2.selectRed} color="red" onClose={()=>setActionPick(null)} players={matchForm.squad} onPick={(pid)=>toggleRed(pid)}/>}
                   {actionPick==="sub"&&!subOutId&&<PickerCard title={tr.misc2.selectSubOut} color="blue" onClose={()=>{setActionPick(null);setSubOutId(null)}} players={matchForm.squad.slice(0,11)} onPick={(pid)=>{setSubOutId(pid)}} filter={(pid)=>!matchForm.redCards.includes(pid)}/>}
-                  {actionPick==="sub"&&subOutId&&<PickerCard title={`Replace ${members.find((m:any)=>m.id===subOutId)?.name||'?'} with...`} color="blue" onClose={()=>{setActionPick(null);setSubOutId(null)}} players={matchForm.squad.slice(11)} onPick={(pid)=>{subOutWith(subOutId,pid);setActionPick(null);setSubOutId(null)}} filter={(pid)=>!matchForm.subs.find((s:any)=>s["in"]===pid)}/>}
+                  {actionPick==="sub"&&subOutId&&<PickerCard title={tr.ui.replaceWith.replace("{n}",members.find((m:any)=>m.id===subOutId)?.name||'?')} color="blue" onClose={()=>{setActionPick(null);setSubOutId(null)}} players={matchForm.squad.slice(11)} onPick={(pid)=>{subOutWith(subOutId,pid);setActionPick(null);setSubOutId(null)}} filter={(pid)=>!matchForm.subs.find((s:any)=>s["in"]===pid)}/>}
 
                   {/* Event cards */}
                   <div className="grid grid-cols-1 gap-2">
                     {matchForm.scorers.length>0&&<div className="bg-[#7fd6a8]/5 border border-[#7fd6a8]/15 rounded-xl p-3">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#7fd6a8] mb-2">⚽ Goals</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#7fd6a8] mb-2">{tr.ui.goalsHead}</p>
                       <div className="space-y-1">
                         {matchForm.scorers.map((s:any)=>{
                           const pl=members.find((m:any)=>m.id===s.playerId)
@@ -3584,7 +3620,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     </div>}
 
                     {(matchForm.yellowCards.length>0||matchForm.redCards.length>0)&&<div className="bg-zinc-50/50 border border-zinc-100 rounded-xl p-3">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-zinc-600 mb-2">🟨🟥 Cards</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-zinc-600 mb-2">{tr.ui.cardsHead}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {matchForm.yellowCards.map((pid:number)=>{
                           const pl=members.find((m:any)=>m.id===pid)
@@ -3612,7 +3648,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     </div>}
 
                     {matchForm.subs.length>0&&<div className="bg-[#7ec3ff]/5 border border-[#7ec3ff]/15 rounded-xl p-3">
-                      <p className="text-[10px] font-black uppercase tracking-wider text-[#7ec3ff] mb-2">↔ Substitutions</p>
+                      <p className="text-[10px] font-black uppercase tracking-wider text-[#7ec3ff] mb-2">{tr.ui.subsHead}</p>
                       <div className="flex flex-wrap gap-1.5">
                         {matchForm.subs.map((s:any,i:number)=>{
                           const on=members.find((m:any)=>m.id===s.out)?.name||'?'
@@ -3634,7 +3670,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                   {matchForm.scorers.length===0&&matchForm.yellowCards.length===0&&matchForm.redCards.length===0&&matchForm.subs.length===0&&(
                     <div className="flex flex-col items-center justify-center py-8 opacity-40">
                       <p className="text-sm font-black text-zinc-400">{tr.misc.noEvents}</p>
-                      <p className="text-[12px] text-zinc-400 mt-1">Use the buttons above to add goals, cards, and subs</p>
+                      <p className="text-[12px] text-zinc-400 mt-1">{tr.ui.useButtons}</p>
                     </div>
                   )}
                 </div>
@@ -3645,8 +3681,8 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
             {/* ── FOOTER ── */}
             <div className="px-6 py-4 border-t border-[rgba(var(--line-rgb),.14)] flex items-center justify-between">
               <span className="text-[11px] font-bold text-[var(--c-textFaint)]">
-                {matchStep===1&&`👥 ${matchForm.squad.length} players in squad`}
-                {matchStep===2&&`📋 ${matchForm.opponentSquad.filter((n:string)=>n.trim()).length} opponent players`}
+                {matchStep===1&&`👥 ${tr.ui.squadCount.replace("{n}",String(matchForm.squad.length))}`}
+                {matchStep===2&&`📋 ${tr.ui.oppCount.replace("{n}",String(matchForm.opponentSquad.filter((n:string)=>n.trim()).length))}`}
                 {matchStep===3&&`${matchForm.scorers.reduce((a:number,s:any)=>a+s.goals,0)}⚽ ${matchForm.yellowCards.length}🟨 ${matchForm.redCards.length}🟥${matchForm.subs.length>0&&` ${matchForm.subs.length}↔`}`}
               </span>
               <div className="flex gap-2">
@@ -3695,7 +3731,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
             </div>
             <div className="pm-body">
               {lineupPicker.templates.length===0?(
-                <p className="text-[14px] font-semibold text-[var(--c-textMid)] leading-relaxed">No saved lineups yet — build one in Squad Lab first.</p>
+                <p className="text-[14px] font-semibold text-[var(--c-textMid)] leading-relaxed">{tr.ui.noLineups}</p>
               ):(
                 <div className="flex flex-col gap-1.5 max-h-[50dvh] overflow-y-auto pk-scroll">
                   {lineupPicker.templates.map((t:any,i:number)=>(
@@ -3737,7 +3773,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 {COMPETITIONS.map(comp=>(
                   <button key={comp.label} onClick={()=>setScheduleForm({...scheduleForm,competition:comp.value})}
                     className={`px-3 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider transition-all ${scheduleForm.competition===comp.value?'bg-[#E30613] text-white shadow-lg shadow-[#E30613]/20':'bg-[var(--c-surface)] border border-[rgba(var(--line-rgb),.2)] text-[var(--c-textFaint)] hover:bg-[var(--c-panel2)] hover:border-[#e3062c]/40'}`}>
-                    {comp.label}
+                    {compLabel(comp.value,comp.label,tr)}
                   </button>
                 ))}
               </div>
@@ -3834,7 +3870,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                         <span className={`text-[10px] font-black tracking-wider px-2 py-0.5 rounded-md shrink-0 ${isWin?'bg-[#f6c744] text-[#0c1f3d]':isLoss?'bg-[#e3062c] text-white':isDraw?'bg-[rgba(var(--line-rgb),.15)] text-[var(--c-textBlue)]':'bg-[rgba(var(--line-rgb),.1)] text-[var(--c-textDim)]'}`}>{isWin?'WIN':isLoss?'LOSS':isDraw?'DRAW':'—'}</span>
                         <div className="flex items-center gap-1.5 text-xs font-bold">
                           <span className="text-[var(--c-textBlue)]">{fmtDateWords(match.date)}</span>
-                          {match.competition&&<><span className="text-[#3a4a63]">·</span><span className="text-[var(--c-textMid)]">{match.competition}</span></>}
+                          {match.competition&&<><span className="text-[#3a4a63]">·</span><span className="text-[var(--c-textMid)]">{compLabel(match.competition,match.competition,tr)}</span></>}
                           {match.homeAway&&<><span className="text-[#3a4a63]">·</span><span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded ${match.homeAway==='home'?'bg-[#f6c744]/25 text-[#a9822e]':'bg-[rgba(var(--line-rgb),.12)] text-[var(--c-textMid)]'}`}>{homeAwayLabel(match.homeAway)}</span></>}
                         </div>
                       </div>
@@ -4152,11 +4188,11 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                 <div className="flex-1">
                   <p className="text-[12px] font-bold uppercase tracking-[0.2em] text-zinc-500">Fédération Tunisienne de Football</p>
                   <h1 className="text-xl font-black uppercase tracking-tight">{tr.misc.officialMatchSheet}</h1>
-                  <p className="text-[12px] font-bold text-[#E30613] uppercase tracking-wider">{catLabel(match.teamCategory)} {match.competition&&`· ${match.competition}`}</p>
+                  <p className="text-[12px] font-bold text-[#E30613] uppercase tracking-wider">{catLabelT(match.teamCategory,tr)} {match.competition&&`· ${compLabel(match.competition,match.competition,tr)}`}</p>
                 </div>
                 <div className="text-right text-[12px] font-bold text-zinc-500">
                   <p>{fmtDateWords(match.date)||"—"}</p>
-                  <p className="mt-0.5">{match.venue||"Venue TBC"}{match.homeAway?` · ${homeAwayLabel(match.homeAway)}`:""}</p>
+                  <p className="mt-0.5">{match.venue||tr.ui.venueTbd}{match.homeAway?` · ${homeAwayLabel(match.homeAway)}`:""}</p>
                 </div>
               </div>
 
@@ -4227,7 +4263,7 @@ className="hidden" accept="image/jpeg,image/png,image/gif"/>
                     {staff.map((pl:any)=>(
                       <div key={pl.id} className="text-[13px]">
                         <span className="font-bold truncate block">{pl.name}</span>
-                        <span className="text-[11px] text-zinc-400">{pl.position}</span>
+                        <span className="text-[11px] text-zinc-400">{posLabel(pl.position,tr)}</span>
                       </div>
                     ))}
                     {staff.length===0&&<p className="text-[12px] text-zinc-300 italic">{tr.misc.noneListed}</p>}

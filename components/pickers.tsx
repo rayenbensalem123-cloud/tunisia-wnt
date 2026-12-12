@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from "react"
 import { createPortal } from "react-dom"
 import { Calendar, ChevronDown, ChevronLeft, ChevronRight, Check, Minus, Plus } from "lucide-react"
-import { useTranslate } from "@/lib/language-context"
+import { useTranslate, uiLocale } from "@/lib/language-context"
 
 // ─────────────────────────────────────────────
 // Shared, theme-matched pickers (no native browser controls).
@@ -202,11 +202,10 @@ const CalendarPanel = ({
   const alignPage = (yr: number) => minYear + 12 * Math.floor((clampYear(yr) - minYear) / 12)
   const [pageStart, setPageStart] = useState(() => alignPage(initial.getFullYear()))
 
-  const monthNames = useMemo(
-    () => Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(undefined, { month: "short" })),
-    []
+  const monthNames = Array.from(
+    { length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleDateString(uiLocale(), { month: "short" })
   )
-  const monthLong = new Date(y, m, 1).toLocaleDateString(undefined, { month: "long" })
+  const monthLong = new Date(y, m, 1).toLocaleDateString(uiLocale(), { month: "long" })
 
   const stepMonth = (d: number) => {
     let nm = m + d, ny = y
@@ -347,7 +346,7 @@ const footerBtn = "text-[10px] font-black uppercase tracking-widest transition-c
 
 // ── DatePicker (value: YYYY-MM-DD) ───────────
 export const DatePicker = ({
-  value, onChange, placeholder = "Select date", variant = "field", minYear, maxYear, clearable = true,
+  value, onChange, placeholder, variant = "field", minYear, maxYear, clearable = true,
 }: {
   value: string
   onChange: (v: string) => void
@@ -369,7 +368,7 @@ export const DatePicker = ({
       <PickerTrigger
         open={open} onClick={() => setOpen(o => !o)} variant={variant} filled={!!selected}
         icon={<Calendar size={13} className="text-[#f6c744] shrink-0" />}
-        label={selected ? selected.toLocaleDateString(undefined, { day: "2-digit", month: "short", year: "numeric" }) : placeholder}
+        label={selected ? selected.toLocaleDateString(uiLocale(), { day: "2-digit", month: "short", year: "numeric" }) : (placeholder ?? tr.ui.selectDate)}
       />
       <PopoverPortal anchorRef={ref} open={open} onClose={close} width={296}>
         <CalendarPanel
@@ -395,7 +394,7 @@ export const DatePicker = ({
 // ── AgeCalendar (value: DD/MM/YYYY) ──────────
 // Emits DD/MM/YYYY to stay compatible with calculateAge() and the seed format (05/03/1980).
 export const AgeCalendar = ({
-  value, onChange, placeholder = "Select birthdate", variant = "field",
+  value, onChange, placeholder, variant = "field",
 }: {
   value: string
   onChange: (v: string) => void
@@ -417,7 +416,7 @@ export const AgeCalendar = ({
       <PickerTrigger
         open={open} onClick={() => setOpen(o => !o)} variant={variant} filled={!!selected}
         icon={<Calendar size={13} className="text-[#f6c744] shrink-0" />}
-        label={selected ? fmtDMY(selected) : placeholder}
+        label={selected ? fmtDMY(selected) : (placeholder ?? tr.ui.selectBirthdate)}
       />
       <PopoverPortal anchorRef={ref} open={open} onClose={() => setOpen(false)} width={296}>
         <CalendarPanel
@@ -430,8 +429,8 @@ export const AgeCalendar = ({
           onPick={d => { onChange(fmtDMY(d)); setOpen(false) }}
           footer={selected ? (
             <div className="mt-2 pt-2 border-t border-[rgba(var(--line-rgb),.14)] flex items-center justify-between px-1">
-              <span className="text-[10px] font-black uppercase tracking-widest text-[var(--c-textDim)]">Born {fmtDMY(selected)}</span>
-              <span className="px-2 py-1 rounded-lg bg-[#E30613]/10 text-[#E30613] text-[12px] font-black">{ageFrom(selected)} YRS</span>
+              <span className="text-[10px] font-black uppercase tracking-widest text-[var(--c-textDim)]">{tr.ui.bornOn.replace("{d}",fmtDMY(selected))}</span>
+              <span className="px-2 py-1 rounded-lg bg-[#E30613]/10 text-[#E30613] text-[12px] font-black">{tr.ui.yearsOld.replace("{n}",String(ageFrom(selected)))}</span>
             </div>
           ) : undefined}
         />
@@ -444,7 +443,7 @@ export const AgeCalendar = ({
 export type SelectOption = { value: string; label: string }
 
 export const Select = ({
-  value, onChange, options, placeholder = "Select", variant = "field", className = "",
+  value, onChange, options, placeholder, variant = "field", className = "",
   required = false, allowEmpty, icon,
 }: {
   value: string
@@ -464,7 +463,8 @@ export const Select = ({
   const triggerRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   const showEmpty = allowEmpty ?? !required
-  const rows: SelectOption[] = showEmpty ? [{ value: "", label: placeholder }, ...options] : options
+  const ph = placeholder ?? tr.ui.selectOne
+  const rows: SelectOption[] = showEmpty ? [{ value: "", label: ph }, ...options] : options
   const current = options.find(o => o.value === value)
   const [active, setActive] = useState(0)
 
@@ -503,7 +503,7 @@ export const Select = ({
         <PickerTrigger
           open={open} onClick={() => setOpen(o => !o)} variant={variant} filled={!!current}
           icon={icon}
-          label={current ? current.label : placeholder}
+          label={current ? current.label : ph}
           onKeyDown={e => { if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !open) { e.preventDefault(); setOpen(true) } }}
         />
       </div>
@@ -580,13 +580,14 @@ export const NumberStepper = ({
 
 // ── JerseyScale (0-99) ───────────────────────
 export const JerseyScale = ({
-  value, onChange, placeholder = "Jersey", variant = "field",
+  value, onChange, placeholder, variant = "field",
 }: {
   value: string
   onChange: (v: string) => void
   placeholder?: string
   variant?: PickerVariant
 }) => {
+  const { tr } = useTranslate()
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const barRef = useRef<HTMLDivElement>(null)
@@ -599,7 +600,7 @@ export const JerseyScale = ({
     setNum(Math.round(Math.min(1, Math.max(0, (clientX - r.left) / r.width)) * 99))
   }
   const marks = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99]
-  const shown = value !== "" ? value : placeholder
+  const shown = value !== "" ? value : (placeholder ?? tr.form.jersey)
 
   return (
     <div ref={ref} className="relative">
