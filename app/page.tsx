@@ -132,6 +132,7 @@ interface UserPerms {
   addCamps: boolean
   viewClubReports: boolean
   manageTravel: boolean
+  convocation: boolean
 }
 interface AppUser {
   username: string; firstName: string; lastName: string; status: "active" | "pending"
@@ -140,8 +141,8 @@ interface AppUser {
   perms: UserPerms
 }
 
-const DEFAULT_PERMS: UserPerms = { addPlayer:false, editPlayer:false, deletePlayer:false, addMatch:false, deleteMatch:false, exportData:false, viewMedical:false, editMedical:false, addCamps:false, viewClubReports:false,  manageTravel:false }
-const FULL_PERMS: UserPerms = { addPlayer:true, editPlayer:true, deletePlayer:true, addMatch:true, deleteMatch:true, exportData:true, viewMedical:true, editMedical:true, addCamps:true, viewClubReports:true,  manageTravel:true }
+const DEFAULT_PERMS: UserPerms = { addPlayer:false, editPlayer:false, deletePlayer:false, addMatch:false, deleteMatch:false, exportData:false, viewMedical:false, editMedical:false, addCamps:false, viewClubReports:false,  manageTravel:false, convocation:false }
+const FULL_PERMS: UserPerms = { addPlayer:true, editPlayer:true, deletePlayer:true, addMatch:true, deleteMatch:true, exportData:true, viewMedical:true, editMedical:true, addCamps:true, viewClubReports:true,  manageTravel:true, convocation:true }
 
 // Maps a DB profiles row -> the shape the UI already expects
 const profileToAppUser = (p: any): AppUser => ({
@@ -507,7 +508,7 @@ const TeamSelector=({onSelect,showLeague}:{onSelect:(c:TeamCategory)=>void;showL
 // Just the keys — the display label is looked up from tr.perms at render time
 // (this array lives outside the component, so it can't call useTranslate()).
 const PERM_KEYS: (keyof UserPerms)[] = [
-  "addPlayer","editPlayer","deletePlayer","addMatch","deleteMatch","exportData","viewMedical","editMedical","addCamps","viewClubReports","manageTravel",
+  "addPlayer","editPlayer","deletePlayer","addMatch","deleteMatch","exportData","viewMedical","editMedical","addCamps","viewClubReports","manageTravel","convocation",
 ]
 
 // ═════════════════════════════════════════════
@@ -1779,7 +1780,7 @@ export default function EliteSquadApp() {
               </button>
             </Dropdown>
 
-            {p.addPlayer&&<button onClick={selectMode?exitSelectMode:()=>{setSelectMode(true);setSelectedIds([]);setExportMsg("")}} title={selectMode?tr.ui.exitSelection:tr.ui.selectToExport} className={`hidden md:flex p-2 rounded-lg border backdrop-blur-md transition-all fc-keep ${selectMode?'bg-[#f6c744] border-[#f6c744] text-[#0c1f3d] shadow-[0_0_14px_rgba(246,199,68,.3)]':'border-[rgba(246,199,68,.35)] bg-[#0d1f3c]/70 text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0d1f3d]'}`}><ListChecks size={16}/></button>}
+            {(p.addPlayer||p.convocation)&&<button onClick={selectMode?exitSelectMode:()=>{setSelectMode(true);setSelectedIds([]);setExportMsg("")}} title={selectMode?tr.ui.exitSelection:tr.ui.selectToExport} className={`hidden md:flex p-2 rounded-lg border backdrop-blur-md transition-all fc-keep ${selectMode?'bg-[#f6c744] border-[#f6c744] text-[#0c1f3d] shadow-[0_0_14px_rgba(246,199,68,.3)]':'border-[rgba(246,199,68,.35)] bg-[#0d1f3c]/70 text-[#f6c744] hover:bg-[#f6c744] hover:text-[#0d1f3d]'}`}><ListChecks size={16}/></button>}
             {p.addPlayer&&<button onClick={()=>{setEditingId(null);setForm(initForm);setIsFormOpen(true)}} title={tr.misc2.addPlayerStaff} className="hidden md:flex p-2 rounded-lg border border-[rgba(227,6,44,.4)] bg-[#3a0b18]/70 backdrop-blur-md text-[#ff5f72] hover:bg-[#e3062c] hover:text-white hover:border-[#e3062c] hover:shadow-[0_0_14px_rgba(227,6,44,.35)] transition-all fc-keep"><Plus size={16}/></button>}
           </div>
         </div>
@@ -1931,7 +1932,7 @@ export default function EliteSquadApp() {
           <span className="text-[11px] font-black uppercase tracking-[.2em] text-[var(--c-cream)]">{selectedIds.length} selected</span>
           <button onClick={()=>setSelectedIds(filtered.map((m:any)=>m.id))} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-[var(--c-cream)] text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">{tr.misc.selectAll}</button>
           <button onClick={exportSelectedPassports} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#e3062c] text-white text-[11px] font-black uppercase tracking-widest hover:bg-red-700 transition-all"><Download size={11}/>{tr.common.export}</button>
-          {(canManageUsers||p.addPlayer||p.addCamps)&&<button disabled={selectedIds.length===0} onClick={sendToConvocations} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#f6c744] text-[#0c1f3d] text-[11px] font-black uppercase tracking-widest hover:brightness-110 disabled:opacity-40 transition-all"><FileText size={11}/>{lang==="fr"?"Envoyer vers les convocations":lang==="ar"?"إرسال إلى صفحة الاستدعاءات":"Send to convocation page"}</button>}
+          {(canManageUsers||p.convocation)&&<button disabled={selectedIds.length===0} onClick={sendToConvocations} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#f6c744] text-[#0c1f3d] text-[11px] font-black uppercase tracking-widest hover:brightness-110 disabled:opacity-40 transition-all"><FileText size={11}/>{lang==="fr"?"Envoyer vers les convocations":lang==="ar"?"إرسال إلى صفحة الاستدعاءات":"Send to convocation page"}</button>}
           <button onClick={exitSelectMode} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-[var(--c-textMid)] text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">{tr.common.cancel}</button>
           {exportMsg&&<span className="text-[10px] font-black uppercase tracking-widest text-[#f6c744]">{exportMsg}</span>}
         </div>
