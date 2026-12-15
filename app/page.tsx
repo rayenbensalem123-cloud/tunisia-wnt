@@ -1744,6 +1744,9 @@ export default function EliteSquadApp() {
               <button onClick={()=>setStagesOpen(true)} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
                 <CalendarRange size={14} className="text-[#a9822e]"/>{tr.common.camps}
               </button>
+              {(canManageUsers||p.convocation)&&<button onClick={()=>router.push("/convocations")} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
+                <FileText size={14} className="text-[#a9822e]"/>{lang==="ar"?"رسائل الاستدعاء":"Convocations"}
+              </button>}
               <button onClick={()=>{setVideosOpen(true);reloadVideos()}} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
                 <Video size={14} className="text-[#a9822e]"/>{tr.library.title}
               </button>
