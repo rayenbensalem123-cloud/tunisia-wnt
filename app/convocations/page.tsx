@@ -90,7 +90,7 @@ export default function ConvocationsPage() {
       if (!alive) return
       if (!prof) { router.replace("/"); return }
       const perms = prof.permissions || {}
-      const ok = prof.role === "admin" || !!perms.addPlayer || !!perms.addCamps
+      const ok = prof.role === "admin" || !!perms.convocation
       setAllowed(ok)
       if (ok) {
         const all = await fetchMembers()
