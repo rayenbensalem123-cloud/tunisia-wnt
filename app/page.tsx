@@ -1128,6 +1128,12 @@ export default function EliteSquadApp() {
 
   const toggleSelect=(id:number)=>setSelectedIds(p=>p.includes(id)?p.filter(x=>x!==id):[...p,id])
   const exitSelectMode=()=>{setSelectMode(false);setSelectedIds([]);setExportMsg("")}
+  const sendToConvocations=()=>{
+    const ids=members.filter((m:any)=>selectedIds.includes(m.id)&&m.role==="PLAYERS").map((m:any)=>m.id)
+    if(!ids.length){setExportMsg(lang==="fr"?"Sélectionnez au moins une joueuse":lang==="ar"?"اختر لاعبة واحدة على الأقل":"Select at least one player");return}
+    try{sessionStorage.setItem("wnt-conv-selection",JSON.stringify(ids))}catch{}
+    router.push("/convocations")
+  }
   const exportSelectedPassports=async()=>{
     const targets=members.filter(m=>selectedIds.includes(m.id)&&m.role==="PLAYERS"&&m.passportImage)
     if(targets.length===0){setExportMsg(tr.ui.noPassports);return}
@@ -1925,6 +1931,7 @@ export default function EliteSquadApp() {
           <span className="text-[11px] font-black uppercase tracking-[.2em] text-[var(--c-cream)]">{selectedIds.length} selected</span>
           <button onClick={()=>setSelectedIds(filtered.map((m:any)=>m.id))} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-[var(--c-cream)] text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">{tr.misc.selectAll}</button>
           <button onClick={exportSelectedPassports} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#e3062c] text-white text-[11px] font-black uppercase tracking-widest hover:bg-red-700 transition-all"><Download size={11}/>{tr.common.export}</button>
+          {(canManageUsers||p.addPlayer||p.addCamps)&&<button disabled={selectedIds.length===0} onClick={sendToConvocations} className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#f6c744] text-[#0c1f3d] text-[11px] font-black uppercase tracking-widest hover:brightness-110 disabled:opacity-40 transition-all"><FileText size={11}/>{lang==="fr"?"Envoyer vers les convocations":lang==="ar"?"إرسال إلى صفحة الاستدعاءات":"Send to convocation page"}</button>}
           <button onClick={exitSelectMode} className="px-2.5 py-1.5 rounded-lg bg-white/10 text-[var(--c-textMid)] text-[10px] font-black uppercase tracking-widest hover:bg-white/20 transition-all">{tr.common.cancel}</button>
           {exportMsg&&<span className="text-[10px] font-black uppercase tracking-widest text-[#f6c744]">{exportMsg}</span>}
         </div>
