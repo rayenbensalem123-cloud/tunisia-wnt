@@ -105,9 +105,8 @@ export default function ConvocationsPage() {
       }
       const tk = lsGet(LS.tokens)
       if (tk) { try { const o = JSON.parse(tk); if (o.p) setTokP(o.p); if (o.t) setTokT(o.t) } catch { /* ignore */ } }
-      const saved: Partial<Record<ModelLang, Model>> = {}
-      for (const l of LANGS) { const raw = lsGet(LS.model(l)); if (raw) { try { saved[l] = JSON.parse(raw) } catch { /* ignore */ } } }
-      setModels(saved)
+      // Models are never remembered: the example changes every time, so each visit starts empty.
+      for (const l of LANGS) { try { localStorage.removeItem(LS.model(l)) } catch { /* ignore */ } }
       setReady(true)
     })()
     return () => { alive = false }
@@ -140,7 +139,6 @@ export default function ConvocationsPage() {
     try { await docxText(bytes) } catch { setErr(T.bad); return }
     const m = { name: file.name, b64: bytesToB64(bytes) }
     setModels(ms => ({ ...ms, [l]: m }))
-    lsSet(LS.model(l), JSON.stringify(m))
   }
 
   const addable = useMemo(() => {
