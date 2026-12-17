@@ -21,16 +21,22 @@ export async function signedImageUrl(path: string): Promise<string> {
   return data.signedUrl
 }
 
-/** Resolve many storage paths at once, skipping ones already cached. */
+/** Resolve many storage paths at once, skipping ones already cached.
+ *  Concurrency is capped: signing ~90 URLs in one burst (plus the image
+ *  downloads that follow) saturates the connection and starves the auth and
+ *  data requests that everything else is waiting on — on a phone that read
+ *  as the whole app hanging right after login. */
 export async function signedImageUrls(paths: string[]): Promise<Record<string, string>> {
-  const wanted = Array.from(new Set(paths.filter(Boolean)))
+  const queue = Array.from(new Set(paths.filter(Boolean)))
   const out: Record<string, string> = {}
-  await Promise.all(
-    wanted.map(async (p) => {
+  const workers = Array.from({ length: Math.min(6, queue.length) }, async () => {
+    while (queue.length) {
+      const p = queue.shift()!
       const u = await signedImageUrl(p)
       if (u) out[p] = u
-    }),
-  )
+    }
+  })
+  await Promise.all(workers)
   return out
 }
 
@@ -889,15 +895,32 @@ export async function subscribeRealtime(handlers: {
   if (data.session?.access_token) {
     await supabase.realtime.setAuth(data.session.access_token)
   }
+  // Coalesce bursts: one edit can touch several rows (and our own writes echo
+  // back as changes), and every handler refetches a whole table. Without
+  // this, a single save on a slow connection queued a stream of full reloads
+  // that kept replacing state under whatever form was open.
+  const debounced = (fn?: () => void) => {
+    let t: ReturnType<typeof setTimeout> | undefined
+    return () => {
+      if (!fn) return
+      clearTimeout(t)
+      t = setTimeout(fn, 700)
+    }
+  }
+  const onMembers = debounced(handlers.onMembers)
+  const onMatches = debounced(handlers.onMatches)
+  const onProfiles = debounced(handlers.onProfiles)
+  const onCamps = debounced(handlers.onCamps)
+  const onClubReports = debounced(handlers.onClubReports)
   const channel = supabase
     .channel('app-realtime')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, () => handlers.onMembers?.())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'matches' }, () => handlers.onMatches?.())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'camps' }, () => handlers.onCamps?.())
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => handlers.onProfiles?.())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'members' }, onMembers)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'matches' }, onMatches)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'camps' }, onCamps)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, onProfiles)
     // A player submitting (or staff verifying) a club-match report — drives
     // the "new club report to review" notification for staff who can see them.
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'club_match_reports' }, () => handlers.onClubReports?.())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'club_match_reports' }, onClubReports)
     .subscribe()
   return () => { supabase.removeChannel(channel) }
 }

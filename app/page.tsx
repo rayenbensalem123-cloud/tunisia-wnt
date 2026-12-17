@@ -1,5 +1,6 @@
 "use client"
 import React, { useState, useMemo, useEffect, useRef } from "react"
+import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
 import {
   Plus, X, User, Search, Edit3, Camera, Check,
@@ -14,7 +15,6 @@ import { posLabel, posTagLabel, competitionLabel, type Translations } from "@/li
 import { NotificationBell } from "@/components/notification-system"
 import { PasswordModal, type PasswordTarget } from "@/components/password-modal"
 import { EmailModal } from "@/components/email-modal"
-import { ExportTools } from "@/components/export-tools"
 import { PlayerCard } from "@/components/player-card"
 import { CountryFlag } from "@/components/country-flag"
 import { HeadToHead } from "@/components/head-to-head"
@@ -25,7 +25,6 @@ import LanguageToggle from "@/components/language-toggle"
 import { supabase } from "@/lib/supabase"
 import { videoPlayback, videoThumb } from "@/lib/video-embed"
 import { authHeaders } from "@/lib/auth-headers"
-import JSZip from "jszip"
 import {
   signInUsername, fetchMyProfile, registerUser,
   fetchAllProfiles, updateProfile, deleteProfile,
@@ -39,24 +38,31 @@ import {
   fetchLibraryVideos, addLibraryVideo, deleteLibraryVideo, setLibraryVideoKind,
   updateMyEmail, requestPasswordReset, verifyClubReport
 } from "@/lib/app-data"
-import { CampsConvocation } from "@/components/camps-convocation"
 import { PassportCard, TravelAlertsCard, BirthdaysEligibilityCard } from "@/components/travel"
 import { CvImport } from "@/components/cv-import"
-import { LigueView } from "@/components/league"
-import { PerformanceCard } from "@/components/performance"
 import { summarize } from "@/lib/match-stats"
-import { VideoLibrary } from "@/components/video-library"
 import { ClubReportsPanel } from "@/components/club-reports-panel"
 import { DatePicker, AgeCalendar, JerseyScale, Select, NumberStepper, MinuteBox } from "@/components/pickers"
 import { cleanEventMinutes } from "@/lib/bingo-logic"
 import { norm } from "@/lib/callups"
 import { inCategory, memberCategories, otherCategories, categoryLabel, categoryLabel as catLabel, CATEGORIES } from "@/lib/categories"
 import { useFileDrop, isImageFile } from "@/lib/use-file-drop"
-import { WhoAmI } from "@/components/games/who-am-i"
-import { MatchBingo } from "@/components/games/match-bingo"
 import { GameErrorBoundary } from "@/components/games/error-boundary"
 import { SoundToggle } from "@/components/games/fx"
 import { GS as GAME_STRINGS } from "@/components/games/strings"
+
+// Heavy screens are code-split out of the first load: the Ligue grid, camps,
+// the video library, the stats chart (recharts) and the games were adding
+// roughly half the initial JS that every device — including phones that
+// never open them — had to download, parse and execute before becoming
+// responsive. They now load on first use; ssr:false is fine (client-only app).
+const ExportTools = dynamic(() => import("@/components/export-tools").then((m) => m.ExportTools), { ssr: false })
+const CampsConvocation = dynamic(() => import("@/components/camps-convocation").then((m) => m.CampsConvocation), { ssr: false })
+const LigueView = dynamic(() => import("@/components/league").then((m) => m.LigueView), { ssr: false })
+const PerformanceCard = dynamic(() => import("@/components/performance").then((m) => m.PerformanceCard), { ssr: false })
+const VideoLibrary = dynamic(() => import("@/components/video-library").then((m) => m.VideoLibrary), { ssr: false })
+const WhoAmI = dynamic(() => import("@/components/games/who-am-i").then((m) => m.WhoAmI), { ssr: false })
+const MatchBingo = dynamic(() => import("@/components/games/match-bingo").then((m) => m.MatchBingo), { ssr: false })
 
 // ─────────────────────────────────────────────
 // CONSTANTS
@@ -804,14 +810,25 @@ export default function EliteSquadApp() {
   // Private-bucket images: mint short-lived signed URLs with the signed-in
   // user's own session. An <img> tag cannot send an Authorization header, so
   // the URL is resolved here and handed to the plain <img src>.
+  //
+  // Only the cards that can actually be on screen are signed: the chosen
+  // category and tab (PLAYERS/STATS → players, COACHES → staff), plus the
+  // open profile card and the form being edited. Signing the whole roster
+  // (both photos for ~90 people) fired scores of storage requests at login
+  // and competed with the auth/data calls for bandwidth — on a phone that
+  // alone could stall opening the app for many seconds. Nothing is needed
+  // while the category selector is shown, so nothing is signed then either.
   useEffect(()=>{
     if(!user)return
-    const paths=[...members.map(m=>m?.imagePath),...members.map(m=>m?.image2Path),form?.imagePath,form?.image2Path,form?.passportImage].filter(Boolean).map(String)
+    const role=activeTab==="COACHES"?"COACHES":"PLAYERS"
+    const visible=teamCat?members.filter(m=>m.role===role&&inCategory(m,teamCat)):[] 
+    const extra=[selMember?.imagePath,selMember?.image2Path,form?.imagePath,form?.image2Path,form?.passportImage]
+    const paths=[...visible.map(m=>m?.imagePath),...visible.map(m=>m?.image2Path),...extra].filter(Boolean).map(String)
     if(paths.length===0)return
     let alive=true
     signedImageUrls(paths).then(next=>{if(alive)setImgUrls(prev=>({...prev,...next}))})
     return ()=>{alive=false}
-  },[user,members,form?.imagePath,form?.passportImage])
+  },[user,members,teamCat,activeTab,selMember?.id,form?.imagePath,form?.passportImage])
 
   // Passports are signed on demand, for the one card actually open. Signing all
   // 16 up front made the visible document wait behind 15 round trips it had no
@@ -893,17 +910,32 @@ export default function EliteSquadApp() {
   useEffect(()=>{
     const watchdog = setTimeout(()=>{ setAuthChecked(true); setLoaded(true); beginFadeIn() }, 4000)
     ;(async()=>{
+      let me:any=null
       try{
-        await loadMyUser()
+        me=await loadMyUser()
       }catch(e){console.error("loadMyUser failed",e)}
       clearTimeout(watchdog)
       setAuthChecked(true)
+      if(!me){
+        // Signed out: there is no roster to load (RLS returns nothing), so go
+        // straight to the login screen instead of queueing five anonymous
+        // table reads that left slow devices staring at the loader.
+        setLoaded(true)
+        beginFadeIn()
+        return
+      }
       try{
-        await Promise.all([reloadMembers(),reloadMatches(),reloadCamps(),reloadVideos(),reloadClubReports()])
-        await reloadProfiles()
+        await Promise.all([reloadMembers(),reloadMatches(),reloadCamps()])
       }catch(e){console.error("initial data load failed",e)}
       setLoaded(true)
       beginFadeIn()
+      // Profiles (admin screens + pending counts), the video library and the
+      // club-report notifications only matter once their screens open; loading
+      // them in the background keeps a slow profile query from heading the
+      // whole first paint, while the screens fill in a moment later.
+      reloadProfiles().catch(()=>{})
+      reloadVideos().catch(()=>{})
+      reloadClubReports().catch(()=>{})
     })()
     const { data: sub } = supabase.auth.onAuthStateChange((event)=>{
       // A sign-out triggered from inside registerUser() is bookkeeping for a
@@ -1139,6 +1171,9 @@ export default function EliteSquadApp() {
     const targets=members.filter(m=>selectedIds.includes(m.id)&&m.role==="PLAYERS"&&m.passportImage)
     if(targets.length===0){setExportMsg(tr.ui.noPassports);return}
     setExportMsg("")
+    // Loaded on demand: statically importing jszip put it in the first-load
+    // bundle for a feature (passport ZIP export) most sessions never use.
+    const { default: JSZip } = await import("jszip")
     const zip=new JSZip()
     await Promise.all(targets.map(async(m)=>{
       try{
@@ -1603,17 +1638,33 @@ export default function EliteSquadApp() {
       </div>
     </div>
   )
-  if(authChecked&&!user) return <LoginScreen onLogin={()=>{setBuffering(true);setLoaded(false);
-    // Same guarantee the first load has: even if a database call stalls on the
-    // way back in, the loading screen clears instead of hanging forever.
-    const watchdog=setTimeout(()=>setLoaded(true),4000)
+  if(authChecked&&!user) return <LoginScreen onLogin={()=>{
+    setBuffering(true);setLoaded(false);
+    // The watchdog must clear BOTH flags: previously it only set Loaded, so
+    // one stalled request kept Buffering (and therefore the loader) up
+    // indefinitely — the "admin account won't open, then opens later" hang.
+    // It also must not depend on the loads finishing: the finally below used
+    // to add a fixed 2.5 s on top of every login, however fast they were.
+    const watchdog=setTimeout(()=>{setLoaded(true);setBuffering(false);beginFadeIn()},4000)
     ;(async()=>{
-      await loadMyUser()
-      try{await Promise.all([reloadMembers(),reloadMatches(),reloadProfiles()])}
-      catch(e){console.error("re-login data load failed",e)}
+      try{
+        // The session already exists (sign-in just completed), so the
+        // profile read and the roster loads can run in parallel instead of
+        // strictly one after another.
+        const meP=loadMyUser()
+        const dataP=Promise.all([reloadMembers(),reloadMatches(),reloadCamps()])
+        await meP
+        await dataP
+        // Background: only needed by the admin screens / notifications.
+        reloadProfiles().catch(()=>{})
+        reloadVideos().catch(()=>{})
+        reloadClubReports().catch(()=>{})
+      }catch(e){console.error("re-login data load failed",e)}
       clearTimeout(watchdog)
       setLoaded(true)
-    })().finally(()=>setTimeout(()=>{setBuffering(false);beginFadeIn()},2500))}}/>
+      setBuffering(false)
+      beginFadeIn()
+    })()}}/>
   // Ligue Féminine. A club account lives entirely inside its own team page; only an
   // admin can open the grid of clubs. Both are separate screens, so nothing below
   // (national-team data, medical, camps...) is ever rendered for a club login.

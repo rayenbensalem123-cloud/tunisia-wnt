@@ -112,6 +112,8 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
   };
   const frozen = isGif && !gifMoving;
   // The celebration photo shows while the cursor is on the photo, or for a moment after a click or tap.
+  // It is only mounted while visible (below): rendering it hidden on every
+  // card downloaded a second full-size photo per person up front.
   const celebrating = !!image2Src && !img2Failed && !noPhoto && (popped || hovered);
   return (
     <article className="player-squad-card w-full h-[26rem] bg-[var(--c-panel)] text-[var(--c-cream)] overflow-hidden transition-all duration-500 hover:-translate-y-2 group relative flex flex-col" style={{transform:"translateZ(0)", backfaceVisibility:"hidden", WebkitBackfaceVisibility:"hidden"}}>
@@ -144,6 +146,8 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
           <img
             src={imageSrc}
             alt={name}
+            loading="lazy"
+            decoding="async"
             onClick={triggerPop}
             onError={() => setImgFailed(true)}
             onMouseEnter={isGif ? () => setGifMoving(true) : undefined}
@@ -164,11 +168,13 @@ export const PlayerCard: React.FC<PlayerCardProps> = ({
               transformOrigin: "center 40%",
             }}
           />
-          {image2Src && !img2Failed && (
+          {image2Src && !img2Failed && celebrating && (
             <img
               src={image2Src}
               alt=""
               aria-hidden="true"
+              loading="lazy"
+              decoding="async"
               onError={() => setImg2Failed(true)}
               className="absolute inset-0 w-full h-full object-cover object-top pointer-events-none"
               style={{
