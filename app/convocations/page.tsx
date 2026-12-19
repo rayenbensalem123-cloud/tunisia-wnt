@@ -89,10 +89,15 @@ const PRINT_CSS = `
   .conv-letter:last-child { page-break-after: auto; }
   .conv-head { text-align: center; margin-bottom: 10px; }
   .conv-logo { height: 64px; }
-  .conv-header { text-align: center; font-size: 12pt; font-weight: bold; margin: 0; }
+  .conv-header { text-align: center; font-size: 13pt; font-weight: bold; margin: 0; }
+  .conv-addr { text-align: center; font-size: 9pt; color: #333; margin: 0; }
   .conv-title { text-align: center; font-size: 20pt; font-weight: bold; text-decoration: underline; margin: 14px 0; }
+  .conv-to { text-align: left; font-size: 12pt; margin: 12px 0; }
+  .conv-subject { text-align: left; font-size: 12pt; font-weight: bold; margin: 6px 0; }
   .conv-body { text-align: justify; font-size: 12.5pt; line-height: 1.7; margin: 10px 0; }
-  .conv-letter[dir="rtl"] .conv-body { text-align: right; }
+  .conv-letter[dir="rtl"] .conv-body,
+  .conv-letter[dir="rtl"] .conv-to,
+  .conv-letter[dir="rtl"] .conv-subject { text-align: right; }
   .conv-date { text-align: right; font-size: 12pt; margin-top: 18px; }
   .conv-sign { text-align: right; font-size: 12pt; font-weight: bold; margin: 2px 0; }
   .conv-blank { height: 12pt; }

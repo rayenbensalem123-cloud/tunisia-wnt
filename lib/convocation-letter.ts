@@ -7,9 +7,11 @@ import JSZip from "jszip"
  * builder below and the printable HTML/PDF view on the convocations page —
  * so the two can never drift apart.
  *
- * The wording is a standard federation draft (header, call-up, release
- * request, signature block left blank). It is deliberately generic: clubs
- * already holding an official modèle keep uploading it as before.
+ * Layout mirrors the official FTF convocation (checked against a real
+ * federation letter): FTF header with the El Menzah address block, the
+ * addressee line carrying the CLUB, the "Objet" line carrying the PLAYER
+ * name, then the body sentence repeating the player name, closing regards
+ * and the Secretary General's signature block.
  */
 export type LetterLang = "fr" | "en" | "ar"
 
@@ -21,7 +23,16 @@ export interface ConvocationLetterInput {
   dateLabel: string
 }
 
-export type LetterLineKind = "header" | "title" | "body" | "date" | "sign" | "blank"
+export type LetterLineKind =
+  | "header" // federation name, centred, bold
+  | "addr" // contact block under the header, small
+  | "title" // reserved (unused currently, kept for symmetry)
+  | "to" // addressee — carries the club
+  | "subject" // "Objet :" — carries the player name
+  | "body"
+  | "date"
+  | "sign"
+  | "blank"
 export interface LetterLine {
   text: string
   kind: LetterLineKind
@@ -33,57 +44,72 @@ export function convocationLetterLines({ player, team, lang, dateLabel }: Convoc
   const L = (text: string, kind: LetterLineKind): LetterLine => ({ text, kind, rtl })
   if (lang === "ar") {
     return [
-      L("الجمهورية التونسية", "header"),
-      L("وزارة الشباب والرياضة", "header"),
       L("الجامعة التونسية لكرة القدم", "header"),
+      L("ملعب المنزه الثاني — الملعب الأولمبي 1003 المنزه", "addr"),
+      L("الهاتف: (‎+216) 71 793 760 / 761 / 767 — الفاكس: (‎+216) 71 783 843", "addr"),
+      L("www.ftf.org.tu", "addr"),
       L("", "blank"),
-      L("الاستدعاء", "title"),
+      L(`إلى سمعة المدير الرياضي لنادي ${team}`, "to"),
       L("", "blank"),
-      L(`تشرفت الجامعة التونسية لكرة القدم باستدعاء اللاعبة ${player} (النادي: ${team}) للمشاركة في التجمع القادم للمنتخب الوطني النسائي لكرة القدم.`, "body"),
-      L("نرجو منكم التكرم بإخلاء سبيل اللاعبة المذكورة أعلاه خلال فترة التجمع حتى تتمكن من الالتحاق بالمنتخب الوطني في أفضل الظروف.", "body"),
+      L(`الموضوع: استدعاء اللاعبة ${player}`, "subject"),
+      L("", "blank"),
+      L("سيادة المدير،", "body"),
+      L(`يشرفنا أن نؤكد لكم استدعاء اللاعبة ${player} للمشاركة في التجمع التحضيري للمنتخب الوطني النسائي لكرة القدم.`, "body"),
+      L("كما نرجو منكم التكرم بإبلاغ اللاعبة المذكورة بهذا الاستدعاء.", "body"),
+      L("", "blank"),
       L("وتفضلوا بقبول فائق عبارات التقدير الرياضي.", "body"),
       L("", "blank"),
       L(`تونس في ${dateLabel}`, "date"),
       L("", "blank"),
       L("", "blank"),
-      L("المدير الفني الوطني", "sign"),
+      L("الأمين العام", "sign"),
       L("___________________________", "sign"),
     ]
   }
   if (lang === "en") {
     return [
-      L("Republic of Tunisia", "header"),
-      L("Ministry of Youth and Sports", "header"),
-      L("Tunisian Football Federation", "header"),
+      L("TUNISIAN FOOTBALL FEDERATION", "header"),
+      L("Stade annexe d'El Menzah — Olympic City 1003 El Menzah", "addr"),
+      L("Tel: (+216) 71 793 760 / 761 / 767 — Fax: (+216) 71 783 843", "addr"),
+      L("www.ftf.org.tu", "addr"),
       L("", "blank"),
-      L("CONVOCATION", "title"),
+      L(`To the attention of the Sporting Director of ${team}`, "to"),
       L("", "blank"),
-      L(`The Tunisian Football Federation is pleased to call up the player ${player} (club: ${team}) to take part in the next training camp of the women's national football team.`, "body"),
-      L("Please release the above-mentioned player for the duration of the camp so that she can join the national team in the best possible conditions.", "body"),
-      L("Please accept, Madam/Sir, the assurance of our distinguished sporting regards.", "body"),
+      L(`Subject: Convocation of the player ${player}`, "subject"),
+      L("", "blank"),
+      L("Dear Sir,", "body"),
+      L(`We hereby confirm to you the convocation of the player ${player} to take part in the next training camp of the women's national football team.`, "body"),
+      L("We therefore ask you to kindly inform the player of this convocation.", "body"),
+      L("", "blank"),
+      L("Please accept, Sir, the assurance of our best sporting regards.", "body"),
       L("", "blank"),
       L(`Tunis, ${dateLabel}`, "date"),
       L("", "blank"),
       L("", "blank"),
-      L("The National Technical Director", "sign"),
+      L("The Secretary General", "sign"),
       L("___________________________", "sign"),
     ]
   }
   return [
-    L("République Tunisienne", "header"),
-    L("Ministère de la Jeunesse et des Sports", "header"),
-    L("Fédération Tunisienne de Football", "header"),
+    L("FÉDÉRATION TUNISIENNE DE FOOTBALL", "header"),
+    L("Stade annexe d'El Menzah — Cité Olympique 1003 El Menzah", "addr"),
+    L("Tél. : (+216) 71 793 760 / 761 / 767 — Fax : (+216) 71 783 843", "addr"),
+    L("www.ftf.org.tu", "addr"),
     L("", "blank"),
-    L("CONVOCATION", "title"),
+    L(`A l'Attention de Monsieur le Directeur Sportif du ${team}`, "to"),
     L("", "blank"),
-    L(`La Fédération Tunisienne de Football a l’honneur de convoquer la joueuse ${player} (club : ${team}) à participer au prochain rassemblement de l’équipe nationale féminine de football.`, "body"),
-    L("Nous vous prions de bien vouloir libérer la joueuse susmentionnée aux dates du rassemblement afin qu’elle puisse rejoindre la sélection nationale dans les meilleures conditions.", "body"),
-    L("Veuillez agréer, Madame, Monsieur, l’expression de nos salutations sportives distinguées.", "body"),
+    L(`Objet : Convocation de la joueuse ${player}`, "subject"),
+    L("", "blank"),
+    L("Monsieur,", "body"),
+    L(`Nous avons l'honneur de vous confirmer la convocation de la joueuse ${player} pour participer au prochain stage de préparation de l'Équipe Nationale Féminine.`, "body"),
+    L("A cet effet, nous vous demandons de bien vouloir aviser la joueuse de cette convocation.", "body"),
+    L("", "blank"),
+    L("Veuillez agréer, Monsieur, nos meilleures salutations sportives.", "body"),
     L("", "blank"),
     L(`Tunis, le ${dateLabel}`, "date"),
     L("", "blank"),
     L("", "blank"),
-    L("Le Directeur Technique National", "sign"),
+    L("Le Secréttaire Général", "sign"),
     L("___________________________", "sign"),
   ]
 }
@@ -94,22 +120,29 @@ const xmlEscape = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
 
 function paragraph(line: LetterLine): string {
-  if (line.kind === "blank") return `<w:p><w:pPr><w:spacing w:after="120"/></w:pPr></w:p>`
+  if (line.kind === "blank") return `<w:p><w:pPr><w:spacing w:after="120\"/></w:pPr></w:p>`
   const align =
-    line.kind === "header" || line.kind === "title" ? "center" : line.kind === "body" ? "both" : "right"
-  const size = line.kind === "title" ? 36 : line.kind === "header" ? 22 : 24
-  const bold = line.kind === "title" || line.kind === "header" || line.kind === "sign"
+    line.kind === "header" || line.kind === "title"
+      ? "center"
+      : line.kind === "body" || line.kind === "addr"
+        ? line.rtl
+          ? "right"
+          : "both"
+        : "right"
+  const size =
+    line.kind === "title" ? 36 : line.kind === "header" ? 28 : line.kind === "addr" ? 18 : line.kind === "subject" ? 24 : 24
+  const bold = line.kind === "title" || line.kind === "header" || line.kind === "sign" || line.kind === "subject"
   const font = line.rtl ? "Traditional Arabic" : "Times New Roman"
   const pPr = [
-    `<w:jc w:val="${align}"/>`,
-    `<w:spacing w:after="160" w:lineRule="auto"/>`,
+    `<w:jc w:val="${align}\"/>`,
+    `<w:spacing w:after="${line.kind === "addr" ? 40 : 160}\" w:lineRule="auto"/>`,
     ...(line.rtl ? [`<w:bidi/>`] : []),
   ].join("")
   const rPr = [
     `<w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>`,
     ...(bold ? [`<w:b/>`] : []),
-    `<w:sz w:val="${size}"/>`,
-    `<w:szCs w:val="${size}"/>`,
+    `<w:sz w:val="${size}\"/>`,
+    `<w:szCs w:val="${size}\"/>`,
     ...(line.rtl ? [`<w:rtl/>`] : []),
   ].join("")
   return `<w:p><w:pPr>${pPr}</w:pPr><w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${xmlEscape(line.text)}</w:t></w:r></w:p>`
