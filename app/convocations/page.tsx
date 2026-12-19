@@ -311,8 +311,9 @@ export default function ConvocationsPage() {
           </div>
         </section>
 
-        {/* 2 · models (Word only; PDF uses the built-in letter) */}
-        <section className={`${card} mt-5 ${format === "pdf" ? "opacity-40" : ""}`}>
+        {/* 2 · models — always visible; the uploaded model is used for the
+            Word download, PDF always uses the built-in letter (pdfHint). */}
+        <section className={`${card} mt-5`}>
           <h2 className="text-[17px] font-[1000] uppercase tracking-tight">{T.s2}</h2>
           <p className="text-[12px] text-[var(--c-textMid)] mt-1 mb-4">{T.s2h}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 max-w-[640px]">
