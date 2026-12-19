@@ -6,6 +6,7 @@ import { ArrowLeft, Check, Download, Eye, FileText, Plus, Search, Upload, X, Ale
 import { useTranslate } from "@/lib/language-context"
 import { fetchMembers, fetchMyProfile } from "@/lib/app-data"
 import { docxHas, docxText, fillDocx, safeFileName } from "@/lib/docx-fill"
+import { buildConvocationDocx, convocationLetterLines } from "@/lib/convocation-letter"
 
 type ModelLang = "ar" | "fr" | "en"
 type Model = { name: string; b64: string }
@@ -19,7 +20,7 @@ const S = {
   en: {
     back: "Back to the platform", title: "Convocation letters", sub: "Fill your letter models for each player and their club, then download them all.",
     s1: "1  Players called up", s1h: "Check each name and club, and choose the letter language for every player.",
-    s2: "2  Letter models", s2h: "Upload your Word model for each language. Write the markers below where the name and the team must appear.",
+    s2: "2  Letter models", s2h: "Optional — upload your own Word model for each language and the markers below are filled per player. Without a model, a standard built-in letter is generated for you.",
     s3: "3  Generate", count: (n: number) => `${n} letter(s) to generate`, add: "Add a player", search: "Search a player to add", none: "No player selected yet. Go back to the players list, tick the players and press “Send to convocation page”, or add them above.",
     player: "Player", team: "Team (club)", model: "Model", markerPlayer: "Marker for the player name", markerTeam: "Marker for the team name",
     upload: "Upload .docx", replace: "Replace", noModel: "No model yet", found: "found", missing: "not found in the model",
@@ -27,11 +28,15 @@ const S = {
     one: "Download the letter", many: "Download all letters (.zip)", needModels: "Upload the model for every language you chose.", needTeam: "A team is missing for:", remove: "Remove",
     doneN: (n: number) => `${n} letter(s) ready`, bad: "This file is not a Word (.docx) document.", closePrev: "Close", wrote: "Filled letter", fix: "Check these before generating",
     noAccess: "You do not have access to this page.", loading: "Loading...", warnMarker: "This model does not contain the marker, so nothing will be filled there.",
+    format: "Format", word: "Word (.docx)", pdf: "PDF", pdfBtn: "Print / Save as PDF",
+    pdfHint: "PDF opens a print dialog — choose “Save as PDF”. No model needed.",
+    pdfDone: "Print dialog opened — save it as PDF to keep the file.",
+    genFail: "Something went wrong while generating. Check the models and try again.",
   },
   fr: {
     back: "Retour à la plateforme", title: "Lettres de convocation", sub: "Remplissez vos modèles de lettre pour chaque joueuse et son club, puis téléchargez-les tous.",
     s1: "1  Joueuses convoquées", s1h: "Vérifiez chaque nom et chaque club, et choisissez la langue de la lettre pour chaque joueuse.",
-    s2: "2  Modèles de lettre", s2h: "Importez votre modèle Word pour chaque langue. Écrivez les repères ci-dessous là où le nom et l’équipe doivent apparaître.",
+    s2: "2  Modèles de lettre", s2h: "Facultatif — importez votre propre modèle Word pour chaque langue et les repères ci-dessous sont remplis pour chaque joueuse. Sans modèle, une lettre type intégrée est générée pour vous.",
     s3: "3  Générer", count: (n: number) => `${n} lettre(s) à générer`, add: "Ajouter une joueuse", search: "Rechercher une joueuse à ajouter", none: "Aucune joueuse sélectionnée. Retournez à la liste des joueuses, cochez-les et appuyez sur « Envoyer vers la page de convocation », ou ajoutez-les ci-dessus.",
     player: "Joueuse", team: "Équipe (club)", model: "Modèle", markerPlayer: "Repère du nom de la joueuse", markerTeam: "Repère du nom de l’équipe",
     upload: "Importer un .docx", replace: "Remplacer", noModel: "Pas encore de modèle", found: "trouvé", missing: "introuvable dans le modèle",
@@ -39,11 +44,15 @@ const S = {
     one: "Télécharger la lettre", many: "Télécharger toutes les lettres (.zip)", needModels: "Importez le modèle de chaque langue choisie.", needTeam: "Équipe manquante pour :", remove: "Retirer",
     doneN: (n: number) => `${n} lettre(s) prête(s)`, bad: "Ce fichier n’est pas un document Word (.docx).", closePrev: "Fermer", wrote: "Lettre remplie", fix: "À vérifier avant de générer",
     noAccess: "Vous n’avez pas accès à cette page.", loading: "Chargement...", warnMarker: "Ce modèle ne contient pas le repère, rien ne sera rempli à cet endroit.",
+    format: "Format", word: "Word (.docx)", pdf: "PDF", pdfBtn: "Imprimer / Enregistrer en PDF",
+    pdfHint: "Le PDF ouvre une fenêtre d’impression — choisissez « Enregistrer en PDF ». Aucun modèle requis.",
+    pdfDone: "Fenêtre d’impression ouverte — enregistrez en PDF pour conserver le fichier.",
+    genFail: "Une erreur est survenue lors de la génération. Vérifiez les modèles puis réessayez.",
   },
   ar: {
     back: "العودة إلى المنصة", title: "رسائل الاستدعاء", sub: "املأ نماذج الرسائل لكل لاعبة ونادييها ثم نزّلها جميعًا.",
     s1: "1  اللاعبات المستدعَيات", s1h: "تحقق من كل اسم وكل نادٍ، واختر لغة الرسالة لكل لاعبة.",
-    s2: "2  نماذج الرسائل", s2h: "ارفع نموذج Word لكل لغة. اكتب العلامتين أدناه في المكان الذي يجب أن يظهر فيه الاسم والفريق.",
+    s2: "2  نماذج الرسائل", s2h: "اختياري — ارفع نموذج Word الخاص بك لكل لغة وتُملأ العلامات أدناه لكل لاعبة. بدون نموذج، تُنشأ رسالة قياسية مدمجة.",
     s3: "3  إنشاء", count: (n: number) => `${n} رسالة للإنشاء`, add: "إضافة لاعبة", search: "ابحث عن لاعبة لإضافتها", none: "لم يتم اختيار أي لاعبة. ارجع إلى قائمة اللاعبات وحدّدهن ثم اضغط «إرسال إلى صفحة الاستدعاءات»، أو أضفهن أعلاه.",
     player: "اللاعبة", team: "الفريق (النادي)", model: "النموذج", markerPlayer: "علامة اسم اللاعبة", markerTeam: "علامة اسم الفريق",
     upload: "رفع ملف .docx", replace: "استبدال", noModel: "لا يوجد نموذج بعد", found: "موجودة", missing: "غير موجودة في النموذج",
@@ -51,6 +60,10 @@ const S = {
     one: "تنزيل الرسالة", many: "تنزيل كل الرسائل (.zip)", needModels: "ارفع نموذج كل لغة اخترتها.", needTeam: "الفريق ناقص لدى:", remove: "إزالة",
     doneN: (n: number) => `${n} رسالة جاهزة`, bad: "هذا الملف ليس مستند Word ‏(.docx).", closePrev: "إغلاق", wrote: "الرسالة بعد التعبئة", fix: "تحقق من هذا قبل الإنشاء",
     noAccess: "ليس لديك صلاحية الدخول إلى هذه الصفحة.", loading: "جارٍ التحميل...", warnMarker: "النموذج لا يحتوي هذه العلامة، لذلك لن يتم ملء شيء في ذلك المكان.",
+    format: "الصيغة", word: "Word ‏(.docx)", pdf: "PDF", pdfBtn: "اطبع / احفظ بصيغة PDF",
+    pdfHint: "يفتح PDF نافذة طباعة — اختر «حفظ بصيغة PDF». لا حاجة إلى نموذج.",
+    pdfDone: "فُتحت نافذة الطباعة — احفظ بصيغة PDF للاحتفاظ بالملف.",
+    genFail: "حدث خطأ أثناء الإنشاء. تحقق من النماذج ثم حاول مجددًا.",
   },
 } as const
 
@@ -60,6 +73,30 @@ const lsGet = (k: string) => { try { return localStorage.getItem(k) } catch { re
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* storage full or blocked: models just stay for this visit */ } }
 const download = (blob: Blob, name: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+// Print stylesheet for the PDF output: the letters render into a print-only
+// root (one page per player) and the browser's print dialog is the PDF
+// engine — "Save as PDF" there produces the file. This keeps full styling,
+// the FTF logo and correct Arabic shaping/RTL, which a generated binary PDF
+// would need embedded fonts and text shaping to match.
+const PRINT_CSS = `
+@media screen { .conv-print { display: none; } }
+@media print {
+  @page { margin: 16mm; }
+  .ftf-portal { display: none !important; }
+  .conv-print { display: block !important; }
+  .conv-letter { page-break-after: always; font-family: "Times New Roman", "Traditional Arabic", serif; color: #000; }
+  .conv-letter:last-child { page-break-after: auto; }
+  .conv-head { text-align: center; margin-bottom: 10px; }
+  .conv-logo { height: 64px; }
+  .conv-header { text-align: center; font-size: 12pt; font-weight: bold; margin: 0; }
+  .conv-title { text-align: center; font-size: 20pt; font-weight: bold; text-decoration: underline; margin: 14px 0; }
+  .conv-body { text-align: justify; font-size: 12.5pt; line-height: 1.7; margin: 10px 0; }
+  .conv-letter[dir="rtl"] .conv-body { text-align: right; }
+  .conv-date { text-align: right; font-size: 12pt; margin-top: 18px; }
+  .conv-sign { text-align: right; font-size: 12pt; font-weight: bold; margin: 2px 0; }
+  .conv-blank { height: 12pt; }
+}`
 
 export default function ConvocationsPage() {
   const router = useRouter()
@@ -80,7 +117,17 @@ export default function ConvocationsPage() {
   const [msg, setMsg] = useState("")
   const [err, setErr] = useState("")
   const [prev, setPrev] = useState<{ title: string; text: string } | null>(null)
+  const [format, setFormat] = useState<"docx" | "pdf">("docx")
+  const [pdfRows, setPdfRows] = useState<Row[] | null>(null)
   const fileRefs = useRef<Partial<Record<ModelLang, HTMLInputElement | null>>>({})
+
+  // PDF output: once the letters are mounted in the print root, open the
+  // print dialog (the user saves it as PDF there).
+  useEffect(() => {
+    if (!pdfRows) return
+    const t = setTimeout(() => { try { window.print() } catch { /* print unavailable */ } }, 80)
+    return () => clearTimeout(t)
+  }, [pdfRows])
 
   // sign-in + permission + data
   useEffect(() => {
@@ -148,8 +195,11 @@ export default function ConvocationsPage() {
     return players.filter(p => !have.has(p.id) && `${p.name} ${p.club || ""}`.toLowerCase().includes(needle)).slice(0, 6)
   }, [q, players, rows])
 
-  const missingModels = LANGS.filter(l => rows.some(r => r.lang === l) && !models[l])
   const missingTeam = rows.filter(r => !r.team.trim() || !r.name.trim())
+
+  const letterDate = (l: ModelLang) =>
+    new Intl.DateTimeFormat(l === "ar" ? "ar-TN" : l === "fr" ? "fr-TN" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date())
+  const letterInputFor = (r: Row) => ({ player: r.name.trim(), team: r.team.trim(), lang: r.lang, dateLabel: letterDate(r.lang) })
 
   const fillFor = async (r: Row) => {
     const m = models[r.lang]!
@@ -159,26 +209,39 @@ export default function ConvocationsPage() {
   const preview = async (r: Row) => {
     setErr("")
     const m = models[r.lang]
-    if (!m) { setErr(T.needModels); return }
-    const f = await fillFor(r)
-    setPrev({ title: `${r.name} · ${r.team}`, text: await docxText(f.bytes) })
+    if (m) {
+      const f = await fillFor(r)
+      setPrev({ title: `${r.name} · ${r.team}`, text: await docxText(f.bytes) })
+      return
+    }
+    // No model for this language: preview the built-in letter instead of
+    // refusing — it is exactly what will be generated.
+    setPrev({ title: `${r.name} · ${r.team}`, text: convocationLetterLines(letterInputFor(r)).map(l => l.text).join("\n") })
   }
 
   const generate = async () => {
     setErr(""); setMsg("")
     if (rows.length === 0) return
-    if (missingModels.length) { setErr(T.needModels); return }
     if (missingTeam.length) { setErr(`${T.needTeam} ${missingTeam.map(r => r.name || "?").join(", ")}`); return }
+    if (format === "pdf") {
+      // Built-in letter, printed one page per player; the dialog's
+      // "Save as PDF" produces the file. No model is required.
+      setPdfRows(rows.map(r => ({ ...r })))
+      setMsg(T.pdfDone)
+      return
+    }
     setBusy(true)
     try {
       const files: { name: string; bytes: Uint8Array }[] = []
       const used = new Map<string, number>()
       for (const r of rows) {
-        const f = await fillFor(r)
+        // Uploaded model for this language wins; otherwise the built-in
+        // letter is generated — generation never blocks on a missing model.
+        const bytes = models[r.lang] ? (await fillFor(r)).bytes : await buildConvocationDocx(letterInputFor(r))
         let base = `Convocation - ${safeFileName(r.name)} - ${safeFileName(r.team)}`
         const n = (used.get(base) || 0) + 1; used.set(base, n)
         if (n > 1) base += ` (${n})`
-        files.push({ name: `${base}.docx`, bytes: f.bytes })
+        files.push({ name: `${base}.docx`, bytes })
       }
       if (files.length === 1) download(new Blob([files[0].bytes as BlobPart], { type: DOCX }), files[0].name)
       else {
@@ -187,7 +250,7 @@ export default function ConvocationsPage() {
         download(await zip.generateAsync({ type: "blob" }), `Convocations (${files.length}).zip`)
       }
       setMsg(T.doneN(files.length))
-    } catch { setErr("Something went wrong while generating. Check the model files and try again.") }
+    } catch { setErr(T.genFail) }
     finally { setBusy(false) }
   }
 
@@ -199,6 +262,7 @@ export default function ConvocationsPage() {
   if (!allowed) return <main className="ftf-portal min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center"><p className="text-[14px] font-bold">{T.noAccess}</p><button onClick={() => router.replace("/")} className="px-5 py-2.5 rounded-xl bg-[#e3062c] text-white text-[12px] font-black uppercase tracking-widest">{T.back}</button></main>
 
   return (
+    <>
     <main className="ftf-portal min-h-screen pb-32" dir={rtl ? "rtl" : "ltr"}>
       <div className="max-w-[1040px] mx-auto px-5 md:px-8 pt-8">
         <button onClick={() => router.push("/")} className="flex items-center gap-2 text-[12px] font-bold text-[var(--c-textMid)] hover:text-[var(--c-text)] transition-colors"><ArrowLeft size={15} className={rtl ? "rotate-180" : ""} />{T.back}</button>
@@ -255,8 +319,8 @@ export default function ConvocationsPage() {
           </div>
         </section>
 
-        {/* 2 · models */}
-        <section className={`${card} mt-5`}>
+        {/* 2 · models (Word only; PDF uses the built-in letter) */}
+        <section className={`${card} mt-5 ${format === "pdf" ? "opacity-40" : ""}`}>
           <h2 className="text-[17px] font-[1000] uppercase tracking-tight">{T.s2}</h2>
           <p className="text-[12px] text-[var(--c-textMid)] mt-1 mb-4">{T.s2h}</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5 max-w-[640px]">
@@ -296,8 +360,13 @@ export default function ConvocationsPage() {
               : msg ? <span className="flex items-center gap-1.5 text-emerald-500"><Check size={14} />{msg}</span>
               : <span className="text-[var(--c-textMid)]">{T.count(rows.length)}</span>}
           </div>
+          {format === "pdf" && <span className="hidden lg:block text-[11px] font-semibold text-[var(--c-textMid)] max-w-[260px] leading-snug">{T.pdfHint}</span>}
+          <div className="flex rounded-xl border border-[rgba(var(--line-rgb),.3)] bg-[var(--c-panel3)] p-1 gap-1" role="group" aria-label={T.format}>
+            <button onClick={() => setFormat("docx")} className={`px-3.5 py-2 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all ${format === "docx" ? "bg-[#e3062c] text-white" : "text-[var(--c-textMid)] hover:text-[var(--c-text)]"}`}>{T.word}</button>
+            <button onClick={() => setFormat("pdf")} className={`px-3.5 py-2 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all ${format === "pdf" ? "bg-[#e3062c] text-white" : "text-[var(--c-textMid)] hover:text-[var(--c-text)]"}`}>{T.pdf}</button>
+          </div>
           <button onClick={generate} disabled={busy || rows.length === 0} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e3062c] text-white text-[12px] font-black uppercase tracking-widest hover:brightness-110 disabled:opacity-50 transition-all">
-            <Download size={15} />{busy ? T.generating : rows.length > 1 ? T.many : T.one}
+            <Download size={15} />{busy ? T.generating : format === "pdf" ? T.pdfBtn : rows.length > 1 ? T.many : T.one}
           </button>
         </div>
       </div>
@@ -311,5 +380,24 @@ export default function ConvocationsPage() {
         </div>
       )}
     </main>
+
+      {/* PDF output root: hidden on screen, the only thing that prints.
+          One letter per page, built from the same lines as the DOCX. */}
+      {pdfRows && (
+        <div className="conv-print" aria-hidden="true">
+          {pdfRows.map(r => (
+            <article key={r.id} className="conv-letter" dir={r.lang === "ar" ? "rtl" : "ltr"}>
+              <div className="conv-head"><img src="/ftf-logo.png" alt="" className="conv-logo" /></div>
+              {convocationLetterLines(letterInputFor(r)).map((ln, j) =>
+                ln.kind === "blank"
+                  ? <div key={j} className="conv-blank" />
+                  : <p key={j} className={`conv-${ln.kind}`}>{ln.text}</p>,
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+      <style>{PRINT_CSS}</style>
+    </>
   )
 }
