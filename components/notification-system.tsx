@@ -1,6 +1,6 @@
 "use client"
 import React, { useState, useMemo } from "react"
-import { Bell, Ban, AlertTriangle, Calendar, UserPlus, ClipboardCheck, X, ChevronRight } from "lucide-react"
+import { Bell, Ban, AlertTriangle, Calendar, UserPlus, ClipboardCheck, ChevronRight } from "lucide-react"
 import { useTranslate } from "@/lib/language-context"
 
 type Notification = {

@@ -1,7 +1,7 @@
 "use client"
 import React, { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
-import { ChevronLeft, Play, Trophy, Users, Video, CalendarDays, MapPin, Save, ShieldAlert, ClipboardList, Pencil, X, Info, Sparkles, Rocket, Flame, Brain } from "lucide-react"
+import { ChevronLeft, Play, Trophy, Users, Video, CalendarDays, MapPin, Save, ShieldAlert, ClipboardList, Pencil, Sparkles } from "lucide-react"
 import { authHeaders } from "@/lib/auth-headers"
 import { useTranslate } from "@/lib/language-context"
 import { CountryFlag } from "@/components/country-flag"

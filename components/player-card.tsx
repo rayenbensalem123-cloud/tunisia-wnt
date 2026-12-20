@@ -1,5 +1,5 @@
 "use client"
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useTranslate } from '@/lib/language-context';
 import { posLabel } from '@/lib/translations';
 
