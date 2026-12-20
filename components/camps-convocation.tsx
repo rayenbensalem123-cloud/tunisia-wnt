@@ -335,7 +335,6 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
   const [pq, setPq] = useState("")
   const [more, setMore] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [confirmDel, setConfirmDel] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const flash = (m: string, ms = 1800) => { setToast(m); setTimeout(() => setToast(null), ms) }
   const [titleErr, setTitleErr] = useState(false)
@@ -478,12 +477,9 @@ export function CampsConvocation({ open, onClose, stages, members, teamCat, canM
     } catch { flash(t("pdfUploadFailed"), 5000) }
     finally { setSessionBusy(false) }
   }
-
-  const label = "block text-[10px] font-black uppercase tracking-widest text-[var(--c-textDim)] mb-1.5"
   const input = "w-full px-3 py-2.5 rounded-xl bg-[var(--c-panel3)] border border-[rgba(var(--line-rgb),.2)] text-[var(--c-text)] text-[13px] font-semibold outline-none focus:border-[#f6c744]/60"
   const pill = (k: "live" | "upcoming" | "done") =>
     k === "live" ? "bg-[#E30613] text-white" : k === "upcoming" ? "bg-[#f6c744]/20 text-[var(--acc-gold)]" : "bg-[var(--c-panel3)] text-[var(--c-textDim)]"
-  const textarea = `${input} min-h-[110px] resize-y leading-relaxed`
 
   // squad picker helpers (camp edit view)
   const visiblePlayers = useMemo(() => {

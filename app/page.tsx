@@ -72,12 +72,6 @@ type TeamCategory = "SENIORS" | "U20" | "U17" | "LIGUE"
 // Direct red card → automatic 1-match suspension (minimum)
 const YELLOW_SUSPENSION = 2
 
-// ─────────────────────────────────────────────
-// REAL TUNISIAN WOMEN'S SENIOR SQUAD (2025)
-// Source: Sofascore / WAFCON 2025 roster
-// ─────────────────────────────────────────────
-const REAL_TUNISIA_SENIORS: any[] = []
-
 const titleCase=(s:string)=>s.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())
 // Storage objects live in a private bucket, so `imgUrls` holds short-lived
 // signed URLs minted with the signed-in user's own session (see signedImageUrls).
@@ -580,7 +574,6 @@ export default function EliteSquadApp() {
     setUser(u)
     return u
   }
-  const mergeById=(local:any[],remote:any[])=>{const m=new Map();remote.forEach(i=>m.set(i.id,i));local.forEach(i=>{const e=m.get(i.id);if(!e||(i.updatedAt||0)>=(e.updatedAt||0))m.set(i.id,i)});return[...m.values()]}
   const [activeTab,setActiveTab]=useState("PLAYERS")
 
   const [teamCat,setTeamCat]=useState<TeamCategory|null>(null)
@@ -662,7 +655,6 @@ export default function EliteSquadApp() {
   const [newsLoading,setNewsLoading]=useState(false)
   const [pendingReviewOpen,setPendingReviewOpen]=useState(false)
   const [pendingMatchesOpen,setPendingMatchesOpen]=useState(false)
-  const [renderTick,setRenderTick]=useState(0)
   const [selectMode,setSelectMode]=useState(false)
   const [selectedIds,setSelectedIds]=useState<number[]>([])
   const [exportMsg,setExportMsg]=useState("")
@@ -704,7 +696,6 @@ export default function EliteSquadApp() {
   const initForm={name:"",club:"",position:"",image:"",passportImage:"",jerseyNumber:"",camps:[],natMatches:"",goals:"",assists:"",cleansheets:0,height:"",birthdate:"",yellowCards:0,redCards:0,suspended:false,history:[],foot:"R",nationality:"",languages:"",contract:"",bioQuote:"",leagueRegion:"",dualNationality:false,secondNationality:"",otherCategories:[] as string[]}
   const [form,setForm]=useState<any>(initForm)
   const initMatch={opponent:"",date:"",result:"",venue:"",homeAway:"",competition:"",squad:[] as number[],scorers:[] as {playerId:number,goals:number}[],yellowCards:[] as number[],redCards:[] as number[],subs:[] as {out:number;in:number}[],notes:"",opponentSquad:[] as string[],opponentScorers:[] as {name:string,goals:number}[],opponentYellowCards:[] as string[],opponentRedCards:[] as string[],opponentSubs:[] as {out:string;in:string}[],tunisiaPossession:"",opponentPossession:"",tunisiaShots:"",opponentShots:"",tunisiaShotsOnTarget:"",opponentShotsOnTarget:"",tunisiaCorners:"",opponentCorners:"",tunisiaFouls:"",opponentFouls:"",eventMinutes:{} as Record<string,number>,referee:"",travelNotes:"",timezone:""}
-  const countryFlags:Record<string,string>={"Tunisia":"tn","Algeria":"dz","Egypt":"eg","Morocco":"ma","Senegal":"sn","Nigeria":"ng","Cameroon":"cm","Ghana":"gh","Ivory Coast":"ci","Côte d'Ivoire":"ci","Cote d'Ivoire":"ci","Mali":"ml","Burkina Faso":"bf","South Africa":"za","DR Congo":"cd","DRC":"cd","Congo":"cg","Zambia":"zm","Equatorial Guinea":"gq","Guinea":"gn","Guinea-Bissau":"gw","Benin":"bj","Togo":"tg","Sierra Leone":"sl","Liberia":"lr","Sudan":"sd","South Sudan":"ss","Uganda":"ug","Kenya":"ke","Tanzania":"tz","Rwanda":"rw","Burundi":"bi","Ethiopia":"et","Eritrea":"er","Somalia":"so","Angola":"ao","Namibia":"na","Botswana":"bw","Zimbabwe":"zw","Mozambique":"mz","Malawi":"mw","Lesotho":"ls","Eswatini":"sz","Madagascar":"mg","Mauritius":"mu","Cape Verde":"cv","Mauritania":"mr","Gambia":"gm","Gabon":"ga","Chad":"td","Niger":"ne","Libya":"ly","France":"fr","England":"gb-eng","Spain":"es","Germany":"de","Italy":"it","Netherlands":"nl","Portugal":"pt","Belgium":"be","Croatia":"hr","Switzerland":"ch","Sweden":"se","Denmark":"dk","Norway":"no","Poland":"pl","Brazil":"br","Argentina":"ar","Uruguay":"uy","Colombia":"co","Chile":"cl","Peru":"pe","Ecuador":"ec","Mexico":"mx","USA":"us","United States":"us","Canada":"ca","Japan":"jp","South Korea":"kr","Korea Republic":"kr","Saudi Arabia":"sa","Iran":"ir","Australia":"au","New Zealand":"nz"}
   const [matchForm,setMatchForm]=useState<any>(initMatch)
 
   const [loaded,setLoaded]=useState(false)
@@ -1225,21 +1216,12 @@ export default function EliteSquadApp() {
       return {...m,yellowCards:ny,redCards:nr,suspended}
     }))
   }
-  const saveMatch=(e:React.FormEvent)=>{
-    e.preventDefault()
-    const id=Date.now()
-    const newMatch={...matchForm,eventMinutes:cleanEventMinutes(matchForm),id,teamCategory:teamCat,status:canManageUsers?"approved":"pending",submittedBy:user?.username}
-    setMatches(p=>[...p,newMatch])
-    if(canManageUsers) approveMatch(newMatch)
-    setIsMatchOpen(false); setMatchForm(initMatch)
-  }
 
   const toggleSquad=(id:number)=>setMatchForm((p:any)=>({...p,squad:p.squad.includes(id)?p.squad.filter((x:number)=>x!==id):[...p.squad,id]}))
   const moveDown=(id:number,i:number)=>setMatchForm((p:any)=>{const s=[...p.squad];s.splice(i,1);s.push(id);return{...p,squad:s}})
   // ✕ on a bench player takes her out of the squad altogether; ✕ on a starter
   // drops her to the bench (moveDown).
   const dropFromSquad=(id:number)=>setMatchForm((p:any)=>({...p,squad:p.squad.filter((x:number)=>x!==id)}))
-  const subOut=(id:number)=>setMatchForm((p:any)=>{const bi=p.squad.slice(11);if(bi.length<1)return p;const si=bi[0];return{...p,squad:p.squad.map((x:number)=>x===id?si:x===si?id:x),subs:[...p.subs,{out:id,"in":si}]}})
   // A substitution is final: the substitute takes the starter's place in the
   // eleven, and the player coming off leaves the squad for the rest of the
   // match. She stays in `subs` for the event log, but she must not reappear on
@@ -1257,8 +1239,6 @@ export default function EliteSquadApp() {
     const seen=new Set<number>();const unique=squad.filter((x:number)=>seen.has(x)?false:(seen.add(x),true))
     return{...p,squad:[...unique,s["in"]],subs:p.subs.filter((_:any,i:number)=>i!==idx)}
   })
-  const subIn=(id:number)=>setMatchForm((p:any)=>{const xi=p.squad.slice(0,11);const so=xi[10];return{...p,squad:p.squad.map((x:number)=>x===so?id:x===id?so:x),subs:[...p.subs,{out:so,"in":id}]}})
-  const undoSub=(id:number,isIn:boolean)=>setMatchForm((p:any)=>{const ms=isIn?p.subs.find((s:any)=>s["in"]===id):p.subs.find((s:any)=>s.out===id);if(!ms)return p;return{...p,squad:p.squad.map((x:number)=>x===ms.out?ms["in"]:x===ms["in"]?ms.out:x),subs:p.subs.filter((s:any)=>s.out!==ms.out||s["in"]!==ms["in"])}})
   const editGoals=(id:number,delta:number)=>setMatchForm((p:any)=>{const g=(p.scorers.find((s:any)=>s.playerId===id)?.goals||0)+delta;if(g<=0)return{...p,scorers:p.scorers.filter((s:any)=>s.playerId!==id)};if(p.scorers.find((s:any)=>s.playerId===id))return{...p,scorers:p.scorers.map((s:any)=>s.playerId===id?{...s,goals:g}:s)};return{...p,scorers:[...p.scorers,{playerId:id,goals:g}]}})
   const removeGoal=(id:number)=>setMatchForm((p:any)=>({...p,scorers:p.scorers.filter((s:any)=>s.playerId!==id)}))
   const setMinute=(k:string,v:number|undefined)=>setMatchForm((p:any)=>{const em={...(p.eventMinutes||{})};if(v===undefined)delete em[k];else em[k]=v;return{...p,eventMinutes:em}})

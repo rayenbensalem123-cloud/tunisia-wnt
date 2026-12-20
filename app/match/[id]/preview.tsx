@@ -37,7 +37,7 @@ export function MatchPreview({ id }: { id: string }) {
   const [error, setError] = useState("")
   const [videos, setVideos] = useState<any[]>([])
   const [playing, setPlaying] = useState<string | null>(null)
-  const [editOpen, setEditOpen] = useState(false)
+  const [editOpen] = useState(false)
   const [formText, setFormText] = useState("")
   const [playersText, setPlayersText] = useState("")
   const [note, setNote] = useState("")
