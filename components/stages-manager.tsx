@@ -2,7 +2,6 @@
 import React, { useState } from "react"
 import { ChevronLeft, X, Plus, ArrowLeft, Calendar, MapPin, Users, FileText, Image as ImageIcon, Trash2, Save, Pencil, Download, Check, Briefcase, CalendarRange, Clock } from "lucide-react"
 import ThemeToggle from "@/components/theme-toggle"
-import { useTheme } from "@/lib/theme-context"
 import { useTranslate } from "@/lib/language-context"
 import { DatePicker, Select } from "@/components/pickers"
 import { useFileDrop, isPdfFile } from "@/lib/use-file-drop"
@@ -154,7 +153,6 @@ export function StagesManager({ open, onClose, stages, members, teamCat, canMana
 
   const canSubmit = draft.name.trim().length > 0
   const catName = (c?: string) => CATS.find(x => x.value === c)?.label || c || "Seniors"
-  const memberById = (id: number) => members.find(m => m.id === id)
 
   const save = async () => {
     if (!canSubmit || busy) return
@@ -180,21 +178,6 @@ export function StagesManager({ open, onClose, stages, members, teamCat, canMana
       return d.url || null
     } catch { return null }
   }
-
-  const handleReportFile = async (f: File) => {
-    if (!isPdfFile(f)) { show(tr.stages.uploadError); return }
-    setBusy(true)
-    const url = await upload(f, 'camps-reports')
-    setBusy(false)
-    if (url) setDraft(d => ({ ...d, reportUrl: url, reportName: f.name }))
-    else show(tr.stages.uploadError)
-  }
-  const onReportFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0]
-    e.target.value = ""
-    if (f) handleReportFile(f)
-  }
-  const reportDrop = useFileDrop(files => handleReportFile(files[0]), isPdfFile)
 
   // Several staff members each file their own report: one entry per PDF, attributed to a staff member.
   const staffOf = (s: Stage) => (s.staff || []).map(id => {
@@ -673,26 +656,10 @@ function StageDetail({ stage, members, canManage, onBack, onEdit, onDelete, tr, 
   const memberById = (id: number) => members.find(m => m.id === id)
   const dur = durDays(stage)
   const status = stageStatus(stage, tr)
-  const d = stage.startDate ? new Date(stage.startDate + "T00:00:00") : null
   const sessions = (stage.program || []).length
   const photos = (stage.images || []).length
   const players = stage.players || []
   const staff = stage.staff || []
-
-  const { theme } = useTheme()
-  const light = theme === "light"
-
-  const statusStyles = {
-    done: light ? "bg-[#fff0f2] text-[#c2253c] border-[#ff5f72]/45" : "bg-[#E30613]/20 text-[#ffd0d7] border-[#ff5f72]/40",
-    live: light ? "bg-[#fff7dd] text-[#8a6100] border-[#f6c744]/60" : "bg-[#f6c744]/20 text-[#f6c744] border-[#f6c744]/45",
-    upcoming: light ? "bg-[#eaf4ff] text-[#1e66a8] border-[#7ec3ff]/55" : "bg-[#7ec3ff]/15 text-[#7ec3ff] border-[#7ec3ff]/40",
-  } as const
-
-  const statusDot = {
-    done: "bg-[#ff5f72]",
-    live: light ? "bg-[#b98a04]" : "bg-[#f6c744]",
-    upcoming: "bg-[#7ec3ff]",
-  } as const
 
   const groupedDays: { label: string; items: NonNullable<Stage["program"]> }[] = []
   for (const p of stage.program || []) {

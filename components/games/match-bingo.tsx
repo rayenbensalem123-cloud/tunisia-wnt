@@ -26,7 +26,6 @@ function CardGrid({ card, lang, locked, states, lines, onToggle, onLine }: {
   onToggle?: (id: string) => void; onLine?: () => void
 }) {
   const T = GS[lang]
-  const inLine = new Set((lines || []).flat())
   const revealed = !!states
 
   // one sound per locked tile as it flips, then a fanfare if a line was completed
