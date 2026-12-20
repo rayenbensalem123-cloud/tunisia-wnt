@@ -98,7 +98,7 @@ function PaperPreview({ bytes, fallback }: { bytes: Uint8Array; fallback: string
       try {
         const { renderAsync } = await import("docx-preview")
         if (!alive || !box.current) return
-        box.current.innerHTML = ""
+        box.current.replaceChildren()
         await renderAsync(bytes.slice().buffer as ArrayBuffer, box.current, undefined, { className: "docx", inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: false, useBase64URL: true })
         if (!alive || !box.current) return
         // shrink the A4 sheet to fit narrow screens

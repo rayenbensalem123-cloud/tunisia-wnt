@@ -2,14 +2,13 @@
 // Camps / training-sessions manager matching the "Séances d'entraînement" designs.
 // A camp/session = name, dates, place, squad + a `program` of training sessions.
 import React, { useMemo, useState } from "react"
-import { ChevronLeft, Plus, Search, Calendar, MapPin, Users, Download, Copy, Pencil, Trash2, Check, X, ChevronDown, FileText, Upload, Clock, Play, Edit2, File, Target, Activity, ShieldCheck, ArrowRight, Briefcase, Star } from "lucide-react"
+import { ChevronLeft, Plus, Search, Calendar, MapPin, Users, Download, Pencil, Trash2, Check, X, ChevronDown, ArrowRight, Briefcase, Star } from "lucide-react"
 import ThemeToggle from "@/components/theme-toggle"
-import { DatePicker } from "@/components/pickers"
 import { authHeaders } from "@/lib/auth-headers"
 import { openStored } from "@/components/stored-file"
 import { useTranslate } from "@/lib/language-context"
 import { clashingCamps } from "@/lib/clash"
-import { buildConvocationPdf, groupPlayers, toConvLang } from "@/lib/convocation"
+import { buildConvocationPdf, toConvLang } from "@/lib/convocation"
 
 type Stage = {
   id?: number; name: string; location: string; country: string; state: string; hotel: string

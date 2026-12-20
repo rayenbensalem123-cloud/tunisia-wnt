@@ -1,11 +1,10 @@
 "use client"
 import React, { useState } from "react"
-import { UserPlus, Globe2, ShieldCheck, Edit2, Trash2, Activity, Briefcase, Trophy } from "lucide-react"
+import { UserPlus, Globe2, Edit2, Trash2, Activity, Briefcase, Trophy } from "lucide-react"
 import { usePlayers } from "@/lib/players-context"
 import { useTranslate } from "@/lib/language-context"
 import { NavSwitcher } from "@/components/nav-switcher"
 import { CoachDialog } from "@/components/coach-dialog"
-import { PlayerCard } from "@/components/player-card"
 
 export default function CoachesPage() {
   const { tr } = useTranslate()

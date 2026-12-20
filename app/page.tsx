@@ -2,13 +2,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
-import {
-  Plus, X, User, Search, Edit3, Camera, Check,
-  LogOut, Goal, History, Trash2, Trophy,
-  Star, ClipboardCheck, Award, ShieldCheck, Briefcase, BriefcaseBusiness,
-  ChevronRight, AlertTriangle, Ban, BookOpen, Save,
-  Users, Calendar, ChevronUp, ChevronDown, ChevronLeft, Globe, MapPin, Bell, Key, Activity, Newspaper, IdCard, ListChecks, Download, View, CalendarRange, Minus, Gamepad2, Video, Mail, FileText, Upload, Play
-} from "lucide-react"
+import { Plus, X, User, Search, Edit3, Camera, Check, LogOut, Trash2, ClipboardCheck, Award, ShieldCheck, Briefcase, BriefcaseBusiness, ChevronRight, AlertTriangle, Ban, BookOpen, Users, Calendar, ChevronUp, ChevronDown, ChevronLeft, Globe, MapPin, Bell, Key, Activity, Newspaper, IdCard, ListChecks, Download, View, CalendarRange, Gamepad2, Video, Mail, FileText, Upload, Play } from "lucide-react"
 import { openStored } from "@/components/stored-file"
 import { useTranslate, uiLocale } from "@/lib/language-context"
 import { posLabel, posTagLabel, competitionLabel, type Translations } from "@/lib/translations"
