@@ -2,16 +2,19 @@
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import JSZip from "jszip"
-import { ArrowLeft, Check, Download, Eye, FileText, Plus, Search, Upload, X, AlertTriangle } from "lucide-react"
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, Download, Eye, FileText, Plus, Search, Upload, X, AlertTriangle } from "lucide-react"
 import { useTranslate } from "@/lib/language-context"
 import { fetchMembers, fetchMyProfile } from "@/lib/app-data"
+import { authHeaders } from "@/lib/auth-headers"
+import { arClub, arName } from "@/lib/ar-names"
 import { docxHas, docxText, fillDocx, safeFileName } from "@/lib/docx-fill"
 import { buildConvocationDocx, convocationLetterLines } from "@/lib/convocation-letter"
 import { buildConvocationLettersPdf } from "@/lib/convocation-letter-pdf"
 
 type ModelLang = "ar" | "fr" | "en"
 type Model = { name: string; b64: string }
-type Row = { id: number; name: string; team: string; lang: ModelLang }
+type Row = { id: number; name: string; team: string; lang: ModelLang; nameAr?: string; teamAr?: string; arAuto?: boolean }
+type ReviewItem = { key: string; title: string; fileName: string; text: string; bytes?: Uint8Array }
 
 const SELECTION_KEY = "wnt-conv-selection"
 const LS = { model: (l: ModelLang) => `wnt-conv-model-${l}`, tokens: "wnt-conv-tokens", lang: "wnt-conv-lang" }
@@ -33,6 +36,8 @@ const S = {
     pdfHint: "Generates a real PDF file — one page per player, no model needed.",
     pdfDone: "PDF downloaded.",
     genFail: "Something went wrong while generating. Check the models and try again.",
+    reviewTitle: "Review the letters", reviewSub: "Slide through every letter. Nothing is downloaded until you approve.", approve: "Approve and download", backEdit: "Back to edit",
+    letterOf: (i: number, n: number) => `Letter ${i} of ${n}`, arName: "Name in Arabic", arTeam: "Club in Arabic", arHint: "Arabic letter — check the Arabic spelling.", prevL: "Previous", nextL: "Next",
     pdfModel: "This is a real PDF and it can’t be filled automatically. Upload the Word (.docx) version of your model, or use the built-in letter.",
   },
   fr: {
@@ -50,6 +55,8 @@ const S = {
     pdfHint: "Génère un vrai fichier PDF — une page par joueuse, aucun modèle requis.",
     pdfDone: "PDF téléchargé.",
     genFail: "Une erreur est survenue lors de la génération. Vérifiez les modèles puis réessayez.",
+    reviewTitle: "Vérifier les lettres", reviewSub: "Faites défiler chaque lettre. Rien n’est téléchargé avant votre accord.", approve: "Approuver et télécharger", backEdit: "Retour à la modification",
+    letterOf: (i: number, n: number) => `Lettre ${i} sur ${n}`, arName: "Nom en arabe", arTeam: "Club en arabe", arHint: "Lettre en arabe — vérifiez l’orthographe arabe.", prevL: "Précédente", nextL: "Suivante",
     pdfModel: "Ceci est un vrai PDF et il ne peut pas être rempli automatiquement. Importez la version Word (.docx) de votre modèle, ou utilisez la lettre intégrée.",
   },
   ar: {
@@ -67,6 +74,8 @@ const S = {
     pdfHint: "ينشئ ملف PDF حقيقيًا — صفحة لكل لاعبة، لا حاجة إلى نموذج.",
     pdfDone: "تم تنزيل ملف PDF.",
     genFail: "حدث خطأ أثناء الإنشاء. تحقق من النماذج ثم حاول مجددًا.",
+    reviewTitle: "مراجعة الرسائل", reviewSub: "تصفّح كل الرسائل. لن يتم تنزيل أي شيء قبل موافقتك.", approve: "موافقة وتنزيل", backEdit: "العودة للتعديل",
+    letterOf: (i: number, n: number) => `الرسالة ${i} من ${n}`, arName: "الاسم بالعربية", arTeam: "النادي بالعربية", arHint: "رسالة عربية — تحقق من كتابة الاسم بالعربية.", prevL: "السابقة", nextL: "التالية",
     pdfModel: "هذا ملف PDF حقيقي ولا يمكن ملؤه تلقائيًا. ارفع نسخة Word ‏(.docx) من نموذجك، أو استخدم الرسالة المدمجة.",
   },
 } as const
@@ -98,6 +107,7 @@ export default function ConvocationsPage() {
   const [err, setErr] = useState("")
   const [prev, setPrev] = useState<{ title: string; text: string } | null>(null)
   const [format, setFormat] = useState<"docx" | "pdf">("docx")
+  const [review, setReview] = useState<{ items: ReviewItem[]; i: number; format: "docx" | "pdf" } | null>(null)
   const fileRefs = useRef<Partial<Record<ModelLang, HTMLInputElement | null>>>({})
 
   // sign-in + permission + data
@@ -146,6 +156,23 @@ export default function ConvocationsPage() {
 
   useEffect(() => { lsSet(LS.tokens, JSON.stringify({ p: tokP, t: tokT })) }, [tokP, tokT])
 
+  // Rows set to Arabic get a suggested Arabic name and club straight away (local
+  // rules), then the AI translation replaces it if the person hasn't edited it.
+  useEffect(() => {
+    const need = rows.filter(r => r.lang === "ar" && r.nameAr === undefined)
+    if (!need.length) return
+    setRows(rs => rs.map(r => need.some(n => n.id === r.id) ? { ...r, nameAr: arName(r.name), teamAr: arClub(r.team), arAuto: true } : r))
+    ;(async () => {
+      try {
+        const res = await fetch("/api/translate-names", { method: "POST", headers: { "content-type": "application/json", ...(await authHeaders()) }, body: JSON.stringify({ items: need.map(r => ({ id: r.id, name: r.name, team: r.team })) }) })
+        if (!res.ok) return
+        const j = await res.json()
+        const by = new Map<number, { nameAr: string; teamAr: string }>((j.items || []).map((x: any) => [x.id, x]))
+        setRows(rs => rs.map(r => { const x = by.get(r.id); return x && r.arAuto ? { ...r, nameAr: x.nameAr || r.nameAr, teamAr: x.teamAr || r.teamAr } : r }))
+      } catch { /* the local suggestion stays */ }
+    })()
+  }, [rows])
+
   const upd = (id: number, patch: Partial<Row>) => setRows(rs => rs.map(r => r.id === id ? { ...r, ...patch } : r))
   const applyAll = (l: ModelLang) => { setDefLang(l); lsSet(LS.lang, l); setRows(rs => rs.map(r => ({ ...r, lang: l }))) }
 
@@ -174,19 +201,22 @@ export default function ConvocationsPage() {
 
   const letterDate = (l: ModelLang) =>
     new Intl.DateTimeFormat(l === "ar" ? "ar-TN" : l === "fr" ? "fr-TN" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(new Date())
-  const letterInputFor = (r: Row) => ({ player: r.name.trim(), team: r.team.trim(), lang: r.lang, dateLabel: letterDate(r.lang) })
+  // Arabic letters use the Arabic spelling of the name and club (edited by hand or suggested automatically).
+  const shown = (r: Row) => r.lang === "ar" ? { name: (r.nameAr || r.name).trim(), team: (r.teamAr || r.team).trim() } : { name: r.name.trim(), team: r.team.trim() }
+  const letterInputFor = (r: Row) => ({ player: shown(r).name, team: shown(r).team, lang: r.lang, dateLabel: letterDate(r.lang) })
 
   const fillFor = async (r: Row) => {
     const m = models[r.lang]!
-    const main = [{ find: tokP, value: r.name.trim() }, { find: tokT, value: r.team.trim() }]
+    const sh = shown(r)
+    const main = [{ find: tokP, value: sh.name }, { find: tokT, value: sh.team }]
     // Real models sometimes carry a one-brace typo ("{player}}" instead of
     // "{{player}}"); after the exact markers are filled, retry the
     // single-brace variant so the body sentence is not left with a marker.
     const singleP = tokP.replace(/^\{\{/, "{")
     const singleT = tokT.replace(/^\{\{/, "{")
     const typo = [
-      ...(singleP && singleP !== tokP ? [{ find: singleP, value: r.name.trim() }] : []),
-      ...(singleT && singleT !== tokT ? [{ find: singleT, value: r.team.trim() }] : []),
+      ...(singleP && singleP !== tokP ? [{ find: singleP, value: sh.name }] : []),
+      ...(singleT && singleT !== tokT ? [{ find: singleT, value: sh.team }] : []),
     ]
     return fillDocx(b64ToBytes(m.b64), [...main, ...typo])
   }
@@ -196,53 +226,63 @@ export default function ConvocationsPage() {
     const m = models[r.lang]
     if (m) {
       const f = await fillFor(r)
-      setPrev({ title: `${r.name} · ${r.team}`, text: await docxText(f.bytes) })
+      setPrev({ title: `${shown(r).name} · ${shown(r).team}`, text: await docxText(f.bytes) })
       return
     }
     // No model for this language: preview the built-in letter instead of
     // refusing — it is exactly what will be generated.
-    setPrev({ title: `${r.name} · ${r.team}`, text: convocationLetterLines(letterInputFor(r)).map(l => l.text).join("\n") })
+    setPrev({ title: `${shown(r).name} · ${shown(r).team}`, text: convocationLetterLines(letterInputFor(r)).map(l => l.text).join("\n") })
   }
 
   const generate = async () => {
     setErr(""); setMsg("")
     if (rows.length === 0) return
     if (missingTeam.length) { setErr(`${T.needTeam} ${missingTeam.map(r => r.name || "?").join(", ")}`); return }
-    if (format === "pdf") {
-      // Real PDF file built from the built-in letter — one page per player,
-      // assembled off-screen. No print dialog, no model required.
-      setBusy(true)
-      try {
+    setBusy(true)
+    try {
+      const items: ReviewItem[] = []
+      const used = new Map<string, number>()
+      for (const r of rows) {
+        let base = `Convocation - ${safeFileName(r.name)} - ${safeFileName(r.team)}`
+        const n = (used.get(base) || 0) + 1; used.set(base, n)
+        if (n > 1) base += ` (${n})`
+        const title = `${shown(r).name} · ${shown(r).team}`
+        if (format === "pdf") {
+          items.push({ key: String(r.id), title, fileName: base, text: convocationLetterLines(letterInputFor(r)).map(l => l.text).join("\n") })
+        } else {
+          // Uploaded model for this language wins; otherwise the built-in letter.
+          const bytes = models[r.lang] ? (await fillFor(r)).bytes : await buildConvocationDocx(letterInputFor(r))
+          items.push({ key: String(r.id), title, fileName: `${base}.docx`, text: await docxText(bytes), bytes })
+        }
+      }
+      // Nothing is downloaded yet: the person slides through every letter and approves.
+      setReview({ items, i: 0, format })
+    } catch { setErr(T.genFail) }
+    finally { setBusy(false) }
+  }
+
+  const approveDownload = async () => {
+    if (!review) return
+    setBusy(true); setErr("")
+    try {
+      if (review.format === "pdf") {
         const bytes = await buildConvocationLettersPdf(rows.map(letterInputFor))
         const name = rows.length === 1
           ? `Convocation - ${safeFileName(rows[0].name)} - ${safeFileName(rows[0].team)}.pdf`
           : `Convocations (${rows.length}).pdf`
         download(new Blob([bytes as BlobPart], { type: "application/pdf" }), name)
         setMsg(T.pdfDone)
-      } catch { setErr(T.genFail) }
-      finally { setBusy(false) }
-      return
-    }
-    setBusy(true)
-    try {
-      const files: { name: string; bytes: Uint8Array }[] = []
-      const used = new Map<string, number>()
-      for (const r of rows) {
-        // Uploaded model for this language wins; otherwise the built-in
-        // letter is generated — generation never blocks on a missing model.
-        const bytes = models[r.lang] ? (await fillFor(r)).bytes : await buildConvocationDocx(letterInputFor(r))
-        let base = `Convocation - ${safeFileName(r.name)} - ${safeFileName(r.team)}`
-        const n = (used.get(base) || 0) + 1; used.set(base, n)
-        if (n > 1) base += ` (${n})`
-        files.push({ name: `${base}.docx`, bytes })
+      } else {
+        const files = review.items.map(it => ({ name: it.fileName, bytes: it.bytes! }))
+        if (files.length === 1) download(new Blob([files[0].bytes as BlobPart], { type: DOCX }), files[0].name)
+        else {
+          const zip = new JSZip()
+          for (const f of files) zip.file(f.name, f.bytes)
+          download(await zip.generateAsync({ type: "blob" }), `Convocations (${files.length}).zip`)
+        }
+        setMsg(T.doneN(files.length))
       }
-      if (files.length === 1) download(new Blob([files[0].bytes as BlobPart], { type: DOCX }), files[0].name)
-      else {
-        const zip = new JSZip()
-        for (const f of files) zip.file(f.name, f.bytes)
-        download(await zip.generateAsync({ type: "blob" }), `Convocations (${files.length}).zip`)
-      }
-      setMsg(T.doneN(files.length))
+      setReview(null)
     } catch { setErr(T.genFail) }
     finally { setBusy(false) }
   }
@@ -290,6 +330,12 @@ export default function ConvocationsPage() {
                     <button onClick={() => preview(r)} title={T.preview} aria-label={T.preview} className="p-2.5 rounded-lg bg-[var(--c-panel3)] text-[var(--c-textMid)] hover:text-[var(--c-text)]"><Eye size={15} /></button>
                     <button onClick={() => setRows(rs => rs.filter(x => x.id !== r.id))} title={T.remove} aria-label={T.remove} className="p-2.5 rounded-lg bg-[var(--c-panel3)] text-[var(--c-textMid)] hover:text-[#e3062c]"><X size={15} /></button>
                   </div>
+                  {r.lang === "ar" && (
+                    <div className="md:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-2 pt-1" dir="rtl">
+                      <input aria-label={T.arName} className={field} value={r.nameAr ?? ""} onChange={e => upd(r.id, { nameAr: e.target.value, arAuto: false })} placeholder={T.arName} />
+                      <input aria-label={T.arTeam} className={field} value={r.teamAr ?? ""} onChange={e => upd(r.id, { teamAr: e.target.value, arAuto: false })} placeholder={T.arTeam} />
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -359,10 +405,38 @@ export default function ConvocationsPage() {
             <button onClick={() => setFormat("pdf")} className={`px-3.5 py-2 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all ${format === "pdf" ? "bg-[#e3062c] text-white" : "text-[var(--c-textMid)] hover:text-[var(--c-text)]"}`}>{T.pdf}</button>
           </div>
           <button onClick={generate} disabled={busy || rows.length === 0} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e3062c] text-white text-[12px] font-black uppercase tracking-widest hover:brightness-110 disabled:opacity-50 transition-all">
-            <Download size={15} />{busy ? T.generating : format === "pdf" ? T.pdfBtn : rows.length > 1 ? T.many : T.one}
+            <Download size={15} />{busy ? T.generating : T.generate}
           </button>
         </div>
       </div>
+
+      {review && (() => {
+        const it = review.items[review.i], n = review.items.length
+        const go = (d: number) => setReview(rv => rv ? { ...rv, i: Math.min(n - 1, Math.max(0, rv.i + d)) } : rv)
+        return (
+          <div className="fixed inset-0 z-[500] bg-black/70 flex items-center justify-center p-3 md:p-6" role="dialog" aria-modal="true" aria-label={T.reviewTitle} dir={rtl ? "rtl" : "ltr"}
+            onKeyDown={e => { if (e.key === "ArrowRight") go(rtl ? -1 : 1); if (e.key === "ArrowLeft") go(rtl ? 1 : -1); if (e.key === "Escape") setReview(null) }} tabIndex={-1} ref={el => el?.focus()}>
+            <div className="w-full max-w-[760px] max-h-[92vh] flex flex-col rounded-2xl bg-[var(--c-panel)] border border-[rgba(var(--line-rgb),.3)] overflow-hidden">
+              <div className="flex items-start justify-between gap-3 p-5 pb-3">
+                <div><h2 className="text-[18px] font-[1000] uppercase tracking-tight">{T.reviewTitle}</h2><p className="text-[12px] text-[var(--c-textMid)] mt-1">{T.reviewSub}</p></div>
+                <button onClick={() => setReview(null)} aria-label={T.closePrev} className="p-2 rounded-lg bg-[var(--c-panel3)] text-[var(--c-textMid)] hover:text-[var(--c-text)]"><X size={16} /></button>
+              </div>
+              <div className="flex items-center justify-between gap-3 px-5 pb-3">
+                <button onClick={() => go(-1)} disabled={review.i === 0} aria-label={T.prevL} className="p-2.5 rounded-xl bg-[var(--c-panel3)] disabled:opacity-30"><ChevronLeft size={18} className={rtl ? "rotate-180" : ""} /></button>
+                <div className="text-center min-w-0"><p className="text-[10px] font-black uppercase tracking-widest text-[var(--c-textDim)]">{T.letterOf(review.i + 1, n)}</p><p className="text-[14px] font-[1000] truncate">{it.title}</p></div>
+                <button onClick={() => go(1)} disabled={review.i === n - 1} aria-label={T.nextL} className="p-2.5 rounded-xl bg-[var(--c-panel3)] disabled:opacity-30"><ChevronRight size={18} className={rtl ? "rotate-180" : ""} /></button>
+              </div>
+              <div className="flex-1 overflow-auto mx-5 mb-4 rounded-xl bg-white text-zinc-900 border border-[rgba(var(--line-rgb),.2)] p-6 md:p-8">
+                <pre dir="auto" className="whitespace-pre-wrap text-[13px] leading-relaxed font-sans">{it.text}</pre>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-5">
+                <button onClick={() => setReview(null)} className="px-4 py-2.5 rounded-xl border border-[rgba(var(--line-rgb),.3)] text-[12px] font-black uppercase tracking-wider">{T.backEdit}</button>
+                <button onClick={approveDownload} disabled={busy} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e3062c] text-white text-[12px] font-black uppercase tracking-widest hover:brightness-110 disabled:opacity-50"><Download size={15} />{busy ? T.generating : T.approve}</button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       {prev && (
         <div className="fixed inset-0 z-[400] bg-black/60 flex items-center justify-center p-4" onClick={() => setPrev(null)}>
