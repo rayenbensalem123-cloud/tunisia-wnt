@@ -14,7 +14,7 @@ import { buildConvocationLettersPdf } from "@/lib/convocation-letter-pdf"
 type ModelLang = "ar" | "fr" | "en"
 type Model = { name: string; b64: string }
 type Row = { id: number; name: string; team: string; lang: ModelLang; nameAr?: string; teamAr?: string; arAuto?: boolean }
-type ReviewItem = { key: string; title: string; fileName: string; text: string; bytes?: Uint8Array }
+type ReviewItem = { key: string; title: string; fileName: string; text: string; bytes: Uint8Array }
 
 const SELECTION_KEY = "wnt-conv-selection"
 const LS = { model: (l: ModelLang) => `wnt-conv-model-${l}`, tokens: "wnt-conv-tokens", lang: "wnt-conv-lang" }
@@ -86,6 +86,37 @@ const lsGet = (k: string) => { try { return localStorage.getItem(k) } catch { re
 const lsSet = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* storage full or blocked: models just stay for this visit */ } }
 const download = (blob: Blob, name: string) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }
 const DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+
+/** Renders a .docx exactly like a Word page: white A4 sheet on a grey desk. */
+function PaperPreview({ bytes, fallback }: { bytes: Uint8Array; fallback: string }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let alive = true
+    setFailed(false)
+    ;(async () => {
+      try {
+        const { renderAsync } = await import("docx-preview")
+        if (!alive || !box.current) return
+        box.current.innerHTML = ""
+        await renderAsync(bytes.slice().buffer as ArrayBuffer, box.current, undefined, { className: "docx", inWrapper: true, breakPages: true, ignoreLastRenderedPageBreak: false, useBase64URL: true })
+        if (!alive || !box.current) return
+        // shrink the A4 sheet to fit narrow screens
+        const wrap = box.current.querySelector<HTMLElement>(".docx-wrapper")
+        const sheet = box.current.querySelector<HTMLElement>("section.docx")
+        if (wrap && sheet) { const k = Math.min(1, (box.current.clientWidth - 24) / sheet.offsetWidth); (wrap.style as any).zoom = String(k) }
+      } catch { if (alive) setFailed(true) }
+    })()
+    return () => { alive = false }
+  }, [bytes])
+  return (
+    <div className="flex-1 min-h-0 overflow-auto mx-5 mb-4 rounded-xl bg-[#d4d4d8] border border-[rgba(var(--line-rgb),.2)]">
+      <style>{`.docx-wrapper{background:transparent!important;padding:16px 0!important}.docx-wrapper>section.docx{background:#fff!important;color:#000;box-shadow:0 2px 14px rgba(0,0,0,.28)!important;margin-bottom:12px!important}`}</style>
+      <div ref={box} />
+      {failed && <pre dir="auto" className="m-6 p-8 bg-white text-zinc-900 whitespace-pre-wrap text-[13px] leading-relaxed font-sans">{fallback}</pre>}
+    </div>
+  )
+}
 
 export default function ConvocationsPage() {
   const router = useRouter()
@@ -247,13 +278,10 @@ export default function ConvocationsPage() {
         const n = (used.get(base) || 0) + 1; used.set(base, n)
         if (n > 1) base += ` (${n})`
         const title = `${shown(r).name} · ${shown(r).team}`
-        if (format === "pdf") {
-          items.push({ key: String(r.id), title, fileName: base, text: convocationLetterLines(letterInputFor(r)).map(l => l.text).join("\n") })
-        } else {
-          // Uploaded model for this language wins; otherwise the built-in letter.
-          const bytes = models[r.lang] ? (await fillFor(r)).bytes : await buildConvocationDocx(letterInputFor(r))
-          items.push({ key: String(r.id), title, fileName: `${base}.docx`, text: await docxText(bytes), bytes })
-        }
+        // Uploaded model for this language wins; otherwise the built-in letter. The PDF is
+        // built from the same built-in letter, so the Word page is also its preview.
+        const bytes = format === "docx" && models[r.lang] ? (await fillFor(r)).bytes : await buildConvocationDocx(letterInputFor(r))
+        items.push({ key: String(r.id), title, fileName: format === "pdf" ? base : `${base}.docx`, text: await docxText(bytes), bytes })
       }
       // Nothing is downloaded yet: the person slides through every letter and approves.
       setReview({ items, i: 0, format })
@@ -273,7 +301,7 @@ export default function ConvocationsPage() {
         download(new Blob([bytes as BlobPart], { type: "application/pdf" }), name)
         setMsg(T.pdfDone)
       } else {
-        const files = review.items.map(it => ({ name: it.fileName, bytes: it.bytes! }))
+        const files = review.items.map(it => ({ name: it.fileName, bytes: it.bytes }))
         if (files.length === 1) download(new Blob([files[0].bytes as BlobPart], { type: DOCX }), files[0].name)
         else {
           const zip = new JSZip()
@@ -332,8 +360,9 @@ export default function ConvocationsPage() {
                   </div>
                   {r.lang === "ar" && (
                     <div className="md:col-span-4 grid grid-cols-1 md:grid-cols-2 gap-2 pt-1" dir="rtl">
-                      <input aria-label={T.arName} className={field} value={r.nameAr ?? ""} onChange={e => upd(r.id, { nameAr: e.target.value, arAuto: false })} placeholder={T.arName} />
-                      <input aria-label={T.arTeam} className={field} value={r.teamAr ?? ""} onChange={e => upd(r.id, { teamAr: e.target.value, arAuto: false })} placeholder={T.arTeam} />
+                      {r.arAuto && <p className="md:col-span-2 text-[11px] font-semibold text-amber-500" dir="auto">{T.arHint}</p>}
+                      <input aria-label={T.arName} className={`${field} ${r.arAuto ? "!border-amber-400/70" : ""}`} value={r.nameAr ?? ""} onChange={e => upd(r.id, { nameAr: e.target.value, arAuto: false })} placeholder={T.arName} />
+                      <input aria-label={T.arTeam} className={`${field} ${r.arAuto ? "!border-amber-400/70" : ""}`} value={r.teamAr ?? ""} onChange={e => upd(r.id, { teamAr: e.target.value, arAuto: false })} placeholder={T.arTeam} />
                     </div>
                   )}
                 </div>
@@ -416,7 +445,7 @@ export default function ConvocationsPage() {
         return (
           <div className="fixed inset-0 z-[500] bg-black/70 flex items-center justify-center p-3 md:p-6" role="dialog" aria-modal="true" aria-label={T.reviewTitle} dir={rtl ? "rtl" : "ltr"}
             onKeyDown={e => { if (e.key === "ArrowRight") go(rtl ? -1 : 1); if (e.key === "ArrowLeft") go(rtl ? 1 : -1); if (e.key === "Escape") setReview(null) }} tabIndex={-1} ref={el => el?.focus()}>
-            <div className="w-full max-w-[760px] max-h-[92vh] flex flex-col rounded-2xl bg-[var(--c-panel)] border border-[rgba(var(--line-rgb),.3)] overflow-hidden">
+            <div className="w-full max-w-[920px] max-h-[94vh] flex flex-col rounded-2xl bg-[var(--c-panel)] border border-[rgba(var(--line-rgb),.3)] overflow-hidden">
               <div className="flex items-start justify-between gap-3 p-5 pb-3">
                 <div><h2 className="text-[18px] font-[1000] uppercase tracking-tight">{T.reviewTitle}</h2><p className="text-[12px] text-[var(--c-textMid)] mt-1">{T.reviewSub}</p></div>
                 <button onClick={() => setReview(null)} aria-label={T.closePrev} className="p-2 rounded-lg bg-[var(--c-panel3)] text-[var(--c-textMid)] hover:text-[var(--c-text)]"><X size={16} /></button>
@@ -426,9 +455,7 @@ export default function ConvocationsPage() {
                 <div className="text-center min-w-0"><p className="text-[10px] font-black uppercase tracking-widest text-[var(--c-textDim)]">{T.letterOf(review.i + 1, n)}</p><p className="text-[14px] font-[1000] truncate">{it.title}</p></div>
                 <button onClick={() => go(1)} disabled={review.i === n - 1} aria-label={T.nextL} className="p-2.5 rounded-xl bg-[var(--c-panel3)] disabled:opacity-30"><ChevronRight size={18} className={rtl ? "rotate-180" : ""} /></button>
               </div>
-              <div className="flex-1 overflow-auto mx-5 mb-4 rounded-xl bg-white text-zinc-900 border border-[rgba(var(--line-rgb),.2)] p-6 md:p-8">
-                <pre dir="auto" className="whitespace-pre-wrap text-[13px] leading-relaxed font-sans">{it.text}</pre>
-              </div>
+              <PaperPreview bytes={it.bytes} fallback={it.text} />
               <div className="flex flex-wrap items-center justify-between gap-3 px-5 pb-5">
                 <button onClick={() => setReview(null)} className="px-4 py-2.5 rounded-xl border border-[rgba(var(--line-rgb),.3)] text-[12px] font-black uppercase tracking-wider">{T.backEdit}</button>
                 <button onClick={approveDownload} disabled={busy} className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e3062c] text-white text-[12px] font-black uppercase tracking-widest hover:brightness-110 disabled:opacity-50"><Download size={15} />{busy ? T.generating : T.approve}</button>

@@ -20,12 +20,23 @@ const WORDS: Record<string, string> = {
   mohamed: "محمد", ahmed: "أحمد", slimani: "سليماني", belhaj: "بلحاج", haj: "حاج", chérif: "الشريف", cherif: "الشريف",
 }
 
+// Clubs marked (v) were checked against Arabic Wikipedia pages; the others are the usual Tunisian spelling.
 const CLUBS: Record<string, string> = {
+  "bh": "الجمعية الرياضية لبنك الإسكان", /* (v) AS Banque de l'Habitat */
+  "as bh": "الجمعية الرياضية لبنك الإسكان", "bh bank": "الجمعية الرياضية لبنك الإسكان", "as banque de l habitat": "الجمعية الرياضية لبنك الإسكان",
+  "asf sousse": "الجمعية الرياضية النسائية بسوسة", /* (v) */ "as feminine de sousse": "الجمعية الرياضية النسائية بسوسة",
+  "bou haj la": "الجمعية الرياضية النسائية ببوحجلة", "bouhajla": "الجمعية الرياضية النسائية ببوحجلة", "asf bouhajla": "الجمعية الرياضية النسائية ببوحجلة", /* (v) */
+  "jawhra sfax": "الجوهرة الرياضية النسائية بصفاقس", "jawhara sfax": "الجوهرة الرياضية النسائية بصفاقس", /* (v) */
+  "ust": "الاتحاد الرياضي التونسي", "us tunisienne": "الاتحاد الرياضي التونسي",
+  "jsk": "شبيبة القيروان", "js kairouan": "شبيبة القيروان", "ans tatouine": "الجمعية الرياضية النسائية بتطاوين",
+  "ogc nice": "أو جي سي نيس", "ogc nice france": "أو جي سي نيس", "stade malherbe de caen": "ستاد مالهيرب كان", "fc dijon": "ديجون", "fc groningen": "خرونينغن",
+  "grenoble foot": "غرونوبل فوت", "as saint etienne feminines": "سانت إتيان", "stade briochin": "ستاد بريوشان", "yverdon sport": "إيفردون سبورت", "sgs essen": "إس جي إس إيسن",
+  "fa marseille": "إف إيه مرسيليا", "monaco united": "موناكو يونايتد", "as canne": "أيه إس كان",
   "club africain": "النادي الإفريقي", "esperance": "الترجي الرياضي", "esperance sportive de tunis": "الترجي الرياضي التونسي", "est": "الترجي الرياضي التونسي",
   "etoile sportive du sahel": "النجم الرياضي الساحلي", "ess": "النجم الرياضي الساحلي", "etoile du sahel": "النجم الرياضي الساحلي",
   "club sportif sfaxien": "النادي الصفاقسي", "css": "النادي الصفاقسي", "cs sfaxien": "النادي الصفاقسي", "stade tunisien": "الملعب التونسي", "st": "الملعب التونسي",
   "us monastir": "الاتحاد الرياضي المنستيري", "union sportive monastirienne": "الاتحاد الرياضي المنستيري", "asm": "الاتحاد الرياضي المنستيري",
-  "as marsa": "الجمعية الرياضية بالمرسى", "as banlieue": "الجمعية الرياضية للضاحية الجنوبية", "bh": "البنزرتي حمام الشط", "us ben guerdane": "الاتحاد الرياضي ببن قردان",
+  "as marsa": "الجمعية الرياضية بالمرسى", "as banlieue": "الجمعية الرياضية للضاحية الجنوبية", "us ben guerdane": "الاتحاد الرياضي ببن قردان",
   "cs hammam lif": "النادي الرياضي بحمام الأنف", "as djerba": "الجمعية الرياضية بجربة", "ca bizertin": "النادي البنزرتي", "club athletique bizertin": "النادي البنزرتي",
   "es sahel": "النجم الرياضي الساحلي", "es tunis": "الترجي الرياضي التونسي",
 }
