@@ -10,6 +10,7 @@ const t = (name: string, fn: () => void | Promise<void>) => Promise.resolve(fn()
 const run = (s: string) => `<w:r><w:t>${s}</w:t></w:r>`
 const para = (...runs: string[]) => `<w:p>${runs.join("")}</w:p>`
 
+async function main() {
 await t("fills a marker that Word split across several runs", () => {
   const xml = para(run("Dear {{pla"), run("yer}}, club "), run("{{te"), run("am}}"))
   const r = fillPartXml(xml, [{ find: "{{player}}", value: "Sarra" }, { find: "{{team}}", value: "BH" }])
@@ -60,4 +61,6 @@ await t("transliterates names: known words use the dictionary, others get Arabic
   assert.equal(arName(""), "")
 })
 
-console.log(`${n} tests passed`)
+  console.log(`${n} tests passed`)
+}
+main().catch(e => { console.error(e); process.exit(1) })
