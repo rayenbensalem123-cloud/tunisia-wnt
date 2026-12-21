@@ -53,3 +53,6 @@ jobs:
 
       - name: Eligibility + passport rules
         run: npm run test:eligibility
+
+      - name: Convocation tests
+        run: node --import ./scripts/register-alias-loader.mjs scripts/convocation.test.ts

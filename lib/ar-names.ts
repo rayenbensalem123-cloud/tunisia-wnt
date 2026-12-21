@@ -41,6 +41,8 @@ const CLUBS: Record<string, string> = {
   "es sahel": "النجم الرياضي الساحلي", "es tunis": "الترجي الرياضي التونسي",
 }
 
+const CLUBS_NOSPACE: Record<string, string> = Object.fromEntries(Object.entries(CLUBS).map(([k, v]) => [k.replace(/ /g, ""), v]))
+
 const DIG: [string, string][] = [["ch", "ش"], ["kh", "خ"], ["gh", "غ"], ["dh", "ذ"], ["th", "ث"], ["sh", "ش"], ["ph", "ف"], ["dj", "ج"], ["ou", "و"], ["oo", "و"], ["ss", "س"], ["tt", "ت"], ["ll", "ل"], ["mm", "م"], ["nn", "ن"], ["rr", "ر"], ["ee", "ي"], ["ai", "ي"], ["ei", "ي"]]
 const SINGLE: Record<string, string> = { b: "ب", c: "ك", d: "د", f: "ف", g: "ق", h: "ه", j: "ج", k: "ك", l: "ل", m: "م", n: "ن", p: "ب", q: "ق", r: "ر", s: "س", t: "ت", v: "ف", w: "و", x: "كس", z: "ز" }
 
@@ -81,6 +83,6 @@ export function arName(name: string): string {
 export function arClub(team: string): string {
   const s = strip(team)
   if (!s) return ""
-  if (CLUBS[s]) return CLUBS[s]
-  return arName(team)
+  // match ignoring spaces, so "BO U HAJ LA", "Bou Hajla" and "Bouhajla" are the same club
+  return CLUBS[s] ?? CLUBS_NOSPACE[s.replace(/ /g, "")] ?? arName(team)
 }
