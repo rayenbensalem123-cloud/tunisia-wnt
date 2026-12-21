@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireActiveUser, can, safeError } from '@/lib/api-auth'
 import { checkRateLimit } from '@/lib/rate-limit'
 import { sanitizeCv, type CvRole } from '@/lib/cv-extract'
+import { askClaudeTool, fileBlock } from '@/lib/anthropic-tool'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -87,37 +88,13 @@ export async function POST(req: Request) {
     const kind = sniff(bytes)
     if (!kind) return NextResponse.json({ error: 'Please upload a PDF or an image (PNG, JPG, WEBP) of the CV' }, { status: 415 })
 
-    const data = Buffer.from(bytes).toString('base64')
-    const block = kind.kind === 'document'
-      ? { type: 'document', source: { type: 'base64', media_type: kind.media, data } }
-      : { type: 'image', source: { type: 'base64', media_type: kind.media, data } }
-
-    const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), 55_000)
-    let upstream: Response
-    try {
-      upstream = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        signal: ctrl.signal,
-        headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({
-          model: MODEL, max_tokens: 3000,
-          tools: [TOOL], tool_choice: { type: 'tool', name: TOOL.name },
-          messages: [{ role: 'user', content: [block, { type: 'text', text: INSTRUCTIONS }] }],
-        }),
-      })
-    } finally {
-      clearTimeout(timer)
-    }
-    if (!upstream.ok) {
-      console.error('parse-cv upstream', upstream.status)
+    const res = await askClaudeTool({ tool: TOOL, label: 'parse-cv', model: MODEL, maxTokens: 3000, content: [fileBlock(bytes, kind), { type: 'text', text: INSTRUCTIONS }] })
+    if (!res.ok && res.reason === 'upstream') {
       return NextResponse.json({ error: 'The CV reader is unavailable right now. Please try again, or fill the card in by hand.' }, { status: 502 })
     }
-    const json: any = await upstream.json()
-    const tool = (json?.content || []).find((c: any) => c?.type === 'tool_use' && c?.name === TOOL.name)
-    if (!tool) return NextResponse.json({ error: 'Could not read details from this CV' }, { status: 422 })
+    if (!res.ok) return NextResponse.json({ error: 'Could not read details from this CV' }, { status: 422 })
 
-    return NextResponse.json(sanitizeCv(tool.input, role))
+    return NextResponse.json(sanitizeCv(res.input, role))
   } catch (e) {
     return NextResponse.json({ error: safeError(e) }, { status: 500 })
   }
