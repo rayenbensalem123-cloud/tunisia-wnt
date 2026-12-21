@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { requireActiveUser, can, safeError } from '@/lib/api-auth'
 import { checkRateLimit } from '@/lib/rate-limit'
+import { askClaudeTool } from '@/lib/anthropic-tool'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -43,24 +44,12 @@ export async function POST(req: Request) {
       .filter((x: any) => Number.isFinite(x.id))
     if (!input.length) return NextResponse.json({ items: [] })
 
-    const ctrl = new AbortController()
-    const timer = setTimeout(() => ctrl.abort(), 50_000)
-    let up: Response
-    try {
-      up = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST', signal: ctrl.signal,
-        headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({
-          model: MODEL, max_tokens: 3000,
-          tools: [TOOL], tool_choice: { type: 'tool', name: TOOL.name },
-          messages: [{ role: 'user', content: 'These are Tunisian women football players and their clubs, written in Latin letters (French spelling). For each, give the Arabic spelling as used in official Tunisian documents (names transliterated the usual Tunisian way; clubs by their official Arabic name, e.g. Club Africain = النادي الإفريقي). Return every id. Keep the Arabic short and exact, no extra words.\n\n' + JSON.stringify(input) }],
-        }),
-      })
-    } finally { clearTimeout(timer) }
-    if (!up.ok) return NextResponse.json({ error: 'unavailable' }, { status: 502 })
-    const json: any = await up.json()
-    const tool = (json?.content || []).find((c: any) => c?.type === 'tool_use' && c?.name === TOOL.name)
-    const items = (Array.isArray(tool?.input?.items) ? tool.input.items : [])
+    const res = await askClaudeTool({
+      tool: TOOL, label: 'translate-names', model: MODEL, maxTokens: 3000, timeoutMs: 50_000,
+      content: 'These are Tunisian women football players and their clubs, written in Latin letters (French spelling). For each, give the Arabic spelling as used in official Tunisian documents (names transliterated the usual Tunisian way; clubs by their official Arabic name, e.g. Club Africain = النادي الإفريقي). Return every id. Keep the Arabic short and exact, no extra words.\n\n' + JSON.stringify(input),
+    })
+    if (!res.ok) return NextResponse.json({ error: 'unavailable' }, { status: 502 })
+    const items = (Array.isArray(res.input?.items) ? res.input.items : [])
       .map((x: any) => ({ id: Number(x?.id), nameAr: typeof x?.nameAr === 'string' ? x.nameAr.trim() : '', teamAr: typeof x?.teamAr === 'string' ? x.teamAr.trim() : '' }))
       .filter((x: any) => Number.isFinite(x.id) && x.nameAr)
     return NextResponse.json({ items })
