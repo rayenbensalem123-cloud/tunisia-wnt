@@ -2,7 +2,7 @@
 import React, { useState, useMemo, useEffect, useRef } from "react"
 import dynamic from "next/dynamic"
 import { useRouter } from "next/navigation"
-import { Plus, X, User, Search, Edit3, Camera, Check, LogOut, Trash2, ClipboardCheck, Award, ShieldCheck, Briefcase, BriefcaseBusiness, ChevronRight, AlertTriangle, Ban, BookOpen, Users, Calendar, ChevronUp, ChevronDown, ChevronLeft, Globe, MapPin, Bell, Key, Activity, Newspaper, IdCard, ListChecks, Download, View, CalendarRange, Gamepad2, Video, Mail, FileText, Upload, Play } from "lucide-react"
+import { Plus, X, User, Search, Edit3, Camera, Check, LogOut, Trash2, ClipboardCheck, Award, ShieldCheck, Briefcase, BriefcaseBusiness, ChevronRight, AlertTriangle, Ban, BookOpen, Users, Calendar, ChevronUp, ChevronDown, ChevronLeft, Globe, MapPin, Bell, Key, Activity, Newspaper, IdCard, ListChecks, Download, View, CalendarRange, Gamepad2, Video, Mail, FileText, Upload, Play , Trophy} from "lucide-react"
 import { openStored } from "@/components/stored-file"
 import { useTranslate, uiLocale } from "@/lib/language-context"
 import { posLabel, posTagLabel, competitionLabel, type Translations } from "@/lib/translations"
@@ -1768,6 +1768,9 @@ export default function EliteSquadApp() {
               </button>}
               <button onClick={()=>setStagesOpen(true)} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
                 <CalendarRange size={14} className="text-[#a9822e]"/>{tr.common.camps}
+              </button>
+              <button onClick={()=>router.push("/fifa-ranking")} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
+                <Trophy size={14} className="text-[#a9822e]"/>{lang==="ar"?"تصنيف فيفا":lang==="fr"?"Classement FIFA":"FIFA Ranking"}
               </button>
               {(canManageUsers||p.convocation)&&<button onClick={()=>router.push("/convocations")} className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[12px] font-black uppercase tracking-wider text-zinc-600 hover:bg-[#fdf8ee] hover:text-zinc-900 transition-all text-left">
                 <FileText size={14} className="text-[#a9822e]"/>{lang==="ar"?"رسائل الاستدعاء":"Convocations"}
