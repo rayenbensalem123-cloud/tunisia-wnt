@@ -16,7 +16,7 @@ const RETRY_AFTER_MS = 3 * 3600_000      // after a failed attempt, wait before 
 
 const view = (r: any, extra: Record<string, unknown> = {}) => {
   const place = r?.rows?.length ? ourPlace(r.rows as RankRow[]) : null
-  return { place, date: r?.ranking_date ?? null, source: r?.source ?? null, fetchedAt: r?.fetched_at ?? null, error: r?.last_error ?? null, ...extra }
+  return { place, table: r?.rows?.length ? (r.rows as RankRow[]).map(x => ({ rank: x.rank, team: x.team, points: x.points })) : [], date: r?.ranking_date ?? null, source: r?.source ?? null, fetchedAt: r?.fetched_at ?? null, error: r?.last_error ?? null, ...extra }
 }
 
 type Row = { rows: RankRow[]; ranking_date: string | null; source: string | null; fetched_at: string | null; last_attempt: string | null; last_error: string | null }
