@@ -94,3 +94,33 @@ export function ourPlace(rows: RankRow[], n = 5, team = OUR_TEAM): OurPlace | nu
 export function looksComplete(rows: RankRow[]): boolean {
   return rows.length >= 150 && rows.some(r => r.team === OUR_TEAM) && rows[0].rank <= 3
 }
+
+/** How much a match counts: friendlies are the baseline, qualifiers and finals weigh more. */
+export function importanceOf(competition: string | null | undefined): { value: number; label: 'friendly' | 'qualifier' | 'final' } {
+  const c = (competition || '').toLowerCase()
+  if (/qualif|éliminat|تصفي/.test(c)) return { value: 25, label: 'qualifier' }
+  if (/friendly|amical|ودي/.test(c) || !c.trim()) return { value: 10, label: 'friendly' }
+  return { value: 35, label: 'final' }
+}
+
+const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '')
+export function findTeam(rows: RankRow[], name: string | null | undefined): RankRow | null {
+  const n = norm(name || '')
+  if (!n) return null
+  return rows.find(r => norm(r.team) === n) ?? rows.find(r => norm(r.team).includes(n) || n.includes(norm(r.team))) ?? null
+}
+
+export interface NextEstimate { win: number; draw: number; loss: number; winRank: number; importance: number }
+/**
+ * ESTIMATE of the points a result is worth, using the standard Elo form FIFA uses
+ * (P = Pbefore + I x (W - We), We = 1 / (10^(-dr/600) + 1)). FIFA's women's page does not
+ * publish its exact constants, so the official figure can differ by a few points.
+ */
+export function estimateNext(rows: RankRow[], us: RankRow, opp: RankRow, importance: number): NextEstimate {
+  const we = 1 / (Math.pow(10, -(us.points - opp.points) / 600) + 1)
+  const d = (w: number) => Math.round(importance * (w - we) * 100) / 100
+  const win = d(1)
+  const after = us.points + win
+  const winRank = 1 + rows.filter(r => r.team !== us.team && r.points > after).length
+  return { win, draw: d(0.5), loss: d(0), winRank, importance }
+}

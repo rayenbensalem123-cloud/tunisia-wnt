@@ -40,3 +40,14 @@ t('also gives the 5 above/below among African teams', () => {
 t('a partial or changed page is not trusted', () => assert.equal(looksComplete(parseRanking(html)), false))
 t('returns null when we are not in the table', () => assert.equal(ourPlace(parseRanking('1 Spain 2,090.00 UEFA')), null))
 console.log('fifa ranking tests passed')
+
+{
+  const { estimateNext, findTeam, importanceOf } = await import('../lib/fifa-ranking.ts')
+  const rows = [{ rank: 1, team: 'A', points: 1500 }, { rank: 2, team: 'Tunisia', points: 1200 }, { rank: 3, team: 'Jordan', points: 1200 }, { rank: 4, team: 'D', points: 1100 }]
+  const e = estimateNext(rows, rows[1], rows[2], 10)
+  assert.equal(e.win, 5); assert.equal(e.loss, -5); assert.equal(e.draw, 0)   // equal teams: even odds
+  assert.equal(e.winRank, 2)                                                  // 1205 passes nobody but stays behind A
+  assert.equal(findTeam(rows, ' jordan ')?.team, 'Jordan')
+  assert.equal(importanceOf('Friendly').value, 10); assert.equal(importanceOf('AFCON qualifiers').value, 25); assert.equal(importanceOf('Cup').value, 35)
+  console.log('ok next-match estimate')
+}

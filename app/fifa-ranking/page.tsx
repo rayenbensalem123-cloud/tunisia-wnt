@@ -4,22 +4,22 @@ import { useRouter } from "next/navigation"
 import { ArrowLeft, RefreshCw } from "lucide-react"
 import { CountryFlag } from "@/components/country-flag"
 import { useTranslate } from "@/lib/language-context"
-import { fetchMyProfile } from "@/lib/app-data"
+import { fetchMyProfile, fetchMatches } from "@/lib/app-data"
 import { authHeaders } from "@/lib/auth-headers"
-import type { OurPlace } from "@/lib/fifa-ranking"
+import { estimateNext, findTeam, importanceOf, type OurPlace, type RankRow } from "@/lib/fifa-ranking"
 
-type Payload = { place: OurPlace | null; date: string | null; source: string | null; fetchedAt: string | null; error: string | null; canPaste?: boolean }
+type Payload = { place: OurPlace | null; table?: RankRow[]; date: string | null; source: string | null; fetchedAt: string | null; error: string | null; canPaste?: boolean }
 
 const S = {
-  en: { back: "Back to the platform", title: "FIFA women's world ranking", world: "World rank", africa: "Africa (CAF) rank", points: "Points", of: "of", around: "Our place in the table",
+  en: { nextMatch: "Next match", ifWin: "If we win", ifDraw: "If we draw", ifLose: "If we lose", estimate: "Estimate · FIFA does not publish the exact women's formula", notRanked: "is not in the saved table, so points cannot be estimated.", wouldBe: "would be", back: "Back to the platform", title: "FIFA women's world ranking", world: "World rank", africa: "Africa (CAF) rank", points: "Points", of: "of", around: "Our place in the table",
     team: "Team", rank: "Rank", updated: "FIFA ranking of", source: "Source", loading: "Loading the ranking…", none: "The ranking is not available yet. An admin can paste the table below.",
     stale: "The automatic update could not read the source. Showing the last saved ranking.", paste: "Paste the table (admin)", pasteHint: "Copy the full women's ranking table from any ranking page and paste it here.",
     save: "Save ranking", saving: "Saving…", saved: "Ranking updated.", us: "Us", worldTab: "World", africaTab: "Africa", gap: "pts", toPass: "to pass", ahead: "ahead of", ofTeams: "teams in Africa", ranking: "Ranking" },
-  fr: { back: "Retour à la plateforme", title: "Classement mondial FIFA féminin", world: "Rang mondial", africa: "Rang Afrique (CAF)", points: "Points", of: "sur", around: "Notre place dans le classement",
+  fr: { nextMatch: "Prochain match", ifWin: "Si on gagne", ifDraw: "Si on fait match nul", ifLose: "Si on perd", estimate: "Estimation · la FIFA ne publie pas la formule exacte du classement féminin", notRanked: "n’est pas dans le tableau enregistré, impossible d’estimer les points.", wouldBe: "serait", back: "Retour à la plateforme", title: "Classement mondial FIFA féminin", world: "Rang mondial", africa: "Rang Afrique (CAF)", points: "Points", of: "sur", around: "Notre place dans le classement",
     team: "Équipe", rank: "Rang", updated: "Classement FIFA du", source: "Source", loading: "Chargement du classement…", none: "Le classement n’est pas encore disponible. Un admin peut coller le tableau ci-dessous.",
     stale: "La mise à jour automatique n’a pas pu lire la source. Dernier classement enregistré affiché.", paste: "Coller le tableau (admin)", pasteHint: "Copiez le tableau complet du classement féminin depuis une page de classement et collez-le ici.",
     save: "Enregistrer le classement", saving: "Enregistrement…", saved: "Classement mis à jour.", us: "Nous", worldTab: "Monde", africaTab: "Afrique", gap: "pts", toPass: "pour dépasser", ahead: "devant", ofTeams: "équipes en Afrique", ranking: "Classement" },
-  ar: { back: "العودة إلى المنصة", title: "تصنيف فيفا العالمي للسيدات", world: "المركز العالمي", africa: "المركز في أفريقيا (CAF)", points: "النقاط", of: "من", around: "مكاننا في الجدول",
+  ar: { nextMatch: "المباراة القادمة", ifWin: "إذا فزنا", ifDraw: "إذا تعادلنا", ifLose: "إذا خسرنا", estimate: "تقدير · لا ينشر فيفا الصيغة الدقيقة لتصنيف السيدات", notRanked: "غير موجود في الجدول المحفوظ، لا يمكن تقدير النقاط.", wouldBe: "سيكون", back: "العودة إلى المنصة", title: "تصنيف فيفا العالمي للسيدات", world: "المركز العالمي", africa: "المركز في أفريقيا (CAF)", points: "النقاط", of: "من", around: "مكاننا في الجدول",
     team: "المنتخب", rank: "المركز", updated: "تصنيف فيفا بتاريخ", source: "المصدر", loading: "جاري تحميل التصنيف…", none: "التصنيف غير متوفر بعد. يمكن للمسؤول لصق الجدول أدناه.",
     stale: "تعذّر على التحديث التلقائي قراءة المصدر. يتم عرض آخر تصنيف محفوظ.", paste: "لصق الجدول (مسؤول)", pasteHint: "انسخ جدول تصنيف السيدات كاملاً من أي صفحة تصنيف والصقه هنا.",
     save: "حفظ التصنيف", saving: "جاري الحفظ…", saved: "تم تحديث التصنيف.", us: "نحن", worldTab: "العالم", africaTab: "أفريقيا", gap: "نقطة", toPass: "لتجاوز", ahead: "متقدمون على", ofTeams: "منتخباً في أفريقيا", ranking: "التصنيف" },
@@ -54,6 +54,7 @@ export default function FifaRankingPage() {
   const [msg, setMsg] = useState("")
   const [tab, setTab] = useState<"world" | "africa">("world")
   const rowRef = useRef<HTMLDivElement>(null)
+  const [next, setNext] = useState<{ opponent: string; date: string; competition: string } | null>(null)
 
   const load = useCallback(async () => {
     const res = await fetch("/api/fifa-ranking", { headers: await authHeaders() })
@@ -65,6 +66,12 @@ export default function FifaRankingPage() {
       const prof = await fetchMyProfile()
       if (!prof) { router.replace("/"); return }
       load()
+      try {
+        const today = new Date().toLocaleDateString("en-CA")
+        const up = (await fetchMatches()).filter((m: any) => m.date && m.date >= today && !m.result && (!m.teamCategory || m.teamCategory === "SENIORS"))
+          .sort((a: any, b: any) => a.date.localeCompare(b.date))[0]
+        if (up) setNext({ opponent: up.opponent || "", date: up.date, competition: up.competition || "" })
+      } catch { /* the card is optional */ }
     })()
   }, [router, load])
 
@@ -88,6 +95,9 @@ export default function FifaRankingPage() {
   const usIdx = lines.findIndex(l => l.us)
   const above = place && place.above.length ? place.above[place.above.length - 1] : null
   const usPts = place?.us.points ?? 0
+  const opp = next && data?.table ? findTeam(data.table, next.opponent) : null
+  const imp = importanceOf(next?.competition)
+  const est = place && opp && data?.table ? estimateNext(data.table, place.us, opp, imp.value) : null
 
   useEffect(() => { rowRef.current?.scrollIntoView({ block: "nearest" }) }, [tab, place])
 
@@ -135,6 +145,33 @@ export default function FifaRankingPage() {
               {above && <div className="rounded-xl bg-black/25 px-4 py-2.5"><p className="text-[10px] uppercase tracking-[.16em] text-white/60">{above.team} · {T.toPass}</p><p className="text-[22px] font-bold tabular-nums text-[#f6c744]" style={display}>{(above.points - usPts + 0.01).toFixed(2)} <span className="text-[12px] text-white/60">{T.gap}</span></p></div>}
             </div>
           </section>
+
+          {/* Next scheduled match: what a result is worth */}
+          {next && (
+            <section className="mt-4 rounded-[22px] border border-[rgba(var(--line-rgb),.2)] bg-[var(--c-panel)] p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#f6c744]" style={display}>{T.nextMatch}</p>
+                <span className="text-[11px] text-[var(--c-textDim)]">{fmtDate(next.date, lang)}{next.competition ? ` · ${next.competition}` : ""}</span>
+              </div>
+              <div className="mt-2 flex items-center gap-2.5">
+                {opp && <CountryFlag name={opp.team} />}
+                <span className="text-[18px] font-bold uppercase italic" style={display}>{place.us.team} – {opp?.team ?? next.opponent}</span>
+                {opp && <span className="text-[12px] text-[var(--c-textMid)] ms-auto">#{opp.rank} · {opp.points.toFixed(2)}</span>}
+              </div>
+              {est ? (
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {([["win", T.ifWin, est.win, "text-emerald-400"], ["draw", T.ifDraw, est.draw, "text-[var(--c-textMid)]"], ["loss", T.ifLose, est.loss, "text-rose-400"]] as const).map(([k, label, v, cls]) => (
+                    <div key={k} className="rounded-xl bg-[var(--c-panel3)] px-3 py-2.5">
+                      <p className="text-[10px] uppercase tracking-[.12em] text-[var(--c-textDim)]">{label}</p>
+                      <p className={`text-[22px] font-bold tabular-nums ${cls}`} style={display}>{v > 0 ? "+" : v < 0 ? "−" : ""}{Math.abs(v).toFixed(2)}</p>
+                      <p className="text-[11px] tabular-nums text-[var(--c-textMid)]">{(usPts + v).toFixed(2)}{k === "win" ? ` · #${est.winRank}` : ""}</p>
+                    </div>
+                  ))}
+                </div>
+              ) : <p className="mt-3 text-[12px] text-[var(--c-textMid)]">{next.opponent} {T.notRanked}</p>}
+              {est && <p className="mt-2.5 text-[11px] text-[var(--c-textDim)]">{T.estimate}</p>}
+            </section>
+          )}
 
           {/* World / Africa */}
           <div className="relative mt-6 inline-grid grid-cols-2 p-1 rounded-2xl bg-[var(--c-panel3)] border border-[rgba(var(--line-rgb),.2)]" role="tablist" aria-label={T.ranking}>
