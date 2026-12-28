@@ -15,11 +15,11 @@ const S = {
     team: "Team", rank: "Rank", updated: "FIFA ranking of", source: "Source", loading: "Loading the ranking…", none: "The ranking is not available yet. An admin can paste the table below.",
     stale: "The automatic update could not read the source. Showing the last saved ranking.", paste: "Paste the table (admin)", pasteHint: "Copy the full women's ranking table from any ranking page and paste it here.",
     save: "Save ranking", saving: "Saving…", saved: "Ranking updated.", us: "Us", worldTab: "World", africaTab: "Africa", gap: "pts", toPass: "to pass", ahead: "ahead of", ofTeams: "teams in Africa", ranking: "Ranking" },
-  fr: { nextMatch: "Prochain match", ifWin: "Si on gagne", ifDraw: "Si on fait match nul", ifLose: "Si on perd", estimate: "Estimation · la FIFA ne publie pas la formule exacte du classement féminin", notRanked: "n’est pas dans le tableau enregistré, impossible d’estimer les points.", wouldBe: "serait", back: "Retour à la plateforme", title: "Classement mondial FIFA féminin", world: "Rang mondial", africa: "Rang Afrique (CAF)", points: "Points", of: "sur", around: "Notre place dans le classement",
+  fr: { nextMatch: "Prochain match", ifWin: "Si on gagne", ifDraw: "Si on fait match nul", ifLose: "Si on perd", estimate: "Estimation · les buts comptent aussi, une courte victoire vaut un peu moins", notRanked: "n’est pas dans le tableau enregistré, impossible d’estimer les points.", wouldBe: "serait", back: "Retour à la plateforme", title: "Classement mondial FIFA féminin", world: "Rang mondial", africa: "Rang Afrique (CAF)", points: "Points", of: "sur", around: "Notre place dans le classement",
     team: "Équipe", rank: "Rang", updated: "Classement FIFA du", source: "Source", loading: "Chargement du classement…", none: "Le classement n’est pas encore disponible. Un admin peut coller le tableau ci-dessous.",
     stale: "La mise à jour automatique n’a pas pu lire la source. Dernier classement enregistré affiché.", paste: "Coller le tableau (admin)", pasteHint: "Copiez le tableau complet du classement féminin depuis une page de classement et collez-le ici.",
     save: "Enregistrer le classement", saving: "Enregistrement…", saved: "Classement mis à jour.", us: "Nous", worldTab: "Monde", africaTab: "Afrique", gap: "pts", toPass: "pour dépasser", ahead: "devant", ofTeams: "équipes en Afrique", ranking: "Classement" },
-  ar: { nextMatch: "المباراة القادمة", ifWin: "إذا فزنا", ifDraw: "إذا تعادلنا", ifLose: "إذا خسرنا", estimate: "تقدير · لا ينشر فيفا الصيغة الدقيقة لتصنيف السيدات", notRanked: "غير موجود في الجدول المحفوظ، لا يمكن تقدير النقاط.", wouldBe: "سيكون", back: "العودة إلى المنصة", title: "تصنيف فيفا العالمي للسيدات", world: "المركز العالمي", africa: "المركز في أفريقيا (CAF)", points: "النقاط", of: "من", around: "مكاننا في الجدول",
+  ar: { nextMatch: "المباراة القادمة", ifWin: "إذا فزنا", ifDraw: "إذا تعادلنا", ifLose: "إذا خسرنا", estimate: "تقدير · الأهداف تُحتسب أيضاً، لذا فالفوز بفارق ضئيل أقل قليلاً", notRanked: "غير موجود في الجدول المحفوظ، لا يمكن تقدير النقاط.", wouldBe: "سيكون", back: "العودة إلى المنصة", title: "تصنيف فيفا العالمي للسيدات", world: "المركز العالمي", africa: "المركز في أفريقيا (CAF)", points: "النقاط", of: "من", around: "مكاننا في الجدول",
     team: "المنتخب", rank: "المركز", updated: "تصنيف فيفا بتاريخ", source: "المصدر", loading: "جاري تحميل التصنيف…", none: "التصنيف غير متوفر بعد. يمكن للمسؤول لصق الجدول أدناه.",
     stale: "تعذّر على التحديث التلقائي قراءة المصدر. يتم عرض آخر تصنيف محفوظ.", paste: "لصق الجدول (مسؤول)", pasteHint: "انسخ جدول تصنيف السيدات كاملاً من أي صفحة تصنيف والصقه هنا.",
     save: "حفظ التصنيف", saving: "جاري الحفظ…", saved: "تم تحديث التصنيف.", us: "نحن", worldTab: "العالم", africaTab: "أفريقيا", gap: "نقطة", toPass: "لتجاوز", ahead: "متقدمون على", ofTeams: "منتخباً في أفريقيا", ranking: "التصنيف" },
@@ -54,7 +54,7 @@ export default function FifaRankingPage() {
   const [msg, setMsg] = useState("")
   const [tab, setTab] = useState<"world" | "africa">("world")
   const rowRef = useRef<HTMLDivElement>(null)
-  const [next, setNext] = useState<{ opponent: string; date: string; competition: string } | null>(null)
+  const [next, setNext] = useState<{ opponent: string; date: string; competition: string; venue: string } | null>(null)
 
   const load = useCallback(async () => {
     const res = await fetch("/api/fifa-ranking", { headers: await authHeaders() })
@@ -70,7 +70,7 @@ export default function FifaRankingPage() {
         const today = new Date().toLocaleDateString("en-CA")
         const up = (await fetchMatches()).filter((m: any) => m.date && m.date >= today && !m.result && (!m.teamCategory || m.teamCategory === "SENIORS"))
           .sort((a: any, b: any) => a.date.localeCompare(b.date))[0]
-        if (up) setNext({ opponent: up.opponent || "", date: up.date, competition: up.competition || "" })
+        if (up) setNext({ opponent: up.opponent || "", date: up.date, competition: up.competition || "", venue: up.homeAway || "" })
       } catch { /* the card is optional */ }
     })()
   }, [router, load])
@@ -97,7 +97,7 @@ export default function FifaRankingPage() {
   const usPts = place?.us.points ?? 0
   const opp = next && data?.table ? findTeam(data.table, next.opponent) : null
   const imp = importanceOf(next?.competition)
-  const est = place && opp && data?.table ? estimateNext(data.table, place.us, opp, imp.value) : null
+  const est = place && opp && data?.table ? estimateNext(data.table, place.us, opp, imp.value, next?.venue as "home" | "away" | "neutral" | "") : null
 
   useEffect(() => { rowRef.current?.scrollIntoView({ block: "nearest" }) }, [tab, place])
 

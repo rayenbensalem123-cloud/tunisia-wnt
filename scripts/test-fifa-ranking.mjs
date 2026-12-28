@@ -44,10 +44,10 @@ console.log('fifa ranking tests passed')
 {
   const { estimateNext, findTeam, importanceOf } = await import('../lib/fifa-ranking.ts')
   const rows = [{ rank: 1, team: 'A', points: 1500 }, { rank: 2, team: 'Tunisia', points: 1200 }, { rank: 3, team: 'Jordan', points: 1200 }, { rank: 4, team: 'D', points: 1100 }]
-  const e = estimateNext(rows, rows[1], rows[2], 10)
-  assert.equal(e.win, 5); assert.equal(e.loss, -5); assert.equal(e.draw, 0)   // equal teams: even odds
-  assert.equal(e.winRank, 2)                                                  // 1205 passes nobody but stays behind A
+  const e = estimateNext(rows, rows[1], rows[2], 15)
+  assert.equal(e.win, 7.5); assert.equal(e.loss, -7.5); assert.equal(e.draw, 0)   // equal teams: even odds
+  assert.equal(e.winRank, 2); assert.ok(estimateNext(rows, rows[1], rows[2], 15, 'home').win < e.win)                                                  // 1205 passes nobody but stays behind A
   assert.equal(findTeam(rows, ' jordan ')?.team, 'Jordan')
-  assert.equal(importanceOf('Friendly').value, 10); assert.equal(importanceOf('AFCON qualifiers').value, 25); assert.equal(importanceOf('Cup').value, 35)
+  assert.equal(importanceOf('Friendly').value, 15); assert.equal(importanceOf('AFCON qualifiers').value, 30); assert.equal(importanceOf('World Cup qualifiers').value, 45); assert.equal(importanceOf('WAFCON').value, 45)
   console.log('ok next-match estimate')
 }
