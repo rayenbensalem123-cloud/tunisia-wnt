@@ -67,7 +67,10 @@ export interface OurPlace {
   africaTotal: number
   above: RankRow[]
   below: RankRow[]
+  /** Same view among African teams only; `africaRank` is the place in CAF. */
+  africa: { above: AfricaRow[]; below: AfricaRow[] } | null
 }
+export type AfricaRow = RankRow & { africaRank: number }
 
 const isCaf = (r: RankRow) => r.conf === 'CAF' || CAF_TEAMS.has(r.team)
 
@@ -79,9 +82,11 @@ export function ourPlace(rows: RankRow[], n = 5, team = OUR_TEAM): OurPlace | nu
   const us = sorted[i]
   const caf = sorted.filter(isCaf)
   const ci = caf.findIndex(r => r.team === us.team)
+  const ranked = caf.map((r, k): AfricaRow => ({ ...r, africaRank: k + 1 }))
   return {
     us, worldRank: us.rank, africaRank: ci >= 0 ? ci + 1 : null, africaTotal: caf.length,
     above: sorted.slice(Math.max(0, i - n), i), below: sorted.slice(i + 1, i + 1 + n),
+    africa: ci >= 0 ? { above: ranked.slice(Math.max(0, ci - n), ci), below: ranked.slice(ci + 1, ci + 1 + n) } : null,
   }
 }
 
