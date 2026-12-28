@@ -32,6 +32,11 @@ t('picks 5 above, 5 below and the Africa rank', () => {
   assert.deepEqual(p.below.map(r => r.rank), [106, 107, 108, 109, 110])
   assert.equal(p.africaRank, 2) // Malawi, then Tunisia (in this small sample)
 })
+t('also gives the 5 above/below among African teams', () => {
+  const p = ourPlace(parseRanking(html))
+  assert.deepEqual(p.africa.above.map(r => [r.team, r.africaRank]), [['Malawi', 1]])
+  assert.deepEqual(p.africa.below.map(r => [r.team, r.africaRank]), [['Burkina Faso', 3], ['Tanzania', 4]])
+})
 t('a partial or changed page is not trusted', () => assert.equal(looksComplete(parseRanking(html)), false))
 t('returns null when we are not in the table', () => assert.equal(ourPlace(parseRanking('1 Spain 2,090.00 UEFA')), null))
 console.log('fifa ranking tests passed')
