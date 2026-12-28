@@ -86,7 +86,6 @@ export default function FifaRankingPage() {
       ? [...place.africa.above, { ...place.us, africaRank: place.africaRank ?? 0 }, ...place.africa.below].map(r => ({ key: `a${r.africaRank}`, rank: r.africaRank, sub: r.rank, team: r.team, points: r.points, us: r.team === place.us.team }))
       : []
   const usIdx = lines.findIndex(l => l.us)
-  const maxPts = Math.max(1, ...lines.map(l => l.points)), minPts = Math.min(...lines.map(l => l.points), maxPts)
   const above = place && place.above.length ? place.above[place.above.length - 1] : null
   const usPts = place?.us.points ?? 0
 
@@ -149,7 +148,6 @@ export default function FifaRankingPage() {
           <div key={tab} className="mt-4 rounded-[18px] border border-[rgba(var(--line-rgb),.2)] bg-[var(--c-panel)] overflow-hidden">
             {lines.map((l, k) => {
               const diff = l.points - usPts
-              const w = 28 + 72 * ((l.points - minPts) / Math.max(1, maxPts - minPts))
               return (
                 <div key={l.key} ref={l.us ? rowRef : undefined} style={{ ["--k" as any]: k }}
                   className={`${l.us ? "fr-us relative z-[1] bg-[#e3062c]/[.14] border-y border-[#e3062c]/40" : "fr-row border-t border-[rgba(var(--line-rgb),.1)] first:border-t-0"} flex items-center gap-3 px-4 py-3`}>
@@ -157,7 +155,6 @@ export default function FifaRankingPage() {
                   <span className="inline-block w-[30px] shrink-0"><CountryFlag name={l.team} /></span>
                   <div className="min-w-0 flex-1">
                     <p className={`truncate text-[15px] ${l.us ? "font-bold" : "font-semibold"}`}>{l.team}{l.us && <span className="ms-2 align-middle rounded-md bg-[#e3062c] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[.14em] text-white">{T.us}</span>}</p>
-                    <div className="mt-1.5 h-[3px] rounded-full bg-[rgba(var(--line-rgb),.12)] overflow-hidden"><div className={`h-full rounded-full ${l.us ? "bg-[#e3062c]" : "bg-[#f6c744]/70"}`} style={{ width: `${w}%` }} /></div>
                   </div>
                   <div className="text-end shrink-0">
                     <p className="text-[16px] font-bold tabular-nums" style={display}>{l.points.toFixed(2)}</p>
