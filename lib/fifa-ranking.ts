@@ -95,12 +95,13 @@ export function looksComplete(rows: RankRow[]): boolean {
   return rows.length >= 150 && rows.some(r => r.team === OUR_TEAM) && rows[0].rank <= 3
 }
 
-/** How much a match counts: friendlies are the baseline, qualifiers and finals weigh more. */
+/** Match weight K (friendly 15, Top-10 friendly 30, continental qualifier 30, finals / world-cup qualifier 45, World Cup / Olympics 60). */
 export function importanceOf(competition: string | null | undefined): { value: number; label: 'friendly' | 'qualifier' | 'final' } {
   const c = (competition || '').toLowerCase()
-  if (/qualif|éliminat|تصفي/.test(c)) return { value: 25, label: 'qualifier' }
-  if (/friendly|amical|ودي/.test(c) || !c.trim()) return { value: 10, label: 'friendly' }
-  return { value: 35, label: 'final' }
+  const big = /world cup|coupe du monde|olymp|كأس العالم|أولمب/.test(c)
+  if (/qualif|éliminat|تصفي/.test(c)) return { value: big ? 45 : 30, label: 'qualifier' }
+  if (/friendly|amical|ودي/.test(c) || !c.trim()) return { value: 15, label: 'friendly' }
+  return { value: big ? 60 : 45, label: 'final' }
 }
 
 const norm = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '')
@@ -112,15 +113,17 @@ export function findTeam(rows: RankRow[], name: string | null | undefined): Rank
 
 export interface NextEstimate { win: number; draw: number; loss: number; winRank: number; importance: number }
 /**
- * ESTIMATE of the points a result is worth, using the standard Elo form FIFA uses
- * (P = Pbefore + I x (W - We), We = 1 / (10^(-dr/600) + 1)). FIFA's women's page does not
- * publish its exact constants, so the official figure can differ by a few points.
+ * ESTIMATE of what a result is worth: R' = R + K x (S - Se), Se = 1 / (1 + 10^(-d/400)), d = our rating - theirs
+ * (+100 for the home side, -100 away). K and the 400 divisor come from the published reconstruction of FIFA's women's
+ * method. FIFA also scores the goal difference (a narrow win gives S below 1), and that table is not public, so
+ * win / loss here use the full result and the real figure for a narrow win is somewhat lower.
  */
-export function estimateNext(rows: RankRow[], us: RankRow, opp: RankRow, importance: number): NextEstimate {
-  const we = 1 / (Math.pow(10, -(us.points - opp.points) / 600) + 1)
-  const d = (w: number) => Math.round(importance * (w - we) * 100) / 100
-  const win = d(1)
+export function estimateNext(rows: RankRow[], us: RankRow, opp: RankRow, k: number, venue: 'home' | 'away' | 'neutral' | '' = ''): NextEstimate {
+  const d = us.points - opp.points + (venue === 'home' ? 100 : venue === 'away' ? -100 : 0)
+  const se = 1 / (1 + Math.pow(10, -d / 400))
+  const f = (w: number) => Math.round(k * (w - se) * 100) / 100
+  const win = f(1)
   const after = us.points + win
   const winRank = 1 + rows.filter(r => r.team !== us.team && r.points > after).length
-  return { win, draw: d(0.5), loss: d(0), winRank, importance }
+  return { win, draw: f(0.5), loss: f(0), winRank, importance: k }
 }
